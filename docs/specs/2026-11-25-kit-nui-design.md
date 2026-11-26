@@ -15,7 +15,7 @@ Leçons reprises de l'existant :
 Conventions de lecture :
 - **Choix** signale une décision de bas niveau prise dans cette spec. Chacune renvoie à sa ligne dans la section 9 (« → D12 ») ; aucune n'a été contestée le 25/11. Une décision de produit, de visuel ou de convention renvoie à la section 10 (« → Q3 »), où figure ce que le mainteneur a retenu le 25/11, avec son commentaire.
 - **→ S4** renvoie à une question de la ressource sonde du jalon 0 (8.7). Les réponses relevées en jeu le 26/11 sont reportées à chaque renvoi ; un point resté ouvert après la session complémentaire le dit et renvoie à 8.7, « Résultats du jalon 0 ».
-- Ce document emploie une forme neutre (actions à l'infinitif) et ne s'adresse à personne. Les demandes posées en jeu pendant la sonde et les vérifications tutoient aussi (décision du 26/11, section 10, à la place du vouvoiement de m-fivem-autonome) ; elles s'écrivent au moment de les poser, dans un message à part. Ici, les actions demandées sont à l'infinitif.
+- Ce document emploie une forme neutre (actions à l'infinitif) et ne s'adresse à personne. Les demandes posées en jeu pendant la sonde et les vérifications tutoient aussi (décision du 26/11, section 10, à la place du vouvoiement d'une convention antérieure) ; elles s'écrivent au moment de les poser, dans un message à part. Ici, les actions demandées sont à l'infinitif.
 
 ---
 
@@ -280,7 +280,7 @@ Une mise à jour de version est un commit à part, jamais mêlée à une fonctio
 Services de `docker-compose.yml`, tous en `user: ${UID}:${GID}` :
 - `node` : `node:22-alpine`, pour `npm ci`, `lint`, `typecheck`, `test`, `build` ;
 - `ui` : idem, lance l'aperçu Vite sur `127.0.0.1:5173` ;
-- `playwright` : `mcr.microsoft.com/playwright:v1.56.1-noble` avec ``<chemin de playwright-core 1.56.1>`` monté en lecture seule sur `/pw` (8.5).
+- `playwright` : `mcr.microsoft.com/playwright:v1.56.1-noble` avec `<chemin de playwright-core 1.56.1>` monté en lecture seule sur `/pw` (8.5).
 
 ---
 
@@ -1626,7 +1626,7 @@ Config serveur (`config.lua`, validée au démarrage des deux côtés par `share
 | `theme.scale` | 0,9 à 1,1 (→ Q5) | 1 |
 | `theme.font` | `sofiaSansSemiCondensed`, `archivoNarrow` (→ Q12) | `sofiaSansSemiCondensed` |
 | `theme.logo` | chemin dans `branding/` (png ou webp, 256 × 256 au plus), ou absent (monogramme de `theme.monogram`) | absent |
-| `theme.monogram` | 1 ou 2 caractères | `N` |
+| `theme.monogram` | 1 ou 2 caractères | `O` |
 | `input.padHoldMs` | 200 à 800 | 300 |
 | `input.padHoldGesture` | `true`, `false` | `true` |
 | `input.vehicleSpeedLimit` | 0 à 200 km/h, joueur au volant seulement (0 : refus dès que son véhicule bouge) (→ Q8) | 10 |
@@ -1746,7 +1746,7 @@ Le but, selon la convention d'autonomie de débogage du mainteneur : la console 
 - Activé par `omk_ui trace on [id|all]` (console serveur, ou en jeu avec l'ACE `omk_ui.admin`), ou au démarrage par `trace.onStart = true`.
 - Le serveur garde dans `TraceSessions` qui a le journal actif, et prévient le client par l'évènement réseau `omk_ui:trace`. Le client commence alors à envoyer ses comptes rendus et vide d'abord son anneau des 100 dernières lignes : on voit donc aussi ce qui s'est passé juste avant l'activation. Le serveur n'accepte un compte rendu que si `TraceSessions` le permet ; aucun state bag n'intervient.
 - Les erreurs de la page survenues journal coupé restent dans l'anneau et dans la console F8, puis partent au serveur à l'activation (→ D22).
-- Un redémarrage coupe le journal : il se réactive dans la même étape que la vérification du redémarrage (règle m-fivem-autonome).
+- Un redémarrage coupe le journal : il se réactive dans la même étape que la vérification du redémarrage (convention d'autonomie de débogage).
 - Une ligne par changement (dédoublonnage), positions arrondies au mètre, en français par la traduction, préfixe `[omk_ui]`, horodatage et identifiant du joueur.
 - Les écouteurs du journal sont enveloppés : une erreur du journal n'interrompt jamais une frame.
 
@@ -1971,7 +1971,7 @@ Questions :
 | S13 | Le push-to-talk passe-t-il avec le focus NUI, selon `keepInput`, avec la voix du jeu (249 réactivé) et avec pma-voice ? En modalité manette, parler avec une touche du clavier fait-il basculer la modalité ? Que rend `GetControlInstructionalButton(0, 249, true)` ? | parler pendant un focus pris, dans les deux réglages et les deux modalités | voix (5.2) ; Q6 |
 | S14 | Un export Lua dont le gestionnaire fait `Citizen.Wait` ou `Citizen.Await`, appelé depuis JS : que reçoit l'appelant, et la suite du gestionnaire s'exécute-t-elle ? | la partie Lua de `omk_probe_b` enregistre un tel export, la sonde l'appelle | file du SDK Lua (4.6) ; confirme que rien ne doit céder la main dans l'export |
 
-Actions qui te reviennent : brancher une manette ; appuyer sur Back, court puis long, à pied, en voiture, à moto, en avion ; appuyer sur la croix droite ; F1 et la touche de `omk_probe_b` dans un champ ; Échap à la racine, relâché lentement ; Start ; réassigner la touche de la sonde ; parler avec le push-to-talk. Tout le reste se lit dans la console.
+Actions à la charge du mainteneur : brancher une manette ; appuyer sur Back, court puis long, à pied, en voiture, à moto, en avion ; appuyer sur la croix droite ; F1 et la touche de `omk_probe_b` dans un champ ; Échap à la racine, relâché lentement ; Start ; réassigner la touche de la sonde ; parler avec le push-to-talk. Tout le reste se lit dans la console.
 
 Sortie : les réponses sont reportées dans cette spec, aux endroits marqués « sonde », avant la tâche 1. Une réponse qui contredit la spec la modifie, et la modification passe par le mainteneur.
 
@@ -2063,7 +2063,7 @@ Toute action au clavier ou à la manette demande la main du mainteneur ; la cons
 
 ## 9. Décisions prises dans la spec
 
-Chaque ligne se contestait seule ; aucune ne l'a été le 25/11. « ex-Q » renvoie au numéro de la question dans la version 1 de cette spec. Les numéros D1, D4, D10, D11, D13, D14, D20, D28 et D36 manquent : ce sont des choix de produit, de visuel ou de convention qui te revenaient : ils sont devenus des questions, tranchées par toi le 25/11 (section 10) (D1 → Q7, D4 → Q8, D10 → Q9, D11 → Q10, D13 → Q11, D14 → Q12, D20 → Q13, D28 → Q5, D36 → Q2). La partie `node_version` de D27 est aussi passée en Q13.
+Chaque ligne se contestait seule ; aucune ne l'a été le 25/11. « ex-Q » renvoie au numéro de la question dans la version 1 de cette spec. Les numéros D1, D4, D10, D11, D13, D14, D20, D28 et D36 manquent : ce sont des choix de produit, de visuel ou de convention qui revenaient au mainteneur : ils sont devenus des questions, tranchées le 25/11 (section 10) (D1 → Q7, D4 → Q8, D10 → Q9, D11 → Q10, D13 → Q11, D14 → Q12, D20 → Q13, D28 → Q5, D36 → Q2). La partie `node_version` de D27 est aussi passée en Q13.
 
 ### 9.1 Anciennes questions tranchées
 
@@ -2081,7 +2081,7 @@ Chaque ligne se contestait seule ; aucune ne l'a été le 25/11. « ex-Q » renv
 - **D18 (ex-Q20) Choix de la langue.** Tranché : par le serveur seulement (convar répliquée), parce que c'est hors v1 depuis le départ et qu'un serveur RP joue dans une langue.
 - **D19 (ex-Q21) Publication npm.** Tranché : aucune publication en v1, parce que 1.3 la mettait déjà hors v1 et que la whitelist est dans le même dépôt.
 - **D21 (ex-Q23) Environnement DOM des tests.** Tranché : happy-dom, parce que ni happy-dom ni jsdom ne testent la mise en page ou le focus natif, et que happy-dom est plus rapide.
-- **D22 (ex-Q24) Erreurs de la page journal coupé.** Tranché : gardées dans l'anneau et en F8, envoyées à l'activation du journal, parce que m-fivem-autonome veut zéro trafic quand le journal est coupé.
+- **D22 (ex-Q24) Erreurs de la page journal coupé.** Tranché : gardées dans l'anneau et en F8, envoyées à l'activation du journal, parce que la convention d'autonomie de débogage veut zéro trafic quand le journal est coupé.
 - **D23 (ex-Q25) Durée des notifications.** Tranché : 5 s pour info et succès, 8 s pour avertissement et erreur, réglable de 2 à 15 s, parce qu'une erreur se lit plus lentement qu'une confirmation.
 
 ### 9.2 Décisions issues des relectures
