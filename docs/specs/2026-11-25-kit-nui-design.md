@@ -1,0 +1,2107 @@
+# Kit d'interface NUI : spécification de conception
+
+Date : 25/11/2026. Statut : **validée par le mainteneur le 25/11**, sur la page de choix « Spec du kit NUI » : les 8 sections « ok » sans commentaire, les 13 questions tranchées (option A partout, section 10), aucune des 28 décisions de la section 9 contestée. Les commentaires de Q8 et de Q10 sont intégrés (1.3, 1.4, 5.2, 6.3, 6.5, 6.8, 8.1, 8.4, 8.5). La forme de la sonde et les questions S6 et S9 sont précisées par le plan du jalon 0 (8.7) ; ces ajouts et les décisions du jalon 0 sont acceptés le 25/11 (section 10). La version 3 d'avant la validation est gardée dans `2026-11-25-kit-nui-design-v3.md`, la v2 dans `2026-11-25-kit-nui-design-v2.md`. Rien n'est codé ; le jalon 0 a son plan (document de travail, non publié).
+Nom choisi le 25/11 : OMK (Open Memory Kit), soit `omk` partout (ressource `omk_ui`, paquets `@openmemorykit/core` et `@openmemorykit/ui`).
+
+Sources des décisions déjà prises (non rediscutées ici) :
+- `decisions-2/` et `decisions-3/` (pages et `relecture.md`) ;
+- `natives-analyse.md` et `natives-relecture.md` ;
+- `maquettes/BRIEF.md` ;
+- maquette piste 1 (liste latérale, la base) : https://claude.ai/artifact/Pa9M2gyaXs5Bk4ZEyF2v1a ;
+- maquette piste 2 (radial) : https://claude.ai/artifact/Sh1rV1ijbLuvBs2yyiSZfa ;
+- relecture croisée de la version 1 : `docs/specs/2026-11-25-kit-nui-relecture.md`.
+- contre-vérification de la version 2 : même fichier, section « Contre-vérification v2 ».
+
+Leçons reprises de l'existant :
+- le projet privé B : store à réducteur hors des composants, gestes traduits en intentions, validateurs partagés page/serveur (`src/ui/checks.js`, `src/shared/validation/primitives.js`) qui renvoient des listes `{ path, message }`, adaptateurs testés par faux globaux, journal lisible par une commande de trace en jeu ;
+- le projet privé A : TS strict, un `tsconfig` par côté, `lib` et `target` en ES2020 pour ce qui tourne en jeu, esbuild, Vitest, pont NUI derrière une interface avec une version FiveM et une version d'aperçu, `config.lua` lu par un export Lua ;
+- le projet privé C : aperçu navigateur par états (`?state=`) ;
+- mémoire des constats en jeu (le projet privé B, le projet privé A) : tout ce qui touche au client réel se vérifie en jeu, et la ressource doit répondre seule aux questions de débogage.
+
+Conventions de lecture :
+- **Choix** signale une décision de bas niveau prise dans cette spec. Chacune renvoie à sa ligne dans la section 9 (« → D12 ») ; aucune n'a été contestée le 25/11. Une décision de produit, de visuel ou de convention renvoie à la section 10 (« → Q3 »), où figure ce que tu as retenu le 25/11 et ton commentaire.
+- **Sonde** signale un fait FiveM que la ressource sonde du jalon 0 doit établir avant le domaine (8.7, « → S4 »). Le texte décrit le comportement attendu et dit ce qui change si la sonde le contredit.
+- Ce document te tutoie, comme les pages de décision. Les demandes posées en jeu pendant la sonde et les vérifications suivent m-fivem-autonome (vouvoiement) ; elles s'écrivent au moment de les poser, dans un message à part. Ici, les actions demandées sont à l'infinitif.
+
+---
+
+## 1. Objectif et périmètre
+
+### 1.1 Objectif
+
+Une ressource FiveM unique, `omk_ui`, possède la seule page NUI de la suite. Les autres ressources décrivent leurs écrans en données typées (menus, formulaires, notifications, confirmations, invites) et reçoivent les réponses du joueur par un appel d'export. Tout se pilote au clavier, à la souris et à la manette, avec une seule touche d'entrée (F1, ou appui long sur Back/View).
+
+Le premier consommateur est la **whitelist**. La v1 est finie quand la whitelist peut, sans écrire une ligne de HTML :
+- ouvrir son panneau depuis le radial ;
+- lister les joueurs autorisés (badge d'état, valeur à droite), par pages au-delà d'une taille qu'elle choisit (4.8) ;
+- en ajouter un par un identifiant saisi au clavier virtuel, validé côté page puis côté serveur ;
+- en retirer un après confirmation ;
+- activer ou couper la whitelist par un interrupteur ;
+- notifier le résultat.
+
+### 1.2 Périmètre v1
+
+| Élément | Ce que la v1 couvre |
+|---|---|
+| Radial | Sélection par angle du stick ou de la souris, aiguille, secteurs à la croix, sous-anneau de 2 niveaux au maximum, centre qui décrit l'entrée visée (nom, phrase, chemin). Entrées fournies par les ressources, 2 par ressource au plus, triées par ressource (→ Q9). |
+| Panneau liste | Colonne latérale dense, une ligne = une action, 10 lignes visibles, compteur « 3/12 », ligne active pleine couleur d'accent, lignes désactivées atteignables avec leur raison. Jusqu'à 1 000 éléments ; au-delà, pagination par la ressource (4.8). |
+| Sous-panneaux | Empilés sur la colonne (clavier virtuel, confirmation), jamais au centre de l'écran. |
+| Sélecteur ‹ › | Gauche/droite change la valeur, Valider avance d'un cran. |
+| Interrupteur | Valider bascule, gauche/droite posent la valeur. |
+| Champ texte et clavier virtuel | Une ligne. Clavier virtuel en trois couches (lettres, accents et chiffres, symboles), limite de caractères tenue, saisie physique directe au clavier, formats fermés vérifiés dans la page (4.2). |
+| Notifications | 4 tons (info, succès, avertissement, erreur), pile de 4 visibles et file de 20, clé de dédoublonnage, affichées sans focus. |
+| Modale de confirmation | Sous-panneau à deux choix, variante « danger ». Utilisable seule ou attachée à une action. |
+| Invite « Maintenir [E] » | Appui simple ou maintien avec anneau de progression, sans focus NUI, position fixe. |
+| Formulaire avec validation | Panneau de type formulaire : règles déclaratives vérifiées dans la page, puis réponse asynchrone de la ressource (erreurs par champ, message global). |
+| Légende des touches | Toujours visible en bas du panneau actif, glyphes clavier et manette (Xbox ou PlayStation). |
+| Jeu de glyphes | Xbox ou PlayStation, choisi par le joueur par une commande, gardé en KVP. C'est le seul réglage du joueur (→ Q10). |
+| Langues | Français et anglais, fichiers de traduction complétables par les serveurs. |
+| Personnalisation serveur | Accent, côté des panneaux, échelle (→ Q5), police parmi une liste de 2 familles (→ Q12), logo. |
+| Outillage | Journal activable, commandes console, état lisible depuis le serveur, comptes rendus des clients, aperçu navigateur, captures. |
+
+### 1.3 Hors v1
+
+Retirés de la version 1 de cette spec après relecture, un par ligne pour la suite :
+- zone de texte multiligne (`TextItem.multiline`, touche « nouvelle ligne », `<textarea>`) : « Zone de texte » n'est pas dans les 10 composants décidés (→ D6) ;
+- saisie numérique (`InputMode.Numeric`, pavé numérique, règle `NumberRange`) : « Nombre et pavé » n'est pas dans les 10 composants décidés (→ D7) ;
+- rôle `scroll` du stick droit : aucun usage en v1 ;
+- panneau de préférences du joueur, son entrée radiale, la taille du texte et les animations réduites réglées par le joueur (`prefers-reduced-motion` reste respecté) (→ Q10) ;
+- expressions régulières fournies par les ressources (`PatternRule`) : remplacées par des formats fermés (→ D26) ;
+- mode strict (`omk_ui_strict`), adaptateur `upgradeV1ToV2`, commande `omk_ui stick`, scénario `all-states`, réglage `radial.order` : rien ne les demande en v1 ;
+- publication npm de `@openmemorykit/ui` et de `@openmemorykit/core` : la whitelist consomme le SDK par l'espace de travail (→ D19).
+
+Hors v1 depuis le départ :
+- composants : case à cocher, boutons radio, nombre avec stepper, curseur, couleur, liste déroulante, onglets dans un panneau, long texte défilant, barre de progression, info-bulle ;
+- recherche dans une liste ;
+- vues sur mesure enregistrées dans la page commune (modèle C), par exemple l'éditeur d'itinéraire du projet privé B. Le format déclaratif v1 ne doit pas l'empêcher plus tard ; rien n'est préparé pour ;
+- invite ancrée sur une entité ou une position du monde (→ D12) ;
+- se déplacer pendant qu'un panneau est ouvert : la marche à pied panneau ouvert est la suite prévue après la sonde et la v1 (→ Q8, option D retenue pour après les tests) ;
+- sons, thème clair, langue choisie par le joueur (→ D18), HUD permanent (jauges, statut) ;
+- API serveur au-delà de `notify` (pas de menu ouvert directement par le serveur).
+
+### 1.4 Jalons de construction
+
+0. **Ressource sonde** jetable (8.7) : elle établit les faits FiveM dont dépend le domaine (focus et `keepInput`, manette avec le focus, menu pause, caméra au relâchement de Back, portée de `IsNuiFocused`, niveau ES et coût de validation dans le V8 client, appels entre ressources, rechargement de la page, gestionnaire Lua qui cède la main). Ses réponses sont reportées dans cette spec avant la première ligne du kit (→ D30).
+1. Dépôt, outillage, `@openmemorykit/ui` (schémas, normalisation, SDK pur), `@openmemorykit/core` et domaines, en TDD.
+2. Page Vue dans l'aperçu navigateur, avec les scénarios de la whitelist et les captures.
+3. Client et serveur de `omk_ui` (entrées, focus, registre, journal, commandes), adaptateurs testés par faux globaux.
+4. Adaptateur FiveM du SDK TS, SDK Lua.
+5. Vérifications en jeu (8.8), puis branchement de la whitelist.
+
+Après la v1 : la marche à pied avec un panneau ouvert (Q8, option D : A plus la marche, la croix seule pour naviguer, blocage sélectif des contrôles, légende adaptée), une fois la sonde et les vérifications de 8.8 passées.
+
+---
+
+## 2. Organisation du dépôt
+
+### 2.1 Arborescence
+
+Un monorepo public sur GitHub, licence MIT, nommé `omk`.
+
+```
+omk/
+├─ package.json              scripts communs, espaces de travail packages/*, resources/*, probe/* (→ Q7)
+├─ package-lock.json
+├─ tsconfig.base.json
+├─ eslint.config.js          règles de couches et de compatibilité (2.6, 8.4)
+├─ .browserslistrc           chrome 103 (8.4)
+├─ docker-compose.yml        services node, ui, playwright (2.9)
+├─ LICENSE                   MIT
+├─ THIRD_PARTY.md            polices (OFL), icônes Lucide (ISC), valibot (MIT)
+├─ packages/
+│  ├─ core/                  @openmemorykit/core (2.3)
+│  │  └─ src/{shared,client,server,testing}
+│  └─ ui/                    @openmemorykit/ui
+│     └─ src/
+│        ├─ contract/        vocabulaires et schémas (4.2)
+│        ├─ validation/      normalisation, traduction des erreurs (4.4)
+│        └─ sdk/
+│           ├─ core/         SDK pur : gestionnaires, promesses, réenregistrement (4.6)
+│           └─ fivem/        adaptateur KitGateway : exports, natives (4.6)
+├─ probe/
+│  └─ omk_probe/         ressource sonde du jalon 0 (8.7), supprimée après 8.8
+├─ resources/
+│  └─ ui/                    paquet de travail de la ressource omk_ui
+│     ├─ src/
+│     │  ├─ shared/config/   schéma et validation de config.lua, appelés des deux côtés
+│     │  ├─ shared/rate-limit/ seau à jetons pur, pour le client et le serveur du kit
+│     │  ├─ client/{domain,application,infrastructure}
+│     │  ├─ server/{domain,application,infrastructure}
+│     │  ├─ page/{domain,application,infrastructure,components,theme,i18n}
+│     │  └─ protocol/        messages entre script client et page (3.7)
+│     ├─ test/               miroir de src/, plus captures/ et preview/
+│     ├─ preview/            aperçu navigateur (scénarios, scène jour/nuit)
+│     ├─ tools/              build.mjs, capture.mjs, release.mjs
+│     └─ omk_ui/         dossier livré tel quel aux serveurs (2.4)
+└─ docs/{specs,plans}
+```
+
+Le dossier livré porte le nom de la ressource, comme `<projet-prive-B>/` dans le projet privé B : un serveur copie `omk_ui/` dans `resources/` et rien d'autre.
+
+### 2.2 Gestionnaire de paquets
+
+Décidé le 25/11 (→ Q7, option A) : espaces de travail npm, comme le projet privé B et le projet privé A, avec `package-lock.json` versionné et `npm ci` en CI. Le risque des dépendances fantômes (un paquet qui importe ce qu'il n'a pas déclaré marche quand même chez npm) reste faible tant que rien n'est publié (D19).
+
+Rien n'est installé sur la machine : tout passe par `docker compose run --rm node npm …` (Node n'est pas installé sur l'hôte).
+
+### 2.3 Paquets communs
+
+**`@openmemorykit/core`** : services du runtime partagés par plusieurs ressources. Liste décidée : évènements, pont NUI, KVP, state bags, commandes, convars, ticks, joueurs et identifiants (comparés par égalité stricte du type, `type + ':'`), faux de test qui sérialisent comme msgpack. Règle d'entrée : une brique n'y entre qu'à son 2e usage réel.
+
+Le contenu de `core` en v1 et la place du pont NUI sont décidés le 25/11 (→ Q2, option A) : le critère « le kit **et** la whitelist s'en servent », appliqué à la lettre.
+
+| Module | Contenu | Usages en v1 |
+|---|---|---|
+| `shared/events` | carte d'évènements typée, vocabulaire explicite (`emitLocal`, `emitToServer`, `emitToClient`, `onLocal`, `onFromServer`, `onFromClient`) | kit, whitelist |
+| `client/commands`, `server/commands` | commande à deux états avec liaison de touche (`RegisterKeyMapping`, touche secondaire `~!`, retrait des suggestions `/+nom` et `/-nom`) ; commande serveur à sous-commandes avec ACE | kit (radial, interaction, `omk_ui`), whitelist (commande d'administration) |
+| `shared/convars` | lecture typée avec valeur par défaut et validation | kit (`omk_ui_locale`, `version`), whitelist (activation) |
+| `client/ticks` | tick démarré et arrêté à la demande, exception journalisée sans arrêter la boucle | kit (`FrameLoop`), whitelist (attente de connexion) |
+| `server/players` | joueurs connectés et identifiants (`type + ':'`) | kit (cibles de `trace`, `notify`), whitelist (par définition) |
+| `testing/` | bus d'évènements client/serveur, faux d'exports, KVP en mémoire, horloge manuelle, sérialisation fidèle (tableau ci-dessous) | tous les tests |
+
+Attendent leur 2e usage :
+- **KVP** : le kit s'en sert (jeu de glyphes) ; il entre dans `core` si le plan de la whitelist la stocke en KVP, ce qui n'est pas décidé. D'ici là, l'adaptateur reste dans `client/infrastructure` du kit ;
+- **state bags** : le kit ne s'en sert plus (le journal passe par un évènement serveur, 7.2) ;
+- **limiteur de débit** : seul le kit s'en sert (client et serveur, un seul consommateur), et il n'est pas dans la liste décidée. Il reste dans `resources/ui/src/shared/rate-limit` ;
+- **pont NUI** : sous le modèle A, `omk_ui` est seule à avoir une page. Il reste dans la ressource (`resources/ui/src/protocol`, `client/infrastructure/nui`, `page/infrastructure/host`), ce qui est un écart avec la décision 2.
+
+Règles du faux de sérialisation de `core/testing`, documentées dans le paquet et testées une par une. `@msgpack/msgpack` n'est qu'un détail d'implémentation du faux.
+
+| Valeur envoyée | Ce que reçoit l'autre côté |
+|---|---|
+| fonction | référence de fonction appelable ; le faux l'enregistre pour qu'un test vérifie que le kit ne l'appelle ni ne la garde |
+| `undefined`, `null` | `nil` en Lua ; en JS, `null`, traité comme absent (4.4) |
+| `Map` | objet simple |
+| instance de classe | objet simple, sans prototype ni méthode |
+| objet vide `{}` | table vide, qui revient en JS sous la forme `[]` ou `{}` selon l'encodeur |
+| table Lua à trous | objet à clés numériques, pas une liste |
+| entier ou flottant | `number` |
+
+### 2.4 La ressource `omk_ui`
+
+Dossier livré :
+
+```
+omk_ui/
+├─ fxmanifest.lua
+├─ config.lua                 réglages serveur (6.5)
+├─ client/config_export.lua   expose Config au script JS client (leçon du projet privé A)
+├─ server/config_export.lua   expose Config au script JS serveur
+├─ lib/client.lua             SDK Lua pour les consommateurs (4.6)
+├─ locales/{fr,en}.json
+├─ locales/overrides/         surcharges du serveur, conservées aux mises à jour (6.6)
+├─ branding/                  logo du serveur
+├─ dist/{client.js,server.js} produits par esbuild
+└─ web/                       produit par Vite (index.html, assets/, fonts/)
+```
+
+Manifeste, dans l'ordre :
+- `fx_version 'cerulean'`, `game 'gta5'`, `lua54 'yes'` ; pas de `node_version` (→ Q13) ;
+- `shared_script 'config.lua'` ;
+- `client_scripts { 'client/config_export.lua', 'dist/client.js' }` ;
+- `server_scripts { 'server/config_export.lua', 'dist/server.js' }` ;
+- `ui_page 'web/index.html'` ;
+- `files { 'web/index.html', 'web/assets/*', 'web/fonts/*', 'locales/*.json', 'locales/overrides/*.json', 'branding/*', 'lib/client.lua' }`.
+
+Rappel (relecture décision 2) : chaque fichier de `files` est téléchargé par chaque joueur, mis en cache, puis lu localement. Toute police ou image ajoutée pèse sur tous les joueurs du serveur.
+
+Au démarrage, le script client et le script serveur vérifient `GetCurrentResourceName() === 'omk_ui'`. Sinon, ils journalisent un refus clair et n'enregistrent rien : sous un autre nom de dossier, tous les contrôles d'appelant (`GetInvokingResource() === 'omk_ui'`) échoueraient en silence (3.8).
+
+### 2.5 Builds
+
+| Cible | Outil | Réglages |
+|---|---|---|
+| Script client | esbuild | entrée `src/client/main.ts`, `format: 'iife'`, `platform: 'neutral'`, `target: 'es2020'`, sortie `omk_ui/dist/client.js` ; valibot y est inclus (2,6 Ko gzip mesurés, 4.4) |
+| Script serveur | esbuild | entrée `src/server/main.ts`, `format: 'cjs'`, `platform: 'node'`, `target: 'es2020'`, sortie `omk_ui/dist/server.js` |
+| Page | Vite 8 + `@vitejs/plugin-vue` | `build.target: 'chrome103'`, `base: './'` (la page est servie en `https://cfx-nui-omk_ui/web/index.html`), `outDir: 'omk_ui/web'`, `assetsDir: 'assets'`, noms hachés (le manifeste prend `web/assets/*`), `build.cssTarget` laissé à la valeur qui suit `target` |
+| Polices | copie | fichiers `woff2` des 2 `@fontsource/*` retenus vers `web/fonts/` (sous-ensemble latin) |
+| Version | `tools/build.mjs` | écrit la version du paquet dans `fxmanifest.lua` (`version`) et dans le bundle client, pour `omk_ui version` |
+| Livraison | `tools/release.mjs` | archive `omk_ui-<version>.zip` du dossier livré, après `check` |
+
+esbuild ne transforme que la syntaxe : il ne remplace aucune API absente. C'est `lib` (2.6) qui protège des API trop récentes.
+
+Scripts racine : `lint`, `typecheck`, `test`, `build`, `capture`, `check` (= lint + typecheck + test + build + vérification des tailles 6.8).
+
+### 2.6 `tsconfig` par côté et par couche
+
+`tsconfig.base.json` : `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `noImplicitOverride`, `noFallthroughCasesInSwitch`, `isolatedModules`, `verbatimModuleSyntax`, `moduleResolution: 'Bundler'`, `lib: ['ES2020']`, `types: []`.
+
+**Choix** (→ D27) : `lib` suit le moteur qui exécute le code.
+- **Page** : CEF Chromium 103, qui couvre ES2022 et rien d'ES2023. `lib: ['ES2022', 'DOM']`.
+- **Script client** : le V8 du jeu, pas CEF. Le manuel JavaScript de FiveM annonce une bibliothèque standard ES2017, sans API de navigateur ni de Node ; le projet privé A tourne en jeu en ES2020. `lib: ['ES2020']`, et la sonde relève ce que ce V8 offre vraiment (`typeof [].at`, `Object.hasOwn`, `structuredClone`, `findLast`) (→ S9). Si elle trouve moins qu'ES2020, `lib` descend.
+- **Script serveur** : Node 16 par défaut, Node 22 avec `node_version '22'` (→ Q13). `lib: ['ES2020']` dans les deux cas : Node 16 l'exécute, et le code partagé passe d'un côté à l'autre sans surprise.
+- **Code pur et paquets** : ES2020, puisque `protocol`, `contract` et `sdk/core` sont compilés dans le client.
+
+| Fichier | Inclut | Types | Lib |
+|---|---|---|---|
+| `tsconfig.pure.json` | `client/domain`, `client/application`, `server/domain`, `server/application`, `page/domain`, `page/application`, `protocol`, `shared/config`, `shared/rate-limit`, `packages/ui/src/{contract,validation,sdk/core}`, `packages/core/src/shared` | aucun (`@citizenfx` exclu) | ES2020 sans DOM |
+| `tsconfig.client.json` | `client/**`, `protocol`, `shared/config`, `shared/rate-limit` | `@citizenfx/client` | ES2020 |
+| `tsconfig.server.json` | `server/**`, `shared/config`, `shared/rate-limit` | `@citizenfx/server` | ES2020 |
+| `tsconfig.sdk.json` | `packages/ui/src/sdk/fivem` | `@citizenfx/client` | ES2020 |
+| `tsconfig.page.json` | `page/**`, `protocol`, `*.vue` | `vite/client` | ES2022 + DOM |
+| `tsconfig.test.json` | tests du code pur et des composants | aucun | ES2022 + DOM |
+| `tsconfig.test.client.json`, `tsconfig.test.server.json`, `tsconfig.test.sdk.json` | tests des adaptateurs d'un côté (8.2) | `@citizenfx` de ce côté | ES2020 |
+
+`typecheck` lance `tsc` sur chaque fichier sauf la page, et `vue-tsc` sur la page. Les deux paquets `@citizenfx` déclarent les mêmes globales : jamais dans le même programme.
+
+Un import vers `infrastructure` depuis le domaine serait suivi par `tsc` et compilerait si le fichier n'utilise aucune native. Les règles ESLint `no-restricted-imports` (natives d'ESLint, sans greffon) ferment ce trou :
+- `*/domain/**` n'importe que `domain`, `@openmemorykit/ui/contract` et `@openmemorykit/core/shared` ;
+- `*/application/**` n'importe pas `infrastructure` ni `components` ;
+- `page/components/**` n'importe pas `infrastructure` (les composants reçoivent le store) ;
+- `sdk/core/**` n'importe pas `sdk/fivem` ;
+- seuls `*/infrastructure/**`, `sdk/fivem/**` et les points d'entrée (`main.ts`) importent `@citizenfx` ou touchent aux globales du runtime.
+
+Règles de code de m-code en **erreur** : `no-magic-numbers` (avec `0`, `1`, `-1` permis), `max-lines: 250`, `max-lines-per-function: 40`, `id-denylist` (`ctx`, `m`, `e`, `msg`, `fn`, `cb`, `idx`), pas de commentaire (sauf le *pourquoi*), `prefer-const`, `no-param-reassign` avec `props: true`, `vue/no-v-html`.
+
+### 2.7 Versions figées
+
+Versions exactes, sans `^` :
+
+| Paquet | Version | Source |
+|---|---|---|
+| vue | 3.5.46 | mesurée le 25/11 (décision 2) |
+| vite | 8.3.8 | idem |
+| valibot | 1.4.2 | mesurée le 25/11 (4.4), à revérifier au jour de la tâche 1 |
+| typescript | 6.0.3 | le projet privé A |
+| vitest | 5.1.1 | le projet privé A |
+| esbuild | 0.28.2 | le projet privé A ; mesures de 4.4 refaites avec elle |
+| eslint / typescript-eslint | 10.15.0 / 8.73.0 | le projet privé A |
+| @eslint/js | 10.0.1 | dépendance de développement approuvée le 25/11, pour `js.configs.recommended` (section 10, jalon 0) |
+| @citizenfx/client et /server | 2.0.38781-1 | relecture des natives |
+| @vitejs/plugin-vue, vue-tsc, eslint-plugin-vue, eslint-plugin-compat, @vue/test-utils, happy-dom, @msgpack/msgpack, @fontsource/* | dernière version au jour de la tâche 1 | liste approuvée le 25/11 (→ Q1, option A) |
+
+Une mise à jour de version est un commit à part, jamais mêlée à une fonctionnalité.
+
+### 2.8 Versions minimales de FiveM
+
+- **Build du jeu :** aucun minimum propre au kit. Il n'utilise aucun contenu de DLC. Le kit ne pose pas de `sv_enforceGameBuild` ; il journalise au démarrage le build en cours (`GetGameBuildNumber` côté client, dans le compte rendu de configuration).
+- **CEF :** Chromium 103 (`cfx-m103`, toujours en 2026). Si FiveM monte de version, rien ne casse : la cible reste 103.
+- **Artifact serveur** (→ Q13, option A) : le minimum écrit dans le README est l'artifact sur lequel la sonde et les vérifications de 8.8 ont tourné (le « recommended » du jour). **Artifact minimal visé : 38435**, le recommended du 25/11, tant que la sonde n'a pas tourné : le serveur de dev monte en 38435 avant qu'elle tourne (section 10, jalon 0), et la valeur qu'elle relève (`omk_probe config`) remplace celle-ci. Le serveur lit la convar `version` au démarrage, extrait le numéro de build et journalise un avertissement en dessous ; la ressource reste démarrée. Le kit n'impose pas `node_version '22'` : Node 22 n'existe qu'à partir de l'artifact 12913 (ticket citizenfx/fivem #3188), et un ticket ouvert (#4415) signale des à-coups du thread serveur avec des ressources Node sur Windows à partir de 38220.
+- **Client :** la syntaxe `~!` de touche secondaire et `PAD_DIGITALBUTTON` sont côté client, toujours à jour chez les joueurs. La sonde les vérifie (→ S8).
+
+### 2.9 Docker
+
+Services de `docker-compose.yml`, tous en `user: ${UID}:${GID}` :
+- `node` : `node:22-alpine`, pour `npm ci`, `lint`, `typecheck`, `test`, `build` ;
+- `ui` : idem, lance l'aperçu Vite sur `127.0.0.1:5173` ;
+- `playwright` : `mcr.microsoft.com/playwright:v1.56.1-noble` avec `<projet-prive-D>/node_modules/playwright-core` monté en lecture seule sur `/pw` (8.5).
+
+---
+
+## 3. Architecture de `omk_ui`
+
+### 3.1 Vue d'ensemble
+
+```
+ressource consommatrice                 omk_ui
+┌──────────────────────┐   exports     ┌──────────────── script client (JS) ────────────────┐
+│ SDK (TS ou Lua)      │ ────────────▶ │ infrastructure : exports, key mapping, natives,     │
+│  gestionnaires       │               │   boucle de frame, NUI, KVP, appels de réponse      │
+│  locaux              │ ◀──────────── │ application : cas d'usage, ports                    │
+└──────────────────────┘ appel de son  │ domaine : geste d'ouverture, lecture manette,       │
+  export « omk_ui_reply »          │   focus, garde au relâchement, caméra, registre     │
+                                       │   des propriétaires (fait foi), quotas, invites     │
+                                       └───────┬──────────────────────────────▲─────────────┘
+                                   SendNuiMessage (ToPage)    fetch POST + jeton (FromPage)
+                                       ┌───────▼──────────────────────────────┴─────────────┐
+                                       │ page Vue (CEF, Chromium 103)                        │
+                                       │ infrastructure : hôte FiveM ou aperçu, clavier,     │
+                                       │   souris, Gamepad API (aperçu seulement)            │
+                                       │ application : store, effets, ports                  │
+                                       │ domaine : navigation, intentions, radial, clavier   │
+                                       │   virtuel, formulaires, légende, échelle, thème     │
+                                       │ composants : rendu seul                             │
+                                       └─────────────────────────────────────────────────────┘
+script serveur : domaine (règles des comptes rendus) ; journal, commandes console,
+                 comptes rendus clients, notify serveur, vérif d'artifact, résumé de config
+```
+
+Répartition des responsabilités (→ D3) :
+- **Le script client fait foi pour la propriété.** Son registre dit qui possède quels panneaux, entrées radiales, invites et confirmations. Il est mis à jour de façon synchrone par ses propres commandes, et par les messages `Event` de la page pour ce que le joueur a fermé (3.7). Tous les contrôles de propriété, d'occupation et de quota se font à l'export, sans aller-retour.
+- **La page fait foi pour la navigation** : mode, focus, sous-panneaux, valeurs saisies. Elle est la seule à interpréter les intentions, et elle revérifie un `pushPanel` à l'arrivée (3.7).
+- **Le script client possède le jeu** : entrées du jeu, focus NUI, propriétaire lu par `GetInvokingResource`, livraison des réponses, invites maintenues, jeu de glyphes en KVP.
+- **Le serveur possède l'observabilité** : journal (il décide qui l'a actif), commandes, état lisible, et le `notify` venu d'une ressource serveur.
+
+### 3.2 Script client
+
+**Domaine** (TS pur, sans `@citizenfx`, sans horloge ni hasard internes) :
+
+| Module | Rôle |
+|---|---|
+| `open-gesture` | Machine à états du geste d'ouverture : `Idle → Pressed(start, modality, viewMode) → Held`. Clavier : ouverture à l'appui. Manette : ouverture au seuil de maintien (300 ms par défaut), appui court sous le seuil → `CycleCamera`. Rend une décision (`Open`, `CycleCamera`, `RestoreCamera`, `Ignore`) et dit si le contrôle 0 doit être bloqué cette frame. N'écoute `+`/`-` qu'en mode `Idle`, et revient à `Idle` à chaque changement de mode, sans attendre le `-` (→ S1). |
+| `pad-snapshot` | Compare deux relevés de contrôles et produit des évènements `press`/`release` par intention, plus le vecteur du stick filtré (zone morte, seuil de changement, stick gauche utilisé comme croix avec hystérésis 0,6 / 0,4 quand le radial est fermé). Amorcé avec l'état courant à chaque ouverture : une touche déjà enfoncée ne produit pas de `press`. |
+| `focus-policy` | `(mode, modalité, pause) → { focus, cursor, keepInput, blocage }` (5.2). Garde la valeur `keepInput` trouvée à la prise du focus et celle que le kit a posée : la première n'est rendue que si la seconde est encore en place. |
+| `release-guard` | Après une fermeture, garde bloqués 199, 200, 322, 202 et 177, plus le contrôle 0 si la fermeture vient de View, jusqu'au relâchement du contrôle qui a fermé, 300 ms au plus (5.2) (→ D34). |
+| `camera-cycle` | Cycle des vues par contexte, passé en paramètre : à pied `0 → 1 → 2 → 4 → 0` (saute `CINEMATIC = 3`) ; en véhicule, le cycle relevé par la sonde (S5) pour chaque contexte (voiture, moto, avion, vue capot). Modes interdits en paramètre. Rend la vue suivante pour un appui court et la vue à rétablir si le jeu a changé de vue à l'appui (5.1). |
+| `owner-registry` | Entrées radiales, panneaux, invites et confirmations par ressource propriétaire ; espaces de noms `propriétaire/id` ; limites et quotas (4.2) ; ordre du radial trié par nom de ressource puis par identifiant d'entrée ; réconciliation avec la pile de la page (3.7) ; tout ce qui appartient à une ressource arrêtée. Immuable. Fait foi pour la propriété. |
+| `call-limits` | Débit par ressource : appels par famille d'export et octets de JSON par seconde, sur `shared/rate-limit` du kit (4.2). |
+| `hold-prompt` | Invite : `Shown → Holding(start) → Completed | Cancelled`, durée bornée. |
+| `open-blockers` | Raisons de refuser une ouverture (vocabulaire `OpenBlocker`, 4.2) : menu pause, focus NUI pris par une autre ressource, écran en fondu, véhicule conduit par le joueur au-delà du seuil, aucune entrée radiale, délai après fermeture, interface réservée à la ressource choisie (`Waiting`). Rend la première raison. |
+| `trace-buffer` | Anneau des 100 dernières lignes du journal, dédoublonnées (une ligne par changement). |
+
+**Application** : cas d'usage et ports.
+
+| Cas d'usage | Déclencheur | Effet |
+|---|---|---|
+| `HandleContractCall` | un export | mesure la taille, normalise et valide (4.4), applique débit et quotas, vérifie propriété, occupation et blocages dans le registre, enregistre, transmet à la page ; rend un `CallResult` |
+| `HandleRadialGesture` | `+`/`-` de la commande, en mode `Idle` seulement | applique `open-gesture` et `camera-cycle`, ouvre, rétablit ou refait le changement de vue, journalise les refus |
+| `PumpInputs` | chaque frame tant que le mode n'est pas `Idle`, pendant le maintien du geste, pendant la garde au relâchement, ou tant qu'une invite est affichée | applique le blocage de `focus-policy` et de `release-guard` ; en modalité manette, relève la manette et envoie intentions et vecteur |
+| `ApplyPageEvent` | `FromPage.Event` | applique l'instantané de pile au registre, puis appelle l'export de réponse de chaque propriétaire, dans l'ordre, sur une copie figée de la liste (3.7) |
+| `ApplyFocus` | `FromPage.ModeChanged`, `FromPage.Paused`, changement de modalité | applique `focus-policy` ; pendant la pause, ne touche ni au focus ni à `keepInput` |
+| `WatchPage` | `FromPage.Ack`, horloge | page muette si des intentions restent sans accusé de réception 5 s (5.2) |
+| `TrackPrompts` | `+`/`-` de la touche d'interaction | fait avancer `hold-prompt`, prévient la page (début, annulation, fin), répond au propriétaire |
+| `CleanupOwner` | `onResourceStop` d'une autre ressource | retire tout ce qu'elle possède, prévient la page (`DropOwner`) |
+| `BootPage` | chaque `FromPage.Ready`, 1 par seconde au plus | tire un jeton neuf et invalide l'ancien, envoie `Boot` (jeton, configuration, traductions, jeu de glyphes, entrées radiales, état reconstruit depuis le registre), puis les notifications en file |
+| `ChangeGlyphSet` | commande joueur `omk_glyphs` | écrit le KVP, prévient la page |
+| `Snapshot` | demande du serveur | assemble l'état client et celui de la page, le renvoie |
+
+Ports : `NuiPort` (envoyer, écouter, focus, `keepInput` courant), `ControlsPort` (relever la manette, bloquer, réactiver un contrôle, modalité, libellé de la touche liée), `CameraPort` (lire et poser la vue), `GameStatePort` (menu pause, fondu, focus NUI global, vitesse du véhicule), `OwnerReplyPort` (appeler l'export de réponse d'un propriétaire), `FrameLoop` (démarrer, arrêter), `GlyphStore` (KVP), `ConfigSource`, `LocaleSource`, `TracePort`, `ServerChannel`, `Clock`, `RandomSource`.
+
+**Infrastructure** : un adaptateur par port, seul endroit qui touche aux natives.
+- `exports.ts` : enregistrement des exports.
+- `key-mapping.ts` : `RegisterKeyMapping`, commandes `+`/`-`, retrait des suggestions de chat `/+…` et `/-…` (comme ox_lib).
+- `frame-loop.ts` : `setTick` démarré et arrêté à la demande, `clearTick` à l'arrêt.
+- `nui.ts` : `SendNuiMessage`, `RegisterNuiCallback` (le client appelle `cb` tout de suite, jeton vérifié), `SetNuiFocus`, `SetNuiFocusKeepInput`, `IsNuiFocusKeepingInput`, file des notifications avant `Ready`.
+- `controls.ts` (dont le libellé de la touche liée au push-to-talk, 249, envoyé à la page dans `Boot`, 5.2), `camera.ts`, `kvp.ts`.
+- `config.ts` : appel de l'export Lua `getConfig`, puis validation par `shared/config`.
+- `locales.ts` : `LoadResourceFile`.
+- `replies.ts` : `exports[owner]['omk_ui_reply'](reply)` dans un `try`, échec journalisé (`ReplyUndelivered`) ; l'appel rend la main tout de suite, puisque le SDK ne fait que mettre en file (4.6).
+
+Composition : `client/main.ts` vérifie d'abord `GetCurrentResourceName()` (2.4), puis construit les adaptateurs, les injecte dans les cas d'usage, branche les évènements. Aucune autre partie du code n'appelle de constructeur d'adaptateur.
+
+**Boucle de frame.** **Choix :** aucune boucle permanente. `FrameLoop` tourne seulement dans les cas listés pour `PumpInputs`. Au repos, le kit ne coûte rien par frame (budget 6.8).
+
+### 3.3 Page Vue
+
+**Domaine** (TS pur, sans DOM ni Vue) :
+
+| Module | Rôle |
+|---|---|
+| `navigation` | Modes (`Idle`, `Radial`, `Waiting`, `Panels`), pile de cadres, sous-panneaux, mémoire du focus par panneau (par identifiant d'élément, pas par index, pour survivre à `updatePanel`), numéro de la dernière commande de pile appliquée. Profondeur maximale : 8. |
+| `intent-engine` | Une fonction de transition par mode et par sous-panneau (State) : `(état, évènement) → { état, effets }`. |
+| `repeat-policy` | Répétition des directions : délai 320 ms puis toutes les 90 ms, calculée depuis les phases `press`/`release` et une horloge injectée. |
+| `hold-detector` | `back` maintenu 600 ms → `CloseAll`. |
+| `radial-geometry` | Secteur visé par un vecteur (zone morte 0,38), angles des enfants, passage au sous-anneau, position de l'aiguille. |
+| `list-focus` | Déplacement en sautant les sections, bouclage, fenêtre visible (10 lignes), fenêtre de rendu pour les longues listes. |
+| `virtual-keyboard` | Dispositions par langue (AZERTY en français, QWERTY en anglais), trois couches (lettres, accents et chiffres, symboles), déplacement sur la grille par unités, saisie bornée par `maxLength` en unités UTF-16. |
+| `text-format` | Formats fermés (`TextFormat`, 4.2) : expressions du kit, linéaires, message traduit de chacun, mise en minuscules de `Hex` et `PlayerIdentifier` après validation. |
+| `form` | Valeurs, règles, erreurs par champ, statut (`Editing`, `Pending`, `Rejected`), numéro de soumission, délai de réponse (10 s). |
+| `legend` | `(contexte) → entrées de légende` : actions disponibles pour l'élément focalisé, avec leurs glyphes. |
+| `scale` | `computeScale(largeur, hauteur, échelleServeur)` avec plancher et plafond (6.5). |
+| `accent` | Dérive les teintes de l'accent (texte sur accent, accent atténué, accent pour du texte) par calcul de contraste WCAG, sans `color-mix()`. |
+| `toasts` | File de notifications : 4 visibles, 20 en attente, durées par ton, dédoublonnage par clé. |
+
+**Application** :
+- `UiStore` : `dispatch(command)`, `state()`, `subscribe(listener)`. Il applique le domaine et exécute les effets par des ports. Le store est hors des composants, comme dans le projet privé B.
+- Effets : `SendToHost`, `Schedule`, `CancelSchedule`, `Announce`, `FocusTextInput`, `MeasurePaint`.
+- Ports : `HostBridge` (messages du script client, envoi des callbacks), `Scheduler`, `Clock`, `Announcer` (région `aria-live`), `Translator`, `PaintProbe` (`performance.now()` après la peinture).
+- Accusé de réception : quand des intentions sont arrivées, le store envoie au plus un `Ack` par frame, avec le numéro de la dernière intention reçue.
+
+**Infrastructure** :
+- `host/fivem-host.ts` : écoute `message`, poste vers `https://omk_ui/<callback>` (`GetParentResourceName()`) avec le jeton de session reçu dans `Boot`, ignore les rejets de `fetch` pendant un redémarrage et les journalise ;
+- `host/preview-host.ts` : rejoue des scénarios, affiche les réponses dans un panneau d'aperçu ;
+- `input/keyboard-source.ts`, `input/pointer-source.ts` : produisent des évènements d'intention ; la touche liée au push-to-talk (reçue dans `Boot`) ne produit rien et ne fait pas basculer la modalité ;
+- `input/gamepad-api-source.ts` : Gamepad API, **activée seulement dans l'aperçu** (en jeu, c'est le script client qui lit la manette, sinon chaque appui compterait double) ;
+- `vue-store.ts` : expose le store à Vue par un `shallowRef` remplacé à chaque transition.
+
+**Composants** (`components/`) : rendu seul, ils lisent l'état et émettent des commandes. Liste en 6.4.
+
+**Thème et i18n** : `theme/tokens.css` (variables CSS), `theme/fonts.css`, `i18n/translator.ts`.
+
+Composition : `page/main.ts` choisit l'hôte (`FivemHost` si `GetParentResourceName` existe, sinon `PreviewHost`) et monte l'application.
+
+### 3.4 Script serveur
+
+Les trois couches, comme les deux autres côtés.
+
+**Domaine** (pur) :
+- `report-rules` : vocabulaire des comptes rendus, schéma de chaque charge, taille maximale (2 Ko) ;
+- limiteur de débit par joueur, sur `shared/rate-limit` du kit ;
+- `artifact-rule` : numéro de build extrait de la convar `version`, comparé au minimum.
+
+**Application** :
+- `TraceSessions` : qui a le journal actif (tous, ou par joueur). C'est la seule source de vérité pour accepter un compte rendu ;
+- `ReportIntake` : applique `report-rules` et le limiteur ;
+- `SnapshotRequests` : demande, attente (3 s), mise en forme ;
+- `ServerNotify` : relaie `notify(target, notification)` après validation ;
+- `ConfigSummary` : résumé de la config validée par `shared/config` ;
+- `ArtifactCheck`.
+
+**Infrastructure** : `RegisterCommand`, évènements réseau (`omk_ui:trace` vers un client pour activer ou couper ses comptes rendus, `omk_ui:report` depuis les clients, `omk_ui:notify` vers les clients), sortie console (`print` avec préfixe), permissions ACE, export Lua `getConfig` de `server/config_export.lua`.
+
+### 3.5 Côté Lua
+
+Le kit ne contient presque pas de Lua :
+- `config.lua` : table `Config`, chargée des deux côtés ;
+- `client/config_export.lua` et `server/config_export.lua` : exposent `Config` par l'export `getConfig` au script JS de leur côté (même solution que le projet privé A). La validation, clé par clé, est dans `shared/config`, appelée par les deux scripts JS : le client et le serveur voient la même config effective ;
+- `lib/client.lua` : SDK pour les ressources Lua, chargé par `client_script '@omk_ui/lib/client.lua'` (4.6).
+
+### 3.6 Patterns retenus
+
+| Pattern | Où | Pourquoi |
+|---|---|---|
+| State | `intent-engine` (un gestionnaire par mode et par sous-panneau), `open-gesture`, `hold-prompt`, `form`, `release-guard` | Le sens d'une intention dépend entièrement du contexte (`back` ferme le radial, dépile, annule une saisie ou demande confirmation). Un gestionnaire par état évite le `switch` géant de la maquette et se teste état par état. |
+| Command | descripteurs d'éléments → commandes de la page (`SelectItem`, `ChangeValue`, `SubmitForm`, `AnswerConfirm`), commandes de pile numérotées, réponses aux propriétaires | Une action déclarée en données devient une commande sérialisable : rejouable par la console (`omk_ui intent`), journalisable, testable, et rejouable sur un instantané de pile (3.7). |
+| Observer | `UiStore.subscribe`, `onResourceStop` | Les composants et le script client réagissent aux changements sans que le domaine les connaisse. |
+| Ports et adaptateurs | les trois côtés et le SDK | Décidé (architecture B). Chaque port a un faux pour les tests et un adaptateur FiveM. |
+| Strategy | jeux de glyphes (clavier, Xbox, PlayStation), dispositions du clavier virtuel par langue, sources d'entrée | On ajoute une variante sans toucher au moteur. |
+| Façade | SDK TS (cœur pur + adaptateur) et SDK Lua | Les fonctions de rappel restent dans la ressource consommatrice ; seules des données traversent les ressources (4.6). |
+| Registre | `owner-registry` | Une seule réponse à « à qui appartient ceci ? », et un nettoyage complet à l'arrêt d'une ressource. |
+| Cœur fonctionnel, coque impérative | domaine pur qui rend des effets, application qui les exécute | TDD sans faux d'horloge ni de DOM dans le domaine. |
+
+Écartés : Builder pour décrire les menus (un littéral d'objet typé suffit et se lit mieux en Lua), Memento pour l'annulation (aucun besoin v1), bus d'évènements global dans la page (le store suffit).
+
+### 3.7 Protocole entre script client et page
+
+Dans `resources/ui/src/protocol/`, partagé par le client et la page, compilé dans les deux (donc en ES2020).
+
+```ts
+export const ToPage = {
+  Boot: 'boot',
+  Intent: 'intent',
+  Stick: 'stick',
+  Modality: 'modality',
+  OpenRadial: 'openRadial',
+  RadialEntries: 'radialEntries',
+  OpenPanel: 'openPanel',
+  PushPanel: 'pushPanel',
+  UpdatePanel: 'updatePanel',
+  ClosePanel: 'closePanel',
+  ResolveForm: 'resolveForm',
+  ShowConfirm: 'showConfirm',
+  Notify: 'notify',
+  ShowPrompt: 'showPrompt',
+  PromptProgress: 'promptProgress',
+  HidePrompt: 'hidePrompt',
+  DropOwner: 'dropOwner',
+  GlyphSet: 'glyphSet',
+  SnapshotRequest: 'snapshotRequest',
+} as const
+
+export const FromPage = {
+  Ready: 'ready',
+  Event: 'event',
+  Ack: 'ack',
+  ModeChanged: 'modeChanged',
+  Paused: 'paused',
+  Snapshot: 'snapshot',
+  PageError: 'pageError',
+  Trace: 'trace',
+} as const
+```
+
+Charge du message atomique `Event` :
+
+```ts
+export interface StackEntry {
+  readonly panelId: string
+  readonly owner: string
+}
+
+export interface StackSnapshot {
+  readonly appliedCommandSeq: number
+  readonly entries: readonly StackEntry[]
+}
+
+export interface OwnedReply {
+  readonly owner: string
+  readonly reply: Reply
+}
+
+export interface PageEvent {
+  readonly stack: StackSnapshot | null
+  readonly replies: readonly OwnedReply[]
+}
+```
+
+Règles de la pile (→ D3) :
+1. Chaque commande de pile du client (`OpenPanel`, `PushPanel`, `ClosePanel`, `DropOwner`, `ShowConfirm` sans panneau ouvert) porte un `commandSeq` croissant.
+2. La page applique ces commandes dans l'ordre. Un `PushPanel` dont le parent n'est plus au sommet (le joueur est revenu en arrière entre-temps) est refusé par la page, qui répond `PanelClosed` avec la raison `Discarded` au propriétaire.
+3. Tout changement de pile part dans **un seul** `Event`, avec la pile complète, le dernier `commandSeq` appliqué et les réponses qui l'accompagnent. Une sélection radiale donne par exemple un `Event` avec une pile vide, un `PanelClosed(RadialSelection)` par panneau retiré, puis `RadialSelected`.
+4. Le client recalcule la pile du registre : instantané de la page, puis ses propres commandes dont le numéro dépasse `appliedCommandSeq`, rejouées. Il appelle ensuite l'export de réponse de chaque propriétaire, dans l'ordre, sur une copie figée de la liste. Chaque appel ne fait que mettre la réponse en file chez le propriétaire et rend la main : aucun gestionnaire ne tourne pendant que le kit parcourt la liste (4.6).
+5. Les contrôles de propriété se font sur le registre, sans attendre la page. Si un `closePanel` vise un panneau que le joueur vient de fermer (son `Event` est en route), l'export rend `Done` et la page ignore l'identifiant inconnu ; le propriétaire reçoit le `PanelClosed(Back)` de l'`Event`.
+6. Après une sélection radiale, l'interface est **réservée** à la ressource choisie tant que la page est en `Waiting` : un `openPanel` ou un `confirm` d'une autre ressource est refusé (`OpenBlocked`, `Reserved`). Le `onClose` d'un panneau retiré par la sélection ne peut donc pas reprendre l'écran, quel que soit l'ordre d'exécution des gestionnaires. La réservation tombe à l'`openPanel` de la ressource choisie ou à la fin du délai d'1 s (4.5).
+
+Autres règles :
+- **Avant `Ready`**, seules les notifications sont mises en file (20 au plus, les plus anciennes tombent avec une ligne de journal). Panneaux, confirmations, invites et entrées radiales sont dans le registre : `Boot` les reconstruit. Un `openPanel` acquitté `Done` avant `Ready` n'est donc jamais perdu.
+- **Jeton de session.** `Ready` est le seul callback sans jeton, puisqu'il le demande. **Chaque** `Ready` est accepté, 1 par seconde au plus : le client tire un jeton neuf, invalide l'ancien et renvoie `Boot`, reconstruit depuis le registre comme au démarrage. Une page rechargée (plantage de CEF, erreur fatale) reprend donc seule, et un `Ready` forgé ne coûte qu'un `Boot` de plus. Chaque `Ready` après le premier est journalisé. Tout autre callback joint le jeton ; sans le bon jeton, il est ignoré, avec une ligne de journal par minute au plus (→ S10). `RandomSource` est `Math.random` : le script client n'a pas d'API crypto, et le jeton ne sort jamais de la page du kit (`SendNuiMessage` ne vise qu'elle), ce qui suffit au modèle de 3.8.
+- **Callbacks.** Le script client appelle `cb` tout de suite, avec une charge vide, pour chaque callback : sinon le `fetch` de la page reste en attente. Une erreur de traitement côté client est journalisée, jamais renvoyée à la page.
+- **Intentions numérotées.** Chaque `Intent` porte un `seq` ; la page répond par `Ack { lastIntentSeq }` au plus une fois par frame. `WatchPage` mesure le délai sur cet accusé (5.2).
+- **Pause.** La page envoie `Paused { paused }` à `blur` et à `focus` de sa fenêtre (5.7).
+- Chaque message porte `type` et une charge typée par une union discriminée (`ToPageMessage`, `FromPageMessage`).
+- Les identifiants qui traversent vers la page sont déjà préfixés par le propriétaire (`whitelist/list`) ; la page ne voit jamais un identifiant ambigu.
+
+### 3.8 Modèle de menace
+
+Le kit **n'est pas une frontière de sécurité.** Tout script client, y compris un script injecté par un tricheur, peut appeler les exports, déclencher des évènements locaux et simuler un joueur. Toute action à effet (ajouter un joueur à la whitelist) est donc revérifiée par le serveur de la ressource consommatrice : identité par `source`, droits par ACE. La spec de la whitelist le reprendra.
+
+Ce que le kit garantit, entre ressources qui ne trichent pas :
+
+| Risque | Mesure |
+|---|---|
+| Une ressource lit les réponses d'une autre **par erreur** (elle écoute un nom d'évènement trop large) | les réponses sont livrées par un appel à l'export `omk_ui_reply` du propriétaire, pas par un évènement diffusé à toutes les ressources (→ D25). Ce n'est pas une barrière contre une ressource hostile : `exports[res][name]` se résout par l'évènement local `__cfx_export_<res>_<name>`, qu'une autre ressource peut écouter pour fournir sa propre fonction et recevoir les réponses à la place du propriétaire (→ S12). Une ressource hostile installée reste hors modèle, comme un script injecté. |
+| Une ressource forge une réponse | l'export de réponse du SDK ignore tout appel dont `GetInvokingResource()` n'est pas `omk_ui`, et le journalise ; idem pour l'évènement `omk_ui:ready` (→ S12) |
+| Le kit tourne sous un autre nom (dossier renommé) | vérification de `GetCurrentResourceName()` au démarrage et refus clair (2.4) : sinon tous les contrôles d'appelant échouent en silence |
+| Une ressource forge un `notify` serveur | le gestionnaire de `omk_ui:notify` ignore un déclenchement local (`GetInvokingResource()` non vide), puis revalide la charge (→ S11) |
+| Une autre page NUI poste vers les callbacks du kit | jeton de session ; un `Ready` forgé ne coûte qu'un `Boot`, 1 par seconde au plus (3.7) (→ S10) |
+| Une ressource occupe l'écran ou noie le joueur | occupation, réservation pendant `Waiting`, délai après fermeture, quotas, débit en appels et en octets par ressource (4.5, 4.2) |
+| Déni de service par expression régulière (ReDoS) | aucune expression fournie par une ressource : formats fermés, expressions du kit linéaires et testées sur 10 000 caractères (→ D26) |
+| Fonction passée en donnée (référence qui fuit, appel inattendu) | toute valeur de type fonction est refusée, où qu'elle soit (4.4) |
+| Descripteur énorme | taille sérialisée bornée à 256 Ko, 1 000 éléments (4.2) |
+| Injection dans la page | `vue/no-v-html` en erreur, texte rendu par interpolation, logo par `<img>` seulement (un SVG n'y exécute pas de script), icônes depuis un vocabulaire fermé de chemins |
+| Un client se met lui-même en journal actif pour noyer la console | le serveur n'accepte un compte rendu que si `TraceSessions` (sa mémoire) dit le journal actif pour ce joueur ; taille et débit bornés |
+
+---
+
+## 4. Contrat déclaratif
+
+### 4.1 Principes
+
+- **Données seulement.** Aucune fonction ne traverse les ressources : les références de fonctions entre ressources fuient, et cassent quand une ressource redémarre. Une valeur de type fonction, n'importe où dans la charge (même dans un champ inconnu), est refusée (`FunctionNotAllowed`). Les fonctions vivent dans le SDK de la ressource consommatrice (4.6).
+- **Propriétaire fourni par le runtime.** Le kit prend le propriétaire dans `GetInvokingResource()`, jamais dans la charge.
+- **Une seule définition.** Chaque forme est définie une fois, par son schéma valibot dans `contract/` ; le type TS en est inféré (4.4) (→ D24).
+- **Versionné.** Chaque descripteur de premier niveau porte `version`. La v1 vaut `ContractVersion.V1`.
+- **Borné.** Longueurs, nombres et taille sérialisée contrôlés à l'entrée (4.2) : un descripteur trop gros est refusé, pas tronqué en silence.
+- **Absent = `null`.** `null` et `undefined` valent « absent », dans les deux sens (4.4).
+- **Texte brut.** Tout texte est rendu par interpolation Vue (échappée). Pas de HTML, pas de codes couleur GTA (`~r~`) : ils s'affichent tels quels.
+- **Texte déjà traduit.** Les libellés viennent traduits par la ressource consommatrice. Le kit ne traduit que ses propres textes (légende, clavier, messages des formats et des règles par défaut, journal).
+
+### 4.2 Types
+
+Dans `@openmemorykit/ui/contract`. Les vocabulaires sont des objets `as const`, référencés par les schémas. Pour chaque forme, le code ne contient que le schéma valibot (`PanelSchema`, `ItemSchema`…) et `type Panel = InferOutput<typeof PanelSchema>`. **Les blocs d'interfaces de cette section montrent la forme inférée, écrite en TS pour la lecture : ils ne sont pas dans le code.** Aucun test ne redit ces formes : ce serait une deuxième définition. Les tests de validation (8.1) vérifient ce que chaque schéma accepte et refuse.
+
+Vocabulaires :
+
+```ts
+type ValueOf<Vocabulary> = Vocabulary[keyof Vocabulary]
+
+export const ContractVersion = { V1: 1 } as const
+export type ContractVersion = ValueOf<typeof ContractVersion>
+
+export const NotificationTone = { Info: 'info', Success: 'success', Warning: 'warning', Error: 'error' } as const
+export type NotificationTone = ValueOf<typeof NotificationTone>
+
+export const BadgeTone = { ...NotificationTone, Neutral: 'neutral' } as const
+export type BadgeTone = ValueOf<typeof BadgeTone>
+
+export const ItemKind = {
+  Action: 'action',
+  Link: 'link',
+  Info: 'info',
+  Cycle: 'cycle',
+  Toggle: 'toggle',
+  Text: 'text',
+  Section: 'section',
+} as const
+export type ItemKind = ValueOf<typeof ItemKind>
+
+export const ActionVariant = { Primary: 'primary', Secondary: 'secondary', Danger: 'danger' } as const
+export type ActionVariant = ValueOf<typeof ActionVariant>
+
+export const PanelKind = { Menu: 'menu', Form: 'form' } as const
+export type PanelKind = ValueOf<typeof PanelKind>
+
+export const RuleKind = { Required: 'required', MinLength: 'minLength', Format: 'format' } as const
+export type RuleKind = ValueOf<typeof RuleKind>
+
+export const TextFormat = { Digits: 'digits', Hex: 'hex', Slug: 'slug', PlayerIdentifier: 'playerIdentifier' } as const
+export type TextFormat = ValueOf<typeof TextFormat>
+
+export const PromptMode = { Press: 'press', Hold: 'hold' } as const
+export type PromptMode = ValueOf<typeof PromptMode>
+
+export const IconName = {
+  Plus: 'plus',
+  Trash: 'trash',
+  User: 'user',
+  Users: 'users',
+  Check: 'check',
+  Close: 'close',
+  Shield: 'shield',
+  List: 'list',
+  Settings: 'settings',
+  Info: 'info',
+  Warning: 'warning',
+  Power: 'power',
+} as const
+export type IconName = ValueOf<typeof IconName>
+```
+
+Les 12 icônes couvrent le kit et la whitelist (→ D15). Une icône s'ajoute au premier usage.
+
+Les deux tons sont séparés : une notification a 4 tons, un badge en a 5. Le badge neutre utilise `--ink-2` sur le fond du panneau (6.5).
+
+Formats fermés (→ D26) :
+
+| Format | Expression du kit | Exemple |
+|---|---|---|
+| `Digits` | `^[0-9]+$` | `0612` |
+| `Hex` | `^[0-9a-fA-F]+$` | `1a2b3c` |
+| `Slug` | `^[a-z0-9][a-z0-9_-]*$` | `ma-zone_2` |
+| `PlayerIdentifier` | `^[a-z0-9]{2,16}:[0-9A-Za-z._-]{1,64}$` | `license:1a2b…`, `discord:1234…` |
+
+Chaque expression est linéaire (aucun quantificateur imbriqué). Un test vérifie chacune sur une entrée de 10 000 caractères refusée en moins d'une milliseconde. Le kit fournit le message traduit de chaque format ; la règle peut le remplacer.
+
+Après validation, `Hex` et `PlayerIdentifier` sont mis en minuscules, et c'est la valeur normalisée qui part vers la ressource. `license:ABC…` et `license:abc…` désignent donc le même joueur, et une valeur reprise en identifiant d'élément passe le motif d'identifiant, qui n'accepte que des minuscules.
+
+Éléments (forme inférée) :
+
+```ts
+export interface Badge {
+  readonly tone: BadgeTone
+  readonly label: string
+}
+
+export interface Disabled {
+  readonly reason: string
+}
+
+export interface ConfirmContent {
+  readonly title: string
+  readonly text: string
+  readonly confirmLabel: string
+  readonly cancelLabel?: string
+  readonly danger?: boolean
+}
+
+interface ItemCommon {
+  readonly id: string
+  readonly label: string
+  readonly description?: string
+  readonly icon?: IconName
+  readonly disabled?: Disabled
+}
+
+export interface ActionItem extends ItemCommon {
+  readonly kind: typeof ItemKind.Action
+  readonly variant?: ActionVariant
+  readonly confirm?: ConfirmContent
+  readonly busy?: boolean
+}
+
+export interface LinkItem extends ItemCommon {
+  readonly kind: typeof ItemKind.Link
+  readonly value?: string
+  readonly badge?: Badge
+}
+
+export interface InfoItem extends ItemCommon {
+  readonly kind: typeof ItemKind.Info
+  readonly value: string
+  readonly badge?: Badge
+}
+
+export interface CycleOption {
+  readonly id: string
+  readonly label: string
+}
+
+export interface CycleItem extends ItemCommon {
+  readonly kind: typeof ItemKind.Cycle
+  readonly options: readonly CycleOption[]
+  readonly value: string
+}
+
+export interface ToggleItem extends ItemCommon {
+  readonly kind: typeof ItemKind.Toggle
+  readonly value: boolean
+}
+
+export interface TextItem extends ItemCommon {
+  readonly kind: typeof ItemKind.Text
+  readonly value: string
+  readonly maxLength: number
+  readonly placeholder?: string
+  readonly rules?: readonly Rule[]
+}
+
+export interface SectionItem {
+  readonly kind: typeof ItemKind.Section
+  readonly id: string
+  readonly label: string
+}
+
+export type Item = ActionItem | LinkItem | InfoItem | CycleItem | ToggleItem | TextItem | SectionItem
+```
+
+Sens de chaque type d'élément :
+- `Action` : Valider envoie `ItemSelected`. Avec `confirm`, le kit ouvre d'abord la confirmation et n'envoie `ItemSelected` que si le joueur confirme. C'est le cas « retirer un joueur ».
+- `Link` : Valider envoie `ItemSelected`. La ressource répond par `pushPanel` (sous-niveau) ; en attendant, la ligne affiche un indicateur de chargement pendant 1 s au plus. Un `pushPanel` arrivé après cette seconde s'applique quand même si son parent est encore au sommet ; sinon, `PanelClosed(Discarded)`.
+- `Info` : focalisable si `description` existe (la description s'affiche sous la liste), sinon sautée par le focus.
+- `Cycle` et `Toggle` : la valeur change tout de suite à l'écran (optimiste) et `ValueChanged` part. La ressource corrige par `updatePanel` si elle refuse.
+- `Text` : Valider ouvre le sous-panneau clavier. En menu, la validation du clavier envoie `ValueChanged` ; en formulaire, la valeur reste dans le formulaire jusqu'à l'envoi. La ligne tronque l'affichage de la valeur à sa largeur ; la valeur elle-même va jusqu'à `maxLength`.
+
+Règles de validation (forme inférée) :
+
+```ts
+export interface RequiredRule {
+  readonly kind: typeof RuleKind.Required
+  readonly message?: string
+}
+
+export interface MinLengthRule {
+  readonly kind: typeof RuleKind.MinLength
+  readonly min: number
+  readonly message?: string
+}
+
+export interface FormatRule {
+  readonly kind: typeof RuleKind.Format
+  readonly format: TextFormat
+  readonly message?: string
+}
+
+export type Rule = RequiredRule | MinLengthRule | FormatRule
+```
+
+La longueur maximale vient de `TextItem.maxLength`, pas d'une règle : le clavier la tient pendant la frappe.
+
+Panneaux (forme inférée) :
+
+```ts
+interface PanelCommon {
+  readonly version: ContractVersion
+  readonly id: string
+  readonly title: string
+  readonly subtitle?: string
+  readonly items: readonly Item[]
+  readonly emptyText?: string
+}
+
+export interface MenuPanel extends PanelCommon {
+  readonly kind: typeof PanelKind.Menu
+}
+
+export interface FormPanel extends PanelCommon {
+  readonly kind: typeof PanelKind.Form
+  readonly submitLabel: string
+}
+
+export type Panel = MenuPanel | FormPanel
+
+export const FormOutcome = { Accepted: 'accepted', Rejected: 'rejected' } as const
+export type FormOutcome = ValueOf<typeof FormOutcome>
+
+export type FormResult =
+  | { readonly outcome: typeof FormOutcome.Accepted; readonly keepOpen?: boolean }
+  | { readonly outcome: typeof FormOutcome.Rejected; readonly fieldErrors?: Readonly<Record<string, string>>; readonly message?: string }
+```
+
+Un formulaire ajoute en bas une ligne d'envoi (libellé `submitLabel`, variante primaire). Seuls `Cycle`, `Toggle` et `Text` y sont des champs. `Action` et `Link` restent permis (par exemple « Lire le règlement »).
+
+Autres surfaces (forme inférée) :
+
+```ts
+export interface Notification {
+  readonly version: ContractVersion
+  readonly tone: NotificationTone
+  readonly title: string
+  readonly text?: string
+  readonly durationMs?: number
+  readonly key?: string
+}
+
+export interface ConfirmRequest extends ConfirmContent {
+  readonly version: ContractVersion
+  readonly id: string
+}
+
+export interface Prompt {
+  readonly version: ContractVersion
+  readonly id: string
+  readonly label: string
+  readonly mode: PromptMode
+  readonly holdMs?: number
+}
+
+export interface RadialLeaf {
+  readonly id: string
+  readonly label: string
+  readonly description: string
+  readonly icon: IconName
+}
+
+export interface RadialEntry extends RadialLeaf {
+  readonly version: ContractVersion
+  readonly children?: readonly RadialLeaf[]
+}
+```
+
+`RadialEntry.children` est une liste de `RadialLeaf`, qui n'a pas de `children` : un 3e niveau est impossible par le type, et refusé par le schéma pour Lua.
+
+Résultats des appels :
+
+```ts
+export const CallStatus = { Done: 'done', Refused: 'refused' } as const
+export type CallStatus = ValueOf<typeof CallStatus>
+
+export const ContractErrorCode = {
+  UnsupportedVersion: 'unsupportedVersion',
+  WrongType: 'wrongType',
+  Missing: 'missing',
+  TooLong: 'tooLong',
+  TooMany: 'tooMany',
+  TooLarge: 'tooLarge',
+  OutOfRange: 'outOfRange',
+  UnknownValue: 'unknownValue',
+  BadIdentifier: 'badIdentifier',
+  DuplicateId: 'duplicateId',
+  SparseList: 'sparseList',
+  FunctionNotAllowed: 'functionNotAllowed',
+  NotOwner: 'notOwner',
+  Occupied: 'occupied',
+  UnknownPanel: 'unknownPanel',
+  AlreadyOpen: 'alreadyOpen',
+  StackFull: 'stackFull',
+  RadialFull: 'radialFull',
+  QuotaExceeded: 'quotaExceeded',
+  RateLimited: 'rateLimited',
+  OpenBlocked: 'openBlocked',
+} as const
+export type ContractErrorCode = ValueOf<typeof ContractErrorCode>
+
+export const OpenBlocker = {
+  PauseMenu: 'pauseMenu',
+  OtherNuiFocus: 'otherNuiFocus',
+  ScreenFaded: 'screenFaded',
+  VehicleMoving: 'vehicleMoving',
+  NoRadialEntry: 'noRadialEntry',
+  Cooldown: 'cooldown',
+  Reserved: 'reserved',
+} as const
+export type OpenBlocker = ValueOf<typeof OpenBlocker>
+
+export interface ContractError {
+  readonly path: string
+  readonly code: ContractErrorCode
+  readonly detail?: string
+}
+
+export type CallResult =
+  | { readonly status: typeof CallStatus.Done }
+  | { readonly status: typeof CallStatus.Refused; readonly errors: readonly ContractError[] }
+```
+
+`OpenBlocked` porte la raison (`OpenBlocker`) dans `detail`. Le même vocabulaire sert aux refus d'ouverture du radial dans le journal.
+
+Réponses envoyées aux propriétaires :
+
+```ts
+export const ReplyKind = {
+  ItemSelected: 'itemSelected',
+  ValueChanged: 'valueChanged',
+  FormSubmitted: 'formSubmitted',
+  ConfirmAnswered: 'confirmAnswered',
+  PanelClosed: 'panelClosed',
+  RadialSelected: 'radialSelected',
+  PromptCompleted: 'promptCompleted',
+} as const
+export type ReplyKind = ValueOf<typeof ReplyKind>
+
+export const CloseReason = {
+  Back: 'back',
+  CloseAll: 'closeAll',
+  ClosedByOwner: 'closedByOwner',
+  RadialSelection: 'radialSelection',
+  Discarded: 'discarded',
+  KitStopped: 'kitStopped',
+} as const
+export type CloseReason = ValueOf<typeof CloseReason>
+
+export type FieldValue = string | boolean
+
+export type Reply =
+  | { readonly kind: typeof ReplyKind.ItemSelected; readonly panelId: string; readonly itemId: string }
+  | { readonly kind: typeof ReplyKind.ValueChanged; readonly panelId: string; readonly itemId: string; readonly value: FieldValue }
+  | { readonly kind: typeof ReplyKind.FormSubmitted; readonly panelId: string; readonly submissionId: number; readonly values: Readonly<Record<string, FieldValue>> }
+  | { readonly kind: typeof ReplyKind.ConfirmAnswered; readonly confirmId: string; readonly confirmed: boolean }
+  | { readonly kind: typeof ReplyKind.PanelClosed; readonly panelId: string; readonly reason: CloseReason }
+  | { readonly kind: typeof ReplyKind.RadialSelected; readonly entryId: string; readonly childId?: string }
+  | { readonly kind: typeof ReplyKind.PromptCompleted; readonly promptId: string }
+```
+
+Sens des raisons de fermeture :
+- `Back`, `CloseAll` : le joueur ;
+- `ClosedByOwner` : `closePanel` du propriétaire ;
+- `RadialSelection` : la pile est vidée par une sélection dans le radial (4.5) ;
+- `Discarded` : un `pushPanel` arrivé quand son parent n'était plus au sommet (3.7) ;
+- `KitStopped` : **produite par le SDK lui-même**, à l'arrêt de `omk_ui` (`onResourceStop`), puisqu'un kit qui s'arrête ne peut plus rien livrer (4.6).
+
+Le délai d'un formulaire n'est pas une fermeture : le formulaire revient en `Editing` (6.3).
+
+Les identifiants rendus aux propriétaires sont les leurs, sans préfixe.
+
+Limites (constantes nommées dans `contract/limits.ts`). Toutes les longueurs sont en **unités UTF-16**, comme `<input maxlength>` et `String.length`. En Lua, `#` compte des octets (« é » vaut 2) : le README indique `utf8.len` aux consommateurs Lua.
+
+| Quoi | Limite |
+|---|---|
+| Identifiant | motif `^[a-z0-9][a-z0-9_.:-]{0,63}$` |
+| Titre, libellé | 64 |
+| Description, texte de notification, texte de confirmation | 240 |
+| Valeur affichée (`Link.value`, `Info.value`) | 48 |
+| Éléments par panneau | 1 000 (rendu par fenêtre, 6.8) |
+| Taille sérialisée d'un appel | 256 Ko, mesurée sur le JSON avant `SendNuiMessage` (un panneau de 1 000 lignes `Link` fait 73,8 Ko, mesuré le 25/11) |
+| Options d'un sélecteur | 50 |
+| Règles par champ | 3 |
+| `maxLength` d'un champ | 1 à 500 |
+| Profondeur de pile | 8 (`StackFull` au-delà) |
+| Secteurs du radial / enfants d'un secteur | 8 / 6 ; **2 entrées par ressource** (`QuotaExceeded`) ; ordre trié par nom de ressource puis par identifiant d'entrée, stable d'un redémarrage à l'autre ; `RadialFull` nomme les ressources déjà présentes (→ Q9) |
+| Notifications | 4 visibles, file de 20 ; **5 par seconde par ressource** (`RateLimited`) |
+| Invites | **4 en attente par ressource** (`QuotaExceeded`), une seule visible |
+| Confirmations | **1 en cours par ressource** (`QuotaExceeded`) |
+| Autres exports | **30 appels par seconde par ressource, rafale de 60** (`RateLimited`) |
+| Volume vers la page | **1 Mo de JSON par seconde par ressource** (`RateLimited`) : sans cette borne, 30 `updatePanel` de 256 Ko par seconde feraient 7,7 Mo/s vers CEF |
+| Durée d'une notification | 2 000 à 15 000 ms (défaut par ton, 6.4) |
+| Maintien d'une invite | 500 à 5 000 ms (1 200 par défaut) |
+
+### 4.3 Versionnage
+
+- `@openmemorykit/ui` suit semver. Un champ facultatif ajouté = version mineure, `version` du descripteur inchangée. Un changement incompatible = version majeure et `ContractVersion.V2`.
+- La v1 accepte seulement `ContractVersion.V1`. Une version inconnue est refusée (`UnsupportedVersion`), avec la liste des versions acceptées dans `detail`. L'adaptateur d'une version à l'autre s'écrira avec la V2.
+- Export `version()` : `{ kit: '1.0.0', contract: [1] }`, pour qu'une ressource vérifie avant d'appeler.
+- **Choix** (→ D8) : un champ inconnu est ignoré et signalé une fois par ressource et par chemin dans le journal (lecteur tolérant). Aucun mode strict en v1. Une fonction, elle, est refusée même dans un champ inconnu.
+
+### 4.4 Validation à l'exécution
+
+Où :
+- **à l'entrée des exports**, dans le script client (`HandleContractCall`), avant tout enregistrement : c'est la frontière entre ressources ;
+- **dans le script serveur** pour `notify` venu d'une ressource serveur, puis à nouveau chez le client (un évènement réseau reçu n'est jamais cru) ;
+- **dans le SDK TS, toujours** (→ D31) : l'erreur arrive au plus près de l'appel, et le coût est faible (mesure ci-dessous). Il n'y a donc pas de « mode développement » à détecter ;
+- **dans l'aperçu**, sur chaque scénario ;
+- **pour `config.lua`**, dans `shared/config`, des deux côtés.
+
+La page ne revalide pas : elle ne reçoit que des messages de son propre script client, déjà validés.
+
+Étapes, dans l'ordre :
+1. **Taille** : le JSON de la charge dépasse 256 Ko → `TooLarge`.
+2. **Normalisation** (maison, environ 40 lignes, dans `validation/`) : parcourt toute la valeur ; une fonction → `FunctionNotAllowed` avec son chemin ; `null` et `undefined` → clé retirée ; objet à clés entières `1..n` contiguës → liste ; clés entières avec trous → `SparseList` avec le chemin ; table vide (`[]` ou `{}`) → liste vide là où une liste est attendue, objet vide là où un objet est attendu.
+3. **Schéma** : `safeParse` de valibot ; l'unicité des identifiants d'une liste est un `check` du schéma.
+4. **Traduction** (maison, environ 40 lignes) : chaque « issue » de valibot (chemin, type) devient une `ContractError` (chemin pointé, code du vocabulaire fermé, détail). Les messages ne sont traduits qu'à l'affichage.
+
+Les réponses vers une ressource passent par la même normalisation, à l'envers, dans le SDK : un champ absent reste absent, jamais `null` (4.6).
+
+**Choix du validateur** (→ D24 ; dépendance approuvée le 25/11, → Q1) : **valibot** (MIT), contre un validateur maison sans inférence.
+
+Mesures du 25/11, sur un schéma `Panel` complet (7 types d'élément en union discriminée sur `kind`, `exactOptional`, `pipe` avec longueurs, `check` d'unicité des identifiants), avec valibot 1.4.2, esbuild 0.28.2 (la version figée en 2.7 ; IIFE, minifié, cible ES2020), TypeScript 6.0.3 et Node 22 dans Docker :
+
+| Critère | valibot | Maison sans inférence |
+|---|---|---|
+| Poids dans `dist/client.js` | **7 480 octets minifiés, 2 583 gzip**, schéma compris | non écrit ; estimé à 150 lignes environ, du même ordre de grandeur |
+| Inférence | `InferOutput` donne l'union discriminée ; avec `exactOptionalPropertyTypes`, `exactOptional` refuse un `undefined` explicite, et un `kind` inconnu est refusé à la compilation (vérifié par `tsc`, deux `@ts-expect-error` justes) | aucune : les interfaces de 4.2 sont écrites à part et le validateur est typé `Schema<Panel>`. Le compilateur vérifie le type de sortie, pas que chaque champ est contrôlé |
+| Temps pour un panneau de 1 000 lignes `Link` (73,8 Ko de JSON) | **0,73 à 0,79 ms** en moyenne sur 200 passes, en trois séries (V8 de Node 22 ; le V8 du script client est mesuré par la sonde, S9) | non mesuré |
+| API postérieures à ES2020 dans le bundle | **aucune** (recherche de `.at(`, `Object.hasOwn`, `structuredClone`, `replaceAll`, `findLast`, `??=`, `WeakRef` : seul `hasOwnProperty` sort) | ce qu'on écrit |
+| Code maison restant | normalisation (40 lignes) et traduction des issues (40 lignes) | 150 lignes de primitives, plus la même normalisation |
+| Définitions par forme | une (le schéma) | deux (interface et validateur), à garder alignées |
+| Maintenance | dépendance d'exécution, version figée, mise à jour en commit à part | tout est à toi |
+
+Pourquoi valibot : la règle « une seule définition par forme » (m-code) ne tient qu'avec l'inférence. Les 2,6 Ko gzip vont dans le script client, pas dans la page (qui ne valide pas). Le validateur maison **avec** inférence de la version 1 de cette spec (300 lignes de types conditionnels) est écarté : c'est la partie la plus dure à écrire et à maintenir. La dépendance est approuvée (Q1). Le repli, le validateur maison sans inférence, ne reste écrit que pour le cas où la sonde trouverait `safeParse` trop coûteux dans le V8 du jeu (S9) : les interfaces de 4.2 deviendraient la source, et un test de type par forme vérifierait la sortie du validateur.
+
+Une première mesure avait été faite avec esbuild 0.28.1 ; refaite le 25/11 avec la version figée, elle donne les mêmes octets et les mêmes temps à 8 % près. La sonde mesure `safeParse` dans le V8 du script client (S9) avant la tâche 1 : si le coût y est très supérieur, D24 revient à toi. Le script de mesure n'est pas gardé.
+
+Pièges propres à Lua, couverts par des tests dans les deux sens (Lua → JS et JS → Lua, avec le faux de `core/testing`) :
+- une table Lua avec des trous (`nil` au milieu) arrive comme une table à clés entières, pas comme une liste → `SparseList`, avec le chemin ;
+- une table vide peut arriver comme liste vide ou comme objet vide selon l'encodeur : la normalisation accepte les deux, d'après le schéma ;
+- `nil` disparaît : un champ absent et un champ `nil` sont identiques ; côté JS, `null` aussi ;
+- un nombre Lua entier ou flottant arrive comme `number` : les entiers sont vérifiés par `Number.isInteger` ;
+- une fonction Lua passée dans une table arrive comme référence appelable : refusée ;
+- les longueurs comptent en unités UTF-16 côté kit, en octets avec `#` côté Lua (4.2).
+
+### 4.5 API publique
+
+**Exports client** de `omk_ui`. Chacun rend un `CallResult`, sauf indication.
+
+| Export | Paramètres | Réponses envoyées plus tard |
+|---|---|---|
+| `version()` | | rend `{ kit, contract }` |
+| `isOpen()` | | rend `boolean` |
+| `addRadialEntry(entry)` | `RadialEntry` | `RadialSelected` |
+| `removeRadialEntry(entryId)` | `string` | |
+| `openPanel(panel)` | `Panel` | `ItemSelected`, `ValueChanged`, `FormSubmitted`, `PanelClosed` |
+| `pushPanel(panel, parentId)` | `Panel`, `string` | idem |
+| `updatePanel(panel)` | `Panel` (même `id`) | |
+| `closePanel(panelId)` | `string` | `PanelClosed` (`ClosedByOwner`) |
+| `resolveForm(panelId, submissionId, result)` | `string`, `number`, `FormResult` | |
+| `confirm(request)` | `ConfirmRequest` | `ConfirmAnswered` |
+| `notify(notification)` | `Notification` | |
+| `showPrompt(prompt)` | `Prompt` | `PromptCompleted` |
+| `hidePrompt(promptId)` | `string` | |
+
+Règles de cohabitation :
+- **Occupation** (→ Q3) : `openPanel` **et `confirm`** sont refusés (`Occupied`) si la pile contient un panneau d'une autre ressource. La ressource peut se rabattre sur `notify`. Une sélection dans le radial vide la pile avant d'envoyer `RadialSelected` (`PanelClosed(RadialSelection)` aux propriétaires) : la ressource choisie trouve l'interface libre.
+- **Délai après fermeture** (→ D33) : après une fermeture par le joueur (`back` à la racine ou `CloseAll`), `openPanel` et `confirm` sont refusés pendant 2 s (`OpenBlocked`, `Cooldown`). Le délai tombe dès que le joueur rouvre le radial : une sélection du joueur n'est jamais bloquée.
+- **Blocages** : `openPanel` et `confirm` sont aussi refusés (`OpenBlocked`) quand une raison d'`OpenBlocker` s'applique : menu pause, écran en fondu, focus d'une autre ressource, joueur au volant d'un véhicule au-delà de `input.vehicleSpeedLimit` (→ Q8), interface réservée (`Reserved`, ci-dessous).
+- **Propriété.** `pushPanel` exige que le sommet de la pile soit `parentId` et appartienne à l'appelant (`NotOwner` sinon), et qu'aucun panneau de la pile n'ait déjà cet `id` (`AlreadyOpen`). `updatePanel`, `closePanel`, `resolveForm`, `removeRadialEntry` et `hidePrompt` n'agissent que sur ce qui appartient à l'appelant (`NotOwner`).
+- **Quotas et débit** : 4.2.
+- **Mise à jour.** `updatePanel` remplace le descripteur, garde le focus sur le même identifiant d'élément (ou le plus proche si l'élément a disparu) et garde les saisies en cours d'un formulaire pour les champs encore présents.
+- **Réponse tardive d'un formulaire.** `resolveForm` pour la dernière soumission s'applique, même après le délai de 10 s, tant que le formulaire est ouvert. Pour une soumission plus ancienne, il est ignoré et journalisé.
+- **Après une sélection radiale**, la page passe en mode `Waiting` : focus gardé, curseur caché, rien d'affiché, pendant 1 s au plus. L'interface est **réservée** à la ressource choisie : `openPanel` et `confirm` d'une autre ressource sont refusés (`OpenBlocked`, `Reserved`), y compris depuis le `onClose` d'un panneau que la sélection vient de retirer. L'`openPanel` de la ressource choisie met fin à `Waiting` ; sans lui, le focus est rendu au jeu avec une ligne de journal (→ D32).
+- **Arrêt d'une ressource.** Tout ce qu'elle possède disparaît (entrées radiales, panneaux, confirmations, invites). Si la pile devient vide, le focus est rendu au jeu.
+- **Redémarrage du kit.** Le kit émet l'évènement local `omk_ui:ready` quand la page est prête. Le SDK s'y abonne pour réenregistrer les entrées radiales. Une ressource doit déclarer `dependency 'omk_ui'` dans son manifeste.
+
+**Réponses** (→ D25) : chaque propriétaire reçoit ses réponses par **son propre export** `omk_ui_reply(reply)`, enregistré à l'exécution par le SDK (ou à la main, 4.7). Le kit l'appelle dans un `try` ; un échec (export absent, ressource arrêtée, erreur dans l'export) est journalisé (`ReplyUndelivered`). L'export ne fait que mettre la réponse en file et rend la main tout de suite ; le gestionnaire tourne plus tard, hors de l'appel (4.6). Aucune autre ressource ne reçoit ces réponses par erreur, mais une ressource hostile pourrait les détourner (3.8). L'export vérifie `GetInvokingResource() === 'omk_ui'` : aucune autre ressource ne les forge (→ S12).
+
+**Export serveur** : `notify(target, notification)`, `target` = source d'un joueur ou `-1` pour tous. Rend un `CallResult`. Il passe par l'évènement réseau `omk_ui:notify` ; le gestionnaire client ignore un déclenchement local, puis revalide.
+
+**Évènement** : `omk_ui:ready` (local, client, sans charge) ; le SDK ignore un `ready` dont `GetInvokingResource()` n'est pas `omk_ui`.
+
+Les commandes passent seulement par les exports du kit (réponse synchrone, propriétaire fiable), les réponses seulement par l'export du propriétaire. Une seule façon de faire chaque chose.
+
+### 4.6 Comment une ressource reçoit les réponses
+
+Trois niveaux, du plus brut au plus confortable :
+1. **Brut** : appeler les exports et enregistrer soi-même l'export `omk_ui_reply`, avec le contrôle de `GetInvokingResource()`. Utile pour une ressource qui ne veut aucun fichier du kit.
+2. **SDK TS** (`@openmemorykit/ui/sdk`), inclus dans le bundle de la ressource.
+3. **SDK Lua** (`@omk_ui/lib/client.lua`) : la même façade, dans une table globale au nom du sigle, `OmkUi`, pour éviter une collision avec une table `UI` d'une autre bibliothèque.
+
+Le SDK TS est coupé en deux (→ P0-3 de la relecture) :
+
+| Partie | Rôle | `tsconfig` |
+|---|---|---|
+| `sdk/core` | pur : file des réponses vidée hors de l'appel (par `defer`), table `panelId → gestionnaires`, distribution des réponses, promesses de `confirm` et des formulaires, appel de `resolveForm` avec le bon `submissionId`, réenregistrement des entrées radiales à `ready`, règlement de tout ce qui attend à l'arrêt et au redémarrage du kit, normalisation des réponses. Il ne parle au kit que par le port `KitGateway`. Testé avec un faux de ce port. | `tsconfig.pure.json` |
+| `sdk/fivem` | adaptateur de `KitGateway` : `exports['omk_ui'][…]`, `defer` par `setImmediate`, enregistrement de l'export `omk_ui_reply` avec contrôle de l'appelant, `omk_ui:ready` avec contrôle de l'appelant, `onResourceStop('omk_ui')`. | `tsconfig.sdk.json` (`@citizenfx/client`) |
+
+Signatures :
+
+```ts
+export const KitExport = {
+  OpenPanel: 'openPanel',
+  PushPanel: 'pushPanel',
+  UpdatePanel: 'updatePanel',
+  ClosePanel: 'closePanel',
+  ResolveForm: 'resolveForm',
+  Confirm: 'confirm',
+  Notify: 'notify',
+  AddRadialEntry: 'addRadialEntry',
+  RemoveRadialEntry: 'removeRadialEntry',
+  ShowPrompt: 'showPrompt',
+  HidePrompt: 'hidePrompt',
+} as const
+export type KitExport = ValueOf<typeof KitExport>
+
+export interface KitGateway {
+  call(name: KitExport, args: readonly unknown[]): unknown
+  onReply(listener: (reply: unknown) => void): void
+  onKitReady(listener: () => void): void
+  onKitStopped(listener: () => void): void
+  defer(task: () => void): void
+}
+
+export interface PanelHandlers {
+  readonly onSelect?: (itemId: string) => void
+  readonly onChange?: (itemId: string, value: FieldValue) => void
+  readonly onClose?: (reason: CloseReason) => void
+}
+
+export interface FormHandlers {
+  readonly onSubmit: (values: Readonly<Record<string, FieldValue>>) => Promise<FormResult>
+  readonly onClose?: (reason: CloseReason) => void
+}
+
+export interface UiClient {
+  openMenu(panel: MenuPanel, handlers: PanelHandlers): CallResult
+  pushMenu(panel: MenuPanel, parentId: string, handlers: PanelHandlers): CallResult
+  openForm(panel: FormPanel, handlers: FormHandlers): CallResult
+  updatePanel(panel: Panel): CallResult
+  closePanel(panelId: string): CallResult
+  confirm(request: ConfirmRequest): Promise<boolean>
+  notify(notification: Notification): CallResult
+  addRadialEntry(entry: RadialEntry, onSelect: (childId: string | undefined) => void): CallResult
+  showPrompt(prompt: Prompt, onComplete: () => void): CallResult
+  hidePrompt(promptId: string): CallResult
+}
+
+export function createUiClientCore(gateway: KitGateway): UiClient
+export function createFivemGateway(): KitGateway
+export function createUiClient(): UiClient
+```
+
+`createUiClient` compose les deux : c'est le seul appel qu'une ressource TS écrit. Sous-chemins publiés par `exports` du paquet : `./contract`, `./validation`, `./sdk`, `./sdk/core`.
+
+Règles du SDK :
+- **Aucun gestionnaire ne tourne dans l'appel de l'export.** L'export `omk_ui_reply` met la réponse en file et rend la main ; la file se vide par `defer` (tâche différée `setImmediate` en JS, thread neuf `CreateThread` en Lua), une réponse après l'autre, dans l'ordre. `confirm` marche donc dans n'importe quel gestionnaire ; un gestionnaire qui rappelle le kit le fait après la fin d'`ApplyPageEvent` ; un gestionnaire lent ne bloque pas la frame du kit.
+- `openForm` appelle `onSubmit`, attend la promesse puis appelle `resolveForm` avec le `submissionId` reçu. Une promesse rejetée devient un `Rejected` avec un message générique traduit, et une ligne de journal.
+- À l'arrêt du kit et à chaque `ready` : les `confirm` en attente se règlent à `false`, chaque `onClose` reçoit `KitStopped`, la table des gestionnaires est vidée, puis les entrées radiales sont réenregistrées (à `ready`).
+- Les réponses sont normalisées avant d'atteindre un gestionnaire : `childId` absent vaut `undefined`, jamais `null`.
+
+### 4.7 Exemples d'appel
+
+Whitelist en TS, liste et retrait avec confirmation :
+
+```ts
+const ui = createUiClient()
+
+ui.openMenu(
+  {
+    version: ContractVersion.V1,
+    kind: PanelKind.Menu,
+    id: WhitelistPanel.List,
+    title: translate(Message.WhitelistTitle),
+    subtitle: translate(Message.PageCounter, { page, pageCount }),
+    items: [
+      { kind: ItemKind.Toggle, id: WhitelistItem.Enabled, label: translate(Message.WhitelistEnabled), value: settings.enabled },
+      { kind: ItemKind.Action, id: WhitelistItem.Add, label: translate(Message.AddPlayer), icon: IconName.Plus, variant: ActionVariant.Primary },
+      ...pageOfPlayers.map(toPlayerLink),
+      ...pagingLinks(page, pageCount),
+    ],
+  },
+  { onSelect: handleListSelection, onChange: handleToggle },
+)
+```
+
+Formulaire d'ajout :
+
+```ts
+ui.openForm(
+  {
+    version: ContractVersion.V1,
+    kind: PanelKind.Form,
+    id: WhitelistPanel.Add,
+    title: translate(Message.AddPlayer),
+    submitLabel: translate(Message.Add),
+    items: [
+      {
+        kind: ItemKind.Text,
+        id: WhitelistField.Identifier,
+        label: translate(Message.Identifier),
+        maxLength: IDENTIFIER_MAX_LENGTH,
+        rules: [{ kind: RuleKind.Required }, { kind: RuleKind.Format, format: TextFormat.PlayerIdentifier }],
+      },
+    ],
+  },
+  { onSubmit: (values) => requestAddition(values) },
+)
+```
+
+`requestAddition` envoie au serveur de la whitelist, qui revérifie tout (3.8), et rend `Accepted`, ou `Rejected` avec `fieldErrors` (« Cet identifiant est déjà autorisé »).
+
+Même chose en Lua, avec le SDK :
+
+```lua
+OmkUi.openMenu({
+  version = OmkUi.ContractVersion.V1,
+  kind = OmkUi.PanelKind.Menu,
+  id = Panel.List,
+  title = T('whitelist.title'),
+  items = items,
+}, {
+  onSelect = onListSelection,
+  onChange = onToggle,
+})
+
+local confirmed = OmkUi.confirm({
+  version = OmkUi.ContractVersion.V1,
+  id = 'remove-' .. player.id,
+  title = T('whitelist.remove.title'),
+  text = T('whitelist.remove.text', { name = player.name }),
+  confirmLabel = T('whitelist.remove.confirm'),
+  danger = true,
+})
+```
+
+`OmkUi.confirm` est bloquant dans un thread Lua (`Citizen.Await` sur la promesse du SDK). Les gestionnaires du SDK Lua tournent tous dans un thread neuf (4.6) : `confirm` marche donc dans `onListSelection`. Hors thread (code de premier niveau d'un script), il rend une erreur claire.
+
+En brut, sans SDK :
+
+```lua
+local result = exports['omk_ui']:notify({ version = 1, tone = 'success', title = 'Joueur ajouté' })
+
+exports('omk_ui_reply', function(reply)
+  if GetInvokingResource() ~= 'omk_ui' then return end
+  CreateThread(function() handleReply(reply) end)
+end)
+```
+
+L'export brut ne bloque pas non plus : il rend la main tout de suite et traite la réponse dans un thread neuf. Sinon, un `Citizen.Wait` dans le gestionnaire s'exécuterait dans l'appel du kit, avec un effet non documenté (→ S14).
+
+### 4.8 Listes longues : pagination par la ressource
+
+La recherche est hors v1. Une ressource qui liste plus de joueurs qu'elle n'en veut à l'écran (la whitelist : pages de 50) suit ce motif :
+- la dernière ligne est un `Link` « Page suivante », avec la valeur « 2/7 » ; la première, si besoin, un `Link` « Page précédente » ;
+- à `ItemSelected` sur l'une d'elles, la ressource appelle `updatePanel` avec la page voulue ; le focus se pose sur la ligne de même identifiant, donc sur le lien de pagination, ce qui permet d'enchaîner les pages ;
+- le sous-titre porte le compteur (« Page 2 sur 7 · 342 joueurs »).
+
+Rien dans le kit n'est propre à la pagination : c'est un usage de `Link` et d'`updatePanel`. Jusqu'à 1 000 éléments, une ressource peut aussi tout envoyer d'un bloc.
+
+---
+
+## 5. Entrées
+
+### 5.1 Touche unique
+
+Une commande à deux états, `+omk_ui_radial` / `-omk_ui_radial`, déclarée deux fois :
+- `RegisterKeyMapping('+omk_ui_radial', libellé, 'keyboard', 'F1')` : touche principale, réassignable par le joueur dans les réglages de touches de GTA ;
+- `RegisterKeyMapping('~!+omk_ui_radial', libellé, 'PAD_DIGITALBUTTON', 'SELECT_INDEX')` : touche secondaire, Back/View à la manette (→ S8). Si la sonde montre que `PAD_DIGITALBUTTON` ne se déclenche pas, l'alternative est `PAD_DIGITALBUTTONANY`, que vMenu utilise et que la doc dit sans différence connue.
+
+Le libellé vient de la traduction (`keybind.radial`). La touche par défaut ne s'applique qu'aux joueurs qui n'ont encore jamais eu cette commande : changer `F1` dans la config plus tard ne déplace pas la touche des joueurs existants (à écrire dans le README). Les suggestions de chat `/+omk_ui_radial` et `/-omk_ui_radial` sont retirées au démarrage, comme le fait ox_lib.
+
+**Une seule source par mode** (→ D5) :
+- en mode `Idle`, seules les commandes `+`/`-` comptent ;
+- hors `Idle`, les commandes `+`/`-` sont **ignorées** (une ligne de journal par session). L'intention `radial` vient alors de la page en modalité clavier-souris (elle a le focus clavier et reconnaît la touche liée), ou du contrôle 0 relevé par `pad-snapshot` en modalité manette (5.3).
+
+Au `+`, en mode `Idle` :
+- la modalité est lue tout de suite (`IsUsingKeyboard(2)`) ;
+- **clavier** : le radial s'ouvre à l'appui ;
+- **manette** : le mode de vue courant est mémorisé (`GetFollowPedCamViewMode` à pied, `GetFollowVehicleCamViewMode` en véhicule), puis `FrameLoop` démarre et bloque `DisableControlAction(0, 0, true)` (INPUT_NEXT_CAMERA) à chaque frame ; le radial s'ouvre quand le maintien atteint le seuil (300 ms par défaut, réglable de 200 à 800 ms).
+
+Caméra, à la manette (→ S5) :
+- **appui long** : à l'ouverture du radial, si la vue courante diffère de la vue mémorisée (le jeu a changé de vue à l'enfoncement, une frame avant le blocage), le kit **rétablit** la vue mémorisée (`cameraRestored` dans le journal) ; un éclair d'une frame de l'autre vue peut rester visible, toléré, et mesuré par la sonde ;
+- **appui court** (`-` avant le seuil) : si la vue a déjà changé à l'enfoncement, rien à refaire ; sinon le kit pose la vue suivante donnée par `camera-cycle` (à pied, ordre `0 → 1 → 2 → 4 → 0`, sans `CINEMATIC = 3` ; en véhicule, le cycle relevé par la sonde pour le contexte ; sans les modes de `input.cameraSkippedModes`, par exemple la première personne interdite par le serveur), puis relit la vue obtenue et journalise `cameraReplayed` (avant, attendue, obtenue) ;
+- `open-gesture` revient à `Idle` à chaque changement de mode : le `-` peut ne jamais arriver une fois le focus NUI pris.
+- **fermeture par View** : quand le radial se ferme par un appui sur View, la garde au relâchement bloque aussi le contrôle 0 jusqu'au relâchement. Sinon, si le jeu change de vue au relâchement (S5), la vue changerait à la fermeture.
+
+Le contrôle 244 (INPUT_INTERACTION_MENU, M / Back) n'est jamais lu ni bloqué : si un serveur a déjà un menu sur l'appui long de Back, il change `input.padHoldGesture` en `false` et ses joueurs manette passent par une autre touche liée à la main (`rbind`). La réassignation manette n'est pas garantie par FiveM : la config serveur est le recours.
+
+Libellé de la touche liée (→ S7) :
+- lu par `GetControlInstructionalButton(0, GetHashKey('+omk_ui_radial') | 0x80000000, true)` (en JS, `GetHashKey` : `joaat` n'existe qu'en Lua) ;
+- le résultat a un préfixe de deux caractères. `t_F1` désigne une touche texte, affichée « F1 » et reconnue par la page en modalité clavier-souris. Un préfixe `b_` suivi d'un code désigne probablement une touche sans texte (souris, flèches) : il est affiché par une table de codes, avec un libellé de repli (« touche liée »). La page ne reconnaît pas une touche `b_` : le radial se ferme alors par `back`, et le journal le dit ;
+- relu à chaque ouverture, pas seulement au démarrage : le joueur peut réassigner la touche en cours de session ;
+- seule la liaison principale se lit ainsi. La touche secondaire (View) est une constante dans la légende et dans `debug`.
+
+### 5.2 Focus NUI
+
+| Mode de la page | Modalité | `SetNuiFocus(focus, cursor)` | `SetNuiFocusKeepInput` | Contrôles du jeu, à chaque frame |
+|---|---|---|---|---|
+| `Idle` (notifications, invites) | toutes | `false, false` | valeur lue à la prise de focus, rendue **seulement si** `IsNuiFocusKeepingInput()` vaut encore celle que le kit a posée | libres ; seule la touche d'interaction d'une invite est lue (5.8) |
+| `Radial`, `Waiting`, `Panels` | clavier-souris | `true, true` (`false` en `Waiting`) | **`false`** | `DisableAllControlActions(0)` ; 199, 200 et 322 bloqués aussi sur l'instance 2 |
+| `Radial`, `Waiting`, `Panels` | manette | `true, false` | **`true`** | idem, plus `EnableControlAction(0, 249, true)` (push-to-talk du jeu) et lecture des contrôles bloqués (5.3) |
+| pause (une autre ressource a pris le focus) | toutes | rendu au jeu | **non touché** : il appartient à la ressource qui a le focus | aucun blocage |
+| garde au relâchement (≤ 300 ms après une fermeture) | toutes | `false, false` | même règle qu'en `Idle` | 199, 200, 322, 202 et 177, plus 0 si la fermeture vient de View, bloqués jusqu'au relâchement du contrôle qui a fermé |
+
+**Choix** (→ D5, ancienne Q8, tranché par la sonde S1 et S2) : `keepInput` à `true` **seulement en modalité manette**.
+- La manette doit atteindre le script client pendant que la page a le focus : c'est la raison d'être de `keepInput`.
+- Au clavier, c'est l'inverse : avec `keepInput` à `true`, le clavier atteint le jeu **et les commandes liées de toutes les ressources se déclenchent**, même avec `DisableAllControlActions` (F2 ouvrirait un téléphone pendant la saisie). Or la page lit le clavier elle-même (5.4). Donc `false`.
+- Risque restant en modalité manette : la première touche du clavier touchée atteint le jeu, et peut déclencher une commande liée, pendant la frame où la modalité bascule. La sonde le mesure (S1) ; s'il gêne, la parade est de passer `keepInput` à `false` dès un évènement clavier reçu par la page, sans attendre le client. La touche liée au push-to-talk est exclue de cette bascule (« Voix », ci-dessous).
+- Si la sonde montre que la manette atteint le script **sans** `keepInput`, `keepInput` reste à `false` partout : un seul chemin.
+
+À la prise de focus, le client lit et mémorise `IsNuiFocusKeepingInput()`, puis retient la valeur qu'il pose lui-même. Au retour en `Idle`, il rend la valeur mémorisée **seulement si** `IsNuiFocusKeepingInput()` vaut encore la sienne ; sinon, une autre ressource l'a changée entre-temps, et il n'y touche pas. En pause, il n'y touche jamais : un téléphone qui prend le focus pose son propre `keepInput` (souvent `true`, pour marcher en téléphonant), et le kit ne voit la pause qu'une frame ou plus après lui. À la reprise (geste `+` après la pause), il relit et mémorise de nouveau.
+
+**Menu pause** (→ S3) : `DisableAllControlActions(0)` ne vise que l'instance 0, et rien ne prouve que le menu pause la lise. Le kit bloque donc explicitement 199 (P / Start), 200 (Échap) et 322 sur les instances 0 et 2, et appelle `SetPauseMenuActive(false)` à chaque frame en secours. Si la sonde montre que Start ouvre encore la pause, `submit` passe de Start à RT (`INPUT_FRONTEND_RT`) (→ D35).
+
+**Voix** :
+- en modalité manette, le push-to-talk du jeu (`INPUT_PUSH_TO_TALK`, 249) est réactivé après le blocage ;
+- en modalité clavier-souris, `keepInput` est à `false` : le jeu ne reçoit aucune touche, donc réactiver 249 n'aurait pas d'effet, et une commande liée de push-to-talk (pma-voice) ne se déclenche probablement pas. La sonde le vérifie (S13) ; si c'est confirmé, c'est la question Q6 ;
+- un joueur en modalité manette qui parle avec une touche du clavier ferait basculer la modalité, donc `keepInput`, et sa voix se couperait au milieu de la phrase. Le client lit la touche liée à 249 (`GetControlInstructionalButton(0, 249, true)`) et l'envoie à la page dans `Boot` ; la page l'ignore : ni intention, ni bascule de modalité.
+
+**Véhicule** (→ Q8) : l'ouverture est refusée quand le joueur **conduit** (`GetPedInVehicleSeat(véhicule, -1)` est son personnage) au-delà de `input.vehicleSpeedLimit` (10 km/h par défaut) (`OpenBlocker.VehicleMoving`). `GetEntitySpeed` rend des m/s : la conversion passe par une constante nommée (`METERS_PER_SECOND_TO_KMH`, 3,6). Un passager n'est pas bloqué, puisqu'il ne conduit pas. Le joueur ne se déplace pas avec un panneau ouvert en v1. La suite est décidée (Q8, option D, « après les tests ») : après la sonde et la v1, la marche à pied panneau ouvert, avec la croix seule pour naviguer, un blocage sélectif des contrôles à la place de `DisableAllControlActions` et une légende adaptée. Rien n'est préparé pour ce mode en v1 ; les modules `focus-policy` et `pad-snapshot` restent des fonctions pures, ce qui permet d'y ajouter ce mode sans toucher au reste.
+
+**Garde au relâchement** (→ D34) : Échap à la racine ferme la colonne **à l'appui**, et le focus est rendu aussitôt. Le relâchement d'Échap, encore tenu, arriverait au jeu débloqué et pourrait ouvrir le menu pause (même risque avec B et Start). `release-guard` garde 199, 200, 322, 202 et 177 bloqués, plus le contrôle 0 si la fermeture vient de View, jusqu'au relâchement du contrôle qui a fermé, 300 ms au plus (→ S4).
+
+Le curseur suit la modalité : à chaque changement de modalité, `ApplyFocus` rappelle `SetNuiFocus(true, curseur)` et `SetNuiFocusKeepInput`. Toucher la souris fait apparaître le curseur, reprendre la manette le cache.
+
+Garde-fous :
+- le `setTick` du blocage est enveloppé : une exception est journalisée et la boucle continue, sinon le joueur resterait bloqué sans interface ;
+- à l'arrêt du kit (`onResourceStop` de soi-même) : `SetNuiFocus(false, false)` et `SetNuiFocusKeepInput(false)` explicitement ;
+- **page muette** : si des intentions envoyées restent sans `Ack` pendant 5 s hors `Idle`, le client rend le focus et journalise `PageUnresponsive`. L'accusé de réception part pour toute intention reçue, même sans effet (`left` sur une ligne `Action`) : il n'y a pas de faux positif ;
+- pendant la pause, `ApplyFocus` ne touche ni au focus ni à `keepInput`.
+
+### 5.3 Lecture de la manette
+
+Hors `Idle`, et seulement si la modalité est manette (`IsUsingKeyboard(2)` faux), `PumpInputs` relève à chaque frame les contrôles de la manette, par leur nom (indices pris dans docs.fivem.net/docs/game-references/controls, figés dans un vocabulaire testé) (→ S2) :
+
+| Bouton (Xbox / PS) | Contrôle | Intention |
+|---|---|---|
+| Croix haut/bas/gauche/droite | `INPUT_FRONTEND_UP/DOWN/LEFT/RIGHT` (188, 187, 189, 190) | `up`, `down`, `left`, `right` |
+| A / Croix | `INPUT_FRONTEND_ACCEPT` (201) | `confirm` |
+| B / Rond | `INPUT_FRONTEND_CANCEL` (202) | `back` |
+| LB / L1, RB / R1 | `INPUT_FRONTEND_LB`, `INPUT_FRONTEND_RB` (205, 206) | `tabPrev`, `tabNext` |
+| X / Carré | `INPUT_FRONTEND_X` (203) | `erase` (clavier virtuel) |
+| Y / Triangle | `INPUT_FRONTEND_Y` (204) | `space` (clavier virtuel) |
+| Menu / Options | `INPUT_FRONTEND_PAUSE` (199) | `submit` (clavier virtuel) ; RT si la sonde l'exige (5.2) |
+| Back / View | `INPUT_NEXT_CAMERA` (0, lu bloqué) | `radial` : seule source de `radial` hors `Idle` en modalité manette |
+| Stick gauche | `INPUT_FRONTEND_AXIS_X/Y` (195, 196) | vecteur de visée (radial ouvert) ou directions (panneaux) |
+
+Le stick droit n'est pas lu en v1.
+
+Ces contrôles servent aussi au clavier (Retour arrière et Échap sont sur `INPUT_FRONTEND_CANCEL`, Q et E sur LB et RB). C'est la raison de la condition « modalité manette » : au clavier, la page lit les touches elle-même, et Retour arrière n'est jamais lié à `back`.
+
+`pad-snapshot` :
+- compare le relevé à celui de la frame précédente et n'émet que des transitions (`press` à l'enfoncement, `release` au relâchement) ;
+- est **amorcé avec l'état courant** à chaque sortie d'`Idle` : Back, encore tenu quand le radial s'ouvre au seuil, ne produit pas de `press` de `radial`, et le radial ne se referme pas aussitôt ;
+- envoie le vecteur au plus une fois par frame, seulement si une composante bouge de plus de 0,02, et un vecteur nul une fois au retour dans la zone morte.
+
+**Choix** (→ D2) : le vocabulaire d'intentions décidé (`up`, `down`, `left`, `right`, `confirm`, `back`, `tabNext`, `tabPrev`, `radial`, plus le vecteur) gagne `erase`, `space` et `submit`. La maquette de base les utilise pour le clavier virtuel, et la page ne reçoit pas les boutons de la manette autrement.
+
+### 5.4 Clavier et souris dans la page
+
+Clavier, par `event.code` (position physique : même geste en AZERTY et en QWERTY) pour la navigation, par `event.key` pour le texte :
+
+| Touche | Intention | Note |
+|---|---|---|
+| Flèches | directions | toujours |
+| `KeyW`, `KeyA`, `KeyS`, `KeyD` (Z Q S D en AZERTY) | directions | sauf dans un champ texte |
+| `KeyQ`, `KeyE` (A et E en AZERTY) | `tabPrev`, `tabNext` | sauf dans un champ texte |
+| Entrée, Espace | `confirm` | Espace tape une espace dans un champ texte |
+| Échap | `back` ; maintenu 600 ms : tout fermer | |
+| Tab / Maj+Tab | `tabNext` / `tabPrev` | jamais le focus natif du navigateur |
+| touche liée au radial, forme `t_` (5.1) | `radial` | |
+| Retour arrière | **aucune intention** | efface dans un champ texte, rien ailleurs |
+
+La maquette de la piste 1 lie encore Retour arrière à `back` : ce point ne doit pas être repris.
+
+Champ texte : le sous-panneau clavier contient un vrai `<input>` focalisé, avec `maxlength` (unités UTF-16, comme les limites du contrat). La frappe physique passe par lui, ce qui gère les touches mortes (^ puis e = ê) et la composition. La grille virtuelle insère dans la même valeur par le domaine. Entrée valide.
+
+Souris :
+- survol d'une ligne : focus (modalité clavier-souris) ;
+- clic : `confirm` ;
+- clic droit : `back` ;
+- molette : `up`/`down`, un cran par 40 px cumulés ;
+- radial : l'angle et la distance du pointeur au centre donnent le vecteur de visée ; sous le rayon du trou central, rien n'est visé ;
+- ‹ et › d'un sélecteur cliquables, interrupteur cliquable.
+
+### 5.5 Évènements d'intention, répétition, maintien
+
+```ts
+export const Intent = {
+  Up: 'up',
+  Down: 'down',
+  Left: 'left',
+  Right: 'right',
+  Confirm: 'confirm',
+  Back: 'back',
+  TabNext: 'tabNext',
+  TabPrev: 'tabPrev',
+  Radial: 'radial',
+  Erase: 'erase',
+  Space: 'space',
+  Submit: 'submit',
+} as const
+export type Intent = ValueOf<typeof Intent>
+
+export const IntentPhase = { Press: 'press', Release: 'release' } as const
+export type IntentPhase = ValueOf<typeof IntentPhase>
+
+export const InputSource = { Keyboard: 'keyboard', Pointer: 'pointer', Pad: 'pad', Console: 'console' } as const
+export type InputSource = ValueOf<typeof InputSource>
+
+export interface IntentEvent {
+  readonly intent: Intent
+  readonly phase: IntentPhase
+  readonly source: InputSource
+}
+
+export interface StickEvent {
+  readonly x: number
+  readonly y: number
+}
+```
+
+Le message `ToPage.Intent` porte en plus son numéro `seq` (3.7).
+
+**Choix :** toutes les sources envoient des phases `press`/`release`, et la répétition se calcule à un seul endroit, dans le domaine de la page (`repeat-policy`). La source clavier ignore `event.repeat` du système. Une seule politique, testée avec une horloge manuelle, et le même ressenti au clavier et à la manette. Réglages : délai 320 ms, puis une répétition toutes les 90 ms, seulement pour les directions.
+
+Une `release` perdue ferait répéter sans fin. Garde-fous :
+- toute intention maintenue est relâchée quand le mode change, quand la page perd le focus (`blur`) et quand le client envoie `Modality` ;
+- au-delà de 10 s de maintien continu, la répétition s'arrête et une ligne de journal part.
+
+Le maintien de `back` 600 ms déclenche `CloseAll` depuis n'importe quel niveau. Le premier `back` (à l'appui) a déjà agi ; `CloseAll` ferme le reste. Une source console (`omk_ui intent`) envoie `press` puis `release` aussitôt.
+
+### 5.6 Modalité
+
+```ts
+export const Modality = { KeyboardMouse: 'keyboardMouse', Gamepad: 'gamepad' } as const
+export type Modality = ValueOf<typeof Modality>
+```
+
+- Le script client la lit à chaque frame où la boucle tourne (`IsUsingKeyboard(2)`) et envoie `Modality` seulement au changement. Il applique aussitôt `focus-policy` (curseur, `keepInput`).
+- La page passe d'elle-même en clavier-souris dès un évènement clavier ou souris du DOM, sans attendre le client.
+- Effets : curseur affiché ou caché (5.2), `keepInput` (5.2), survol actif seulement en clavier-souris, légende qui met en avant les glyphes de la modalité active (clavier et jeu de glyphes manette restent affichés, comme sur la maquette).
+
+### 5.7 Conflits avec d'autres ressources
+
+| Situation | Comportement |
+|---|---|
+| Une autre ressource a déjà le focus NUI à l'ouverture (`IsNuiFocused()` vrai alors que le kit ne l'a pas) | ouverture refusée, `OtherNuiFocus` dans le journal. La portée de `IsNuiFocused` (globale ou par ressource) n'est pas documentée (→ S6) : si elle est par ressource, cette ligne ne se déclenche jamais et le cas est couvert par la pause ci-dessous. |
+| Une autre ressource prend le focus pendant que le kit est ouvert | la page reçoit `blur` et envoie `Paused { paused: true }`, relâche les intentions maintenues et garde son état (rien n'est fermé). Le client rend le focus au jeu, arrête de bloquer, ne touche pas à `keepInput` et ne reprend pas le focus. Le geste `+` est de nouveau écouté pendant la pause et rouvre la pile là où elle était. |
+| Menu pause ou carte ouverts | ouverture refusée (`PauseMenu`) |
+| Écran en fondu (chargement, mort) | ouverture refusée (`ScreenFaded`) |
+| Joueur au volant au-delà de `input.vehicleSpeedLimit` | ouverture refusée (`VehicleMoving`) ; un passager n'est pas bloqué |
+| F1 déjà utilisé par une autre ressource | les deux commandes se déclenchent : le joueur réassigne l'une des deux, ou le serveur change la touche par défaut (pour les nouveaux joueurs seulement). Le README le dit. |
+| Un serveur a un menu sur l'appui long de Back | `input.padHoldGesture = false` |
+| Chat ou console F8 ouverts | la page n'a pas le focus clavier ; les intentions du client continuent à la manette seulement |
+
+### 5.8 Invite « Maintenir [E] »
+
+L'invite vit en mode `Idle`, sans focus NUI : le joueur doit pouvoir bouger.
+- Une commande à deux états `+omk_ui_interact` / `-omk_ui_interact`, touche E au clavier et, en secondaire, `PAD_DIGITALBUTTON` `LRIGHT_INDEX` : la croix droite, celle d'`INPUT_CONTEXT` (51, E / croix droite), convention de GTA pour les actions de contexte (→ Q11). Suggestions de chat retirées comme en 5.1.
+- Le script client fait avancer `hold-prompt` avec son horloge. Il envoie à la page seulement `PromptProgress { promptId, state, holdMs }` au début, à l'annulation et à la fin. La page anime l'anneau par une transition CSS de `holdMs` : aucun message par frame.
+- Relâcher avant la fin annule (l'anneau se vide en 80 ms). Arriver au bout envoie `PromptCompleted` au propriétaire, puis l'anneau passe au ton succès 300 ms.
+- Une seule invite visible à la fois : la dernière montrée gagne, les autres attendent dans une pile (4 par ressource au plus).
+- La touche liée est lue comme en 5.1 pour la légende.
+
+Position : bas de l'écran, côté opposé à la colonne (→ D12).
+
+---
+
+## 6. Page Vue
+
+### 6.1 Store
+
+État de la page, immuable :
+
+```ts
+export const UiMode = { Idle: 'idle', Radial: 'radial', Waiting: 'waiting', Panels: 'panels' } as const
+export type UiMode = ValueOf<typeof UiMode>
+
+export const GlyphSet = { Xbox: 'xbox', PlayStation: 'playStation' } as const
+export type GlyphSet = ValueOf<typeof GlyphSet>
+
+export interface UiState {
+  readonly mode: UiMode
+  readonly paused: boolean
+  readonly modality: Modality
+  readonly stack: readonly Frame[]
+  readonly appliedCommandSeq: number
+  readonly radial: RadialState
+  readonly toasts: ToastQueue
+  readonly prompt: PromptView | null
+  readonly held: HeldIntents
+  readonly lastIntentSeq: number
+  readonly glyphSet: GlyphSet
+  readonly settings: ServerSettings
+  readonly binding: BindingLabels
+}
+
+export interface UiStore {
+  dispatch(command: UiCommand): void
+  state(): UiState
+  subscribe(listener: (state: UiState) => void): () => void
+}
+```
+
+`UiCommand` réunit les messages du client (`ToPage`), les évènements d'intention et les commandes des composants (clic sur une ligne, saisie physique). Chaque commande passe par `transition(state, command, now) → { state, effects }` (domaine), puis le store exécute les effets.
+
+Côté Vue, `vue-store.ts` met l'état dans un `shallowRef` remplacé à chaque transition. Aucun `reactive()` profond : les descripteurs de panneaux sont gros et ne changent que d'un bloc.
+
+### 6.2 Pile de navigation
+
+```ts
+export interface Frame {
+  readonly panel: OwnedPanel
+  readonly focusItemId: string | null
+  readonly layers: readonly Layer[]
+  readonly form: FormState | null
+  readonly pendingItemId: string | null
+}
+
+export const LayerKind = { Keyboard: 'keyboard', Confirm: 'confirm' } as const
+export type LayerKind = ValueOf<typeof LayerKind>
+```
+
+- `openPanel` remplace la pile, `pushPanel` empile, `back` dépile ; à la racine, `back` ferme la colonne et rend la main au jeu (garde au relâchement, 5.2).
+- `pushPanel` est revérifié à l'arrivée : parent au sommet et identifiant absent de la pile, sinon `PanelClosed(Discarded)` au propriétaire (3.7).
+- Les sous-panneaux (`Layer`) s'empilent sur le cadre du sommet. Ils masquent les lignes du cadre (piste 1 : la colonne garde son bandeau, le reste est recouvert). Une confirmation sans panneau ouvert crée un cadre vide qui ne porte que la confirmation.
+- Le focus est mémorisé par identifiant d'élément, cadre par cadre : un retour retrouve la ligne quittée.
+- `CloseAll` vide tout. **Choix** (→ D9) : pas de confirmation, même avec un formulaire modifié : c'est l'issue de secours, elle doit marcher à chaque fois.
+- Abandon d'une saisie : `back` dans le clavier virtuel ferme sans confirmer si le texte est inchangé, et ouvre une confirmation « Abandonner le texte » sinon (piste 1).
+- Animations : glissement de 10 px à l'empilement et au dépilement, 90 ms ; aucune animation sur le déplacement du focus.
+
+Chaque changement de pile part vers le client dans un seul `Event`, avec les réponses qui l'accompagnent (3.7).
+
+### 6.3 Moteur d'intentions
+
+Routage, dans l'ordre :
+1. page en pause : rien n'est pris (le client a rendu le focus, 5.7) ;
+2. `back` maintenu 600 ms : `CloseAll` ;
+3. mode `Waiting` : seul `back` est pris (retour à `Idle`, focus rendu) ;
+4. mode `Radial` : gestionnaire du radial ;
+5. sous-panneau au sommet : gestionnaire de ce sous-panneau (`Keyboard`, `Confirm`) ;
+6. mode `Panels` : gestionnaire de la liste, qui délègue à l'élément focalisé pour `left`, `right` et `confirm` ;
+7. mode `Idle` : la page n'a pas le focus ; l'ouverture vient du client.
+
+Gestionnaire du radial (piste 2, adapté) :
+- vecteur : secteur visé par l'angle ; près d'un secteur qui a des enfants, passage au sous-anneau ;
+- gauche/droite : secteur voisin (ou enfant voisin au niveau 2) ;
+- haut : entre dans le sous-anneau ; bas : en sort ;
+- `confirm` : entre dans le sous-anneau, ou, sur une feuille, vide la pile, envoie l'`Event` (pile vide, `PanelClosed(RadialSelection)` par panneau retiré, `RadialSelected`) et passe en `Waiting` (4.5) ;
+- `back` : remonte d'un niveau, puis ferme ; `radial` : ferme.
+
+Le radial garde sa dernière position et rouvre là où le joueur l'a quitté. Il s'affiche au centre de l'écran, panneaux assombris. La piste 1 les assombrissait par une opacité de 0,25, qui laisse voir le jeu à travers la colonne : contraire à la règle visuelle de 6.5 (Q10). La colonne garde donc son fond et son opacité d'élément à 1, et reçoit par-dessus son contenu un voile de la couleur du fond (`--dim-veil`, 6.5) qui l'éteint : rien du jeu ne passe à travers. Écart avec la maquette de la piste 1, à valider sur les captures (8.5).
+
+Gestionnaire de la liste : haut/bas avec bouclage et saut des sections, les lignes désactivées restent atteignables (la description dit pourquoi). Comportement par type d'élément : voir 4.2.
+
+Gestionnaire du clavier virtuel :
+- directions : déplacement sur la grille par unités (une touche large couvre plusieurs unités ; on garde la colonne en changeant de rangée) ;
+- `confirm` : appuie sur la touche ;
+- `tabPrev`/`tabNext` : couche précédente/suivante ;
+- `erase`, `space`, `submit` : effacer, espace, valider ;
+- `back` : quitter (voir 6.2).
+
+Gestionnaire de la confirmation : haut/bas alternent entre les deux choix. Le choix par défaut est « Annuler » pour une confirmation `danger`, « Confirmer » sinon. `confirm` répond, `back` répond « non ».
+
+Formulaire :
+- une règle se vérifie quand le joueur quitte le champ (fermeture du clavier) et à l'envoi ;
+- à l'envoi refusé par la page, les erreurs s'affichent sous chaque champ (ligne d'erreur de la piste 1), le focus va au premier champ en erreur, et la ligne d'envoi dit « 2 champs à corriger » (pas de notification, qui disparaîtrait) ;
+- à l'envoi accepté par la page, le formulaire passe `Pending` avec un nouveau `submissionId`, la ligne d'envoi affiche un indicateur et `FormSubmitted` part ;
+- `resolveForm` `Accepted` ferme le cadre (sauf `keepOpen`) ; `Rejected` affiche les erreurs par champ et le message sur la ligne d'envoi ;
+- sans réponse en 10 s, le formulaire revient en `Editing` avec le message « Pas de réponse, réessaie », et une ligne de journal. Une réponse tardive pour la dernière soumission s'applique encore (4.5).
+
+### 6.4 Composants v1 et leurs états
+
+| Composant | États à rendre et à tester |
+|---|---|
+| `RadialMenu` | fermé, ouvert niveau 1, niveau 2 (parent marqué, autres secteurs atténués), secteur visé, feuille visée (couleur d'action), aiguille, centre (icône, nom, description, chemin), légende au-dessus |
+| `PanelColumn` | bandeau (logo ou monogramme, titre, sous-titre), fil des niveaux, lignes, pied « 3/12 » avec flèches de défilement, description de la ligne focalisée, légende ; atténuée (radial ouvert), recouverte (sous-panneau) ; côté gauche ou droit |
+| `ItemRow` | normal, focalisé, désactivé, désactivé et focalisé (contour au lieu du plein), en attente (indicateur), variante primaire, variante danger (focus rouge), avec badge (5 tons), avec valeur, avec erreur |
+| `CycleValue` | flèches discrètes hors focus, pleines au focus ; première et dernière option (bouclage) |
+| `ToggleSwitch` | marche, arrêt, focalisé dans les deux cas |
+| `TextValue` | vide (texte d'exemple en italique), rempli (tronqué avec points de suspension), focalisé |
+| `SectionHeader` | normal |
+| `VirtualKeyboard` | couches lettres / accents et chiffres / symboles, majuscule active, touche focalisée, compteur « 12 / 40 » qui passe en avertissement à la limite, aperçu avec curseur |
+| `ConfirmLayer` | normal, danger, choix focalisé |
+| `FormSubmitRow` | prêt, « N champs à corriger », en attente, refusé avec message |
+| `KeyLegend` | entrées selon le contexte, glyphes clavier + Xbox, clavier + PlayStation, modalité active mise en avant |
+| `Glyph` | touche clavier (libellé lu en jeu, repli si `b_`), boutons de façade Xbox (A B X Y) et PlayStation (formes dessinées en SVG), gâchettes, croix, sticks, View/Create, Menu/Options. Dessinés en CSS/SVG, aucune image de marque. |
+| `ToastStack` | 4 tons, entrée (90 ms), sortie (80 ms), pile pleine, file en attente |
+| `HoldPrompt` | appui simple, maintien en cours (anneau), annulé (anneau qui se vide), terminé |
+
+Durée des notifications par ton (→ D23) : 5 s pour info et succès, 8 s pour avertissement et erreur, réglable de 2 à 15 s par notification.
+
+Tailles reprises de la piste 1, en base 1080p : ligne 44 px, texte de ligne 21 px, texte secondaire 18 px, **plus petit texte 18 px** (légende, compteurs, badges ; 16 px sur la maquette) (→ Q5) ; colonne 480 px à 72 px du bord ; radial de la piste 2 (trou 132, anneau 140 à 318, sous-anneau 330 à 424), mais avec les durées de la piste 1 : la piste 2 utilisait des ressorts de 200 à 240 ms et un plancher de texte à 15 px, ramenés ici à moins de 120 ms et 18 px.
+
+### 6.5 Thème, configuration et échelle
+
+**Règle visuelle** (→ Q10, commentaire du mainteneur du 25/11 : « Éviter la transparence ou alors très léger, mais pas d'effet glass »). Elle vaut pour toutes les surfaces du kit : colonne, sous-panneaux, anneau et centre du radial, notifications, invite, légende.
+- **Panneaux opaques**, ou transparence très légère au plus : l'alpha du fond de chaque surface est `--panel-alpha`, qui vaut **1** ; aucune surface ne descend sous **0,9** (plancher du BRIEF, devenu un maximum de transparence). L'opacité d'élément (`opacity`) d'une surface au repos vaut 1 : seules les animations d'entrée et de sortie (≤ 120 ms) passent en dessous.
+- **Aucun effet verre** : ni flou (`backdrop-filter`, `filter: blur()`), ni reflet (dégradé clair en surimpression, ombre intérieure claire, bordure claire translucide), ni dégradé vitreux (aucun `linear-gradient`, `radial-gradient` ou `conic-gradient` sur une surface ; l'anneau et les secteurs du radial se dessinent à plat). Le radial reprend la géométrie et la mécanique de la piste 2 (angle, aiguille, sous-anneau), pas son rendu « verre ».
+- **Atténuer sans transparence** : une surface en arrière-plan (colonne derrière le radial) est éteinte par un voile de la couleur du fond, `--dim-veil`, posé sur son contenu ; jamais par `opacity` (6.3).
+- Les ombres portées extérieures restent permises : elles détachent la surface du jeu sans le montrer à travers.
+
+Variables CSS sur `:root`, en deux niveaux :
+- **primitives** : `--accent`, `--ink`, `--ink-2`, `--ink-3`, `--panel-rgb`, `--panel-alpha` (**1**, jamais sous 0,9, règle visuelle ci-dessus), `--dim-veil` (couleur du fond à 0,75 d'alpha, posée sur le contenu d'une surface éteinte), `--info`, `--success`, `--warning`, `--error`, `--font-ui`, `--font-head`, `--fast` (90 ms), `--ease`. Aucun token de flou, de reflet ni de dégradé ;
+- **dérivées**, calculées par `accent` dans le domaine et posées par le store : `--accent-ink` (noir ou blanc selon le contraste), `--accent-dim`, `--accent-text` (accent éclairci jusqu'à 4,5:1 sur le fond du panneau), `--focus-bg`, `--focus-ink`.
+
+**Choix :** les dérivées sont calculées en JS, puisque `color-mix()` n'existe pas dans Chromium 103.
+
+Config serveur (`config.lua`, validée au démarrage des deux côtés par `shared/config`, valeur par défaut et avertissement si invalide) :
+
+| Clé | Valeurs | Défaut |
+|---|---|---|
+| `theme.accent` | couleur `#RRGGBB` ; refusée si le contraste du focus avec le fond est sous 3:1 | `#8F7BFF` |
+| `theme.side` | `left`, `right` | `left` |
+| `theme.scale` | 0,9 à 1,1 (→ Q5) | 1 |
+| `theme.font` | `sofiaSansSemiCondensed`, `archivoNarrow` (→ Q12) | `sofiaSansSemiCondensed` |
+| `theme.logo` | chemin dans `branding/` (png ou webp, 256 × 256 au plus), ou absent (monogramme de `theme.monogram`) | absent |
+| `theme.monogram` | 1 ou 2 caractères | `N` |
+| `input.padHoldMs` | 200 à 800 | 300 |
+| `input.padHoldGesture` | `true`, `false` | `true` |
+| `input.vehicleSpeedLimit` | 0 à 200 km/h, joueur au volant seulement (0 : refus dès que son véhicule bouge) (→ Q8) | 10 |
+| `input.cameraSkippedModes` | liste parmi 0, 1, 2, 4 | vide |
+| `trace.onStart` | `true`, `false` | `false` |
+
+Le logo est rendu par `<img>`, où un SVG n'exécute aucun script ; la v1 n'accepte que png et webp pour ne pas avoir à le garantir ailleurs.
+
+**Échelle** (→ Q5). La règle « échelle jamais sous 0,8 » s'applique au **produit final**, et le plus petit texte fait au moins 16 px en 1080p :
+
+```
+brute    = (hauteur / 1080) × theme.scale
+plafond  = min(0,9 × hauteur / 848, 0,4 × largeur / 480)
+échelle  = max(0,8, min(brute, plafond))
+```
+
+- 848 px est le diamètre extérieur du sous-anneau (2 × 424) : le radial ne dépasse pas 90 % de la hauteur. 480 px est la largeur de la colonne : elle ne dépasse pas 40 % de la largeur.
+- Le plancher l'emporte sur le plafond quand celui-ci passe sous 0,8 : sous 754 px de haut (plafond du radial) ou sous 960 px de large (plafond de la colonne). En 1280 × 720, le plafond vaut 0,764 et l'échelle 0,800 : le radial y mesure 848 × 0,8 = 678 px, soit 94 % de la hauteur et non 90 %. Il tient dans la fenêtre, et 8.5 le vérifie.
+- Le joueur ne règle pas la taille (1.3).
+- L'échelle est posée en `font-size` de la racine ; tout le reste est en `rem`. Elle est recalculée au redimensionnement.
+
+Calcul des cas de test (`scale` en 8.1, captures en 8.5) :
+
+| Fenêtre | `theme.scale` | brute | plafond | échelle | plus petit texte (18 px) | ligne (44 px) |
+|---|---|---|---|---|---|---|
+| 1280 × 720 | 0,9 | 0,600 | 0,764 | **0,800** (plancher) | 14,4 px | 35,2 px |
+| 1280 × 720 | 1 | 0,667 | 0,764 | **0,800** (plancher) | 14,4 px | 35,2 px |
+| 1920 × 1080 | 0,9 | 0,900 | 1,146 | 0,900 | **16,2 px** | 39,6 px |
+| 1920 × 1080 | 1 | 1,000 | 1,146 | 1,000 | 18 px | 44 px |
+| 1920 × 1080 | 1,1 | 1,100 | 1,146 | 1,100 | 19,8 px | 48,4 px |
+| 1440 × 1080 (4:3) | 1,1 | 1,100 | 1,146 | 1,100 | 19,8 px | 48,4 px |
+| 2560 × 1440 | 1 | 1,333 | 1,528 | 1,333 | 24 px | 58,7 px |
+| 3840 × 2160 | 1,1 | 2,200 | 2,292 | 2,200 | 39,6 px | 96,8 px |
+
+Le cas le plus défavorable en 1080p (`theme.scale` 0,9) donne 18 × 0,9 = 16,2 px : la règle des 16 px tient. En 720p, le plancher de 0,8 donne 14,4 px, ce que la règle « jamais sous 0,8 » accepte. `theme.scale` est borné à 1,1 parce qu'au-delà, en 1080p, le plafond du radial (1,146) l'annulerait sans le dire.
+
+Polices (→ Q12) : 2 familles au départ, Sofia Sans Semi Condensed (piste 1, défaut, titres en graisse forte) et Archivo Narrow (déjà dans le projet privé A). Fichiers `woff2` latins locaux dans `web/fonts/`, jamais Google Fonts à l'exécution (hors ligne, vie privée, pas de requête externe depuis le jeu). Seule la police choisie est déclarée dans le CSS généré au démarrage ; l'autre reste téléchargée avec la ressource, d'où une liste courte.
+
+Couleurs d'état fixes (piste 1) : info `#5CB8FF`, succès `#3DDC97`, avertissement `#FFC23D`, erreur `#FF6464` ; le badge neutre utilise `--ink-2`. Un état n'est jamais porté par la couleur seule : badge et notification ont toujours un libellé.
+
+**Jeu de glyphes** (→ Q10) : Xbox par défaut. Le joueur le change par la commande client `/omk_glyphs xbox|playstation` (avec suggestion de chat), gardé en KVP client. La page le reçoit dans `Boot` puis par `GlyphSet`. C'est le seul réglage indétectable : le jeu ne dit pas quelle manette est branchée.
+
+### 6.6 Langues
+
+- **Choix** (→ D16) : un traducteur maison : `translate(key, params)`, interpolation `{nom}`, pluriels par `Intl.PluralRules` (présent dans Chromium 103). Pas de `vue-i18n` (environ 40 Ko pour un besoin de quelques centaines de lignes).
+- `locales/fr.json` fait foi : le type `MessageKey` en est dérivé (`resolveJsonModule`). Un test vérifie que `en.json` a les mêmes clés et les mêmes paramètres.
+- Langue choisie par la convar `setr omk_ui_locale fr` (répliquée aux clients) (→ D18). Repli sur `en`, puis sur la clé elle-même ; une clé manquante est journalisée une fois.
+- Ajout d'une langue : déposer `locales/de.json`. Surcharge de quelques textes : `locales/overrides/fr.json`, fusionné par-dessus, à conserver lors des mises à jour (le README le dit).
+- Le client charge les fichiers par `LoadResourceFile`, les valide (clés connues, paramètres cohérents) et les envoie à la page dans `Boot`.
+- Disposition du clavier virtuel par langue : AZERTY avec les couches d'accents en français, QWERTY en anglais avec la même couche d'accents (→ D17).
+- Couches du clavier français : lettres (`a z e r t y u i o p` / `q s d f g h j k l m` / maj `w x c v b n ' -` effacer), accents et chiffres (`1` à `0` / `é è ê ë à â ç ù û ü` / maj `î ï ô œ æ « » "`), symboles (`@ # & / * + = % € $` / `( ) [ ] _ ; : ? ! ~` / …), rangée du bas (couche, `,`, espace, `.`, valider).
+- Le journal et les messages console sont aussi traduits (clés `log.*`), en français par défaut.
+
+### 6.7 Accessibilité
+
+Les lecteurs d'écran sont rares en jeu, mais la page reste correcte :
+- `lang` de la racine selon la langue ;
+- focus « virtuel » : le focus DOM reste sur la liste, la ligne active est désignée par `aria-activedescendant` ; rôles `listbox` / `option`, `dialog` pour les sous-panneaux, `menu` / `menuitem` pour le radial ;
+- une région `role="status"` (polie) annonce le panneau ouvert et la ligne focalisée ; les erreurs de formulaire passent par `role="alert"` ;
+- contrastes AA mesurés sur la scène de jour la plus claire (piste 1 : texte principal au-dessus de 12:1, secondaire au-dessus de 6:1, accent en texte au-dessus de 4,5:1) et vérifiés par un test (8.1) ;
+- focus toujours visible : ligne pleine couleur ; ligne désactivée focalisée = contour de 3 px ;
+- mouvement réduit : `prefers-reduced-motion` coupe toutes les animations (sauf l'indicateur de chargement et l'anneau de maintien, qui portent une information) ;
+- cibles de souris : une ligne, 44 px × échelle, soit 44 px en 1080p à l'échelle 1 et 35,2 px au plancher de 0,8 (tableau 6.5).
+
+### 6.8 Performance dans CEF
+
+Budgets, vérifiés en CI pour les tailles et en jeu pour le reste :
+
+| Mesure | Budget | Comment on mesure |
+|---|---|---|
+| JS de la page (minifié / gzip) | ≤ 160 Ko / ≤ 60 Ko (Vue seul : 66 / 25,5 Ko mesurés) | `check`, sur le build |
+| CSS | ≤ 30 Ko minifié | `check` |
+| Polices livrées | 2 familles, ≤ 150 Ko en tout | `check` |
+| `resmon`, kit au repos | ≤ 0,01 ms | en jeu ; sur le client Legacy, `resmon` exige `+set moo 31337` au lancement |
+| `resmon`, panneau ouvert | ≤ 0,15 ms | idem |
+| `resmon`, radial ouvert (stick à chaque frame) | ≤ 0,20 ms | idem |
+| Ouverture d'un panneau (message reçu → peint) | ≤ 16,7 ms (une frame à 60 i/s) | dans la page : `performance.now()` à la réception, puis après le `requestAnimationFrame` suivant la mise à jour ; la durée part au journal (`PanelPainted`) |
+
+Règles :
+- règle visuelle de 6.5 (Q10) : aucun `backdrop-filter` ni `filter: blur()`, aucun dégradé sur une surface, fonds à `--panel-alpha` (1, jamais sous 0,9) ;
+- animations sur `opacity` et `transform` seulement, toutes sous 120 ms ;
+- page au repos : rien de visible → racine en `display: none`, aucun minuteur ni `requestAnimationFrame` actif ;
+- panneau à hauteur fixe (10 lignes de 44 px × échelle) ; `contain: layout paint` sur la colonne, le radial et la pile de notifications ;
+- longues listes (jusqu'à 1 000 éléments) : seules les lignes de la fenêtre visible, plus 10 de part et d'autre, sont dans le DOM ;
+- `v-for` par identifiant d'élément ; descripteurs en `shallowRef` ;
+- vecteur du stick : au plus un message par frame, seulement au changement (5.3) ;
+- anneau de maintien animé en CSS, sans message par frame (5.8).
+
+---
+
+## 7. Erreurs et débogage
+
+Le but, selon m-fivem-autonome : la console du serveur répond seule aux questions de débogage. Tu n'interviens que pour ce qui demande des yeux ou un vrai client.
+
+### 7.1 Classes d'erreurs
+
+| Erreur | Effet pour le joueur | Effet pour le développeur |
+|---|---|---|
+| Contrat refusé (ressource consommatrice) | rien ne s'ouvre | l'export rend `Refused` et la liste d'erreurs ; ligne de journal avec ressource, chemin et code ; toujours visible dans la console client (F8), même journal coupé |
+| Champ inconnu | aucun | une ligne par ressource et par chemin |
+| Quota ou débit dépassé | rien ne s'ouvre, ou notification perdue | `QuotaExceeded` ou `RateLimited` à l'appelant ; une ligne par ressource et par seconde au plus |
+| Réponse non livrée (export absent, ressource arrêtée, erreur du gestionnaire) | aucun | ligne `ReplyUndelivered` avec la ressource et le type de réponse |
+| Appel forgé (réponse ou `ready` d'une autre ressource, `notify` local, callback sans jeton) | aucun | ignoré ; ligne `ForgedCall` avec la ressource appelante, une par minute au plus |
+| Formulaire sans réponse en 10 s | message sur la ligne d'envoi | ligne `FormTimeout` avec la ressource |
+| Erreur dans la page (Vue `errorHandler`, `window.onerror`, rejet non géré) | l'interface reste utilisable si possible, sinon fermeture et focus rendu | callback `PageError` (message, pile tronquée à 2 Ko), console F8, journal |
+| Page muette (5.2) | focus rendu | ligne `PageUnresponsive` |
+| Config invalide | valeur par défaut | avertissement au démarrage, clé par clé, des deux côtés |
+| Kit sous un autre nom (`GetCurrentResourceName()` différent de `omk_ui`) | rien ne s'enregistre | refus clair au démarrage, des deux côtés (2.4) |
+| Traduction manquante | clé, puis anglais | une ligne par clé |
+| Ouverture refusée | rien ne s'ouvre | raison du vocabulaire `OpenBlocker` |
+| `Ready` répété (page rechargée ou `Ready` forgé) | aucun, la page reprend | une ligne par `Ready` après le premier ; au-delà d'1 par seconde, ignoré |
+| `fetch` vers le client rejeté (redémarrage) | aucun | ligne dans la page, ignorée |
+
+### 7.2 Journal activable
+
+- Coupé par défaut : aucun changement de comportement, aucun trafic client.
+- Activé par `omk_ui trace on [id|all]` (console serveur, ou en jeu avec l'ACE `omk_ui.admin`), ou au démarrage par `trace.onStart = true`.
+- Le serveur garde dans `TraceSessions` qui a le journal actif, et prévient le client par l'évènement réseau `omk_ui:trace`. Le client commence alors à envoyer ses comptes rendus et vide d'abord son anneau des 100 dernières lignes : on voit donc aussi ce qui s'est passé juste avant l'activation. Le serveur n'accepte un compte rendu que si `TraceSessions` le permet ; aucun state bag n'intervient.
+- Les erreurs de la page survenues journal coupé restent dans l'anneau et dans la console F8, puis partent au serveur à l'activation (→ D22).
+- Un redémarrage coupe le journal : il se réactive dans la même étape que la vérification du redémarrage (règle m-fivem-autonome).
+- Une ligne par changement (dédoublonnage), positions arrondies au mètre, en français par la traduction, préfixe `[omk_ui]`, horodatage et identifiant du joueur.
+- Les écouteurs du journal sont enveloppés : une erreur du journal n'interrompt jamais une frame.
+
+Contenu :
+- **résumé de config** au démarrage (serveur, lu par `server/config_export.lua` et validé par `shared/config`) et à chaque `omk_ui config` : version du kit et du contrat, artifact, langue, tokens, touches par défaut, seuils ;
+- **compte rendu client à l'activation** : build du jeu, résolution, échelle calculée, modalité, jeu de glyphes, touches réellement liées (radial, interaction), config effective côté client ;
+- **transitions** : mode (`Idle → Radial → Waiting → Panels`), pause, pile (push, pop, replace, refus `Discarded`, avec panneau et propriétaire), sous-panneaux, focus NUI, curseur et `keepInput`, modalité, enregistrements et retraits d'entrées radiales, invites (montrée, maintien, annulée, finie) ;
+- **raisons d'attente** : ouverture refusée et pourquoi, `pushPanel` refusé, lien en attente de `pushPanel` au-delà de 1 s, `Waiting` sans `openPanel` au-delà de 1 s, formulaire en attente, garde au relâchement active, écrites au changement de raison, pas à chaque frame ;
+- **comptes rendus de ce que les natives ont fait** : `SetNuiFocus` et `SetNuiFocusKeepInput` appliqués (et valeur `keepInput` mémorisée), contrôle 0 bloqué depuis la frame N, vue rétablie ou rejouée (avant, attendue, obtenue), libellé de touche lu, durée de peinture d'un panneau.
+
+### 7.3 Commandes console
+
+Une commande serveur `omk_ui`, utilisable depuis la console sans restriction et en jeu avec l'ACE `omk_ui.admin` :
+
+| Commande | Effet |
+|---|---|
+| `omk_ui version` | versions du kit, du contrat, de l'artifact, minimum exigé |
+| `omk_ui config` | résumé de la config effective |
+| `omk_ui trace on\|off [id\|all]` | journal |
+| `omk_ui debug <id>` | état complet du client et de la page de ce joueur (7.4) |
+| `omk_ui owners <id>` | entrées radiales, panneaux, invites et confirmations par ressource, avec quotas consommés |
+| `omk_ui demo <id> <scénario>` | ouvre un scénario de démonstration chez le joueur : `radial`, `list`, `long-list`, `form`, `confirm`, `keyboard`, `toasts`, `prompt` |
+| `omk_ui intent <id> <intention> [n]` | injecte une intention, `n` fois (source `console`) |
+| `omk_ui notify <id\|all> <ton> <texte>` | notification de test |
+| `omk_ui close <id>` | `CloseAll` chez le joueur |
+
+Les scénarios de démonstration sont les mêmes données que ceux de l'aperçu navigateur (8.6) : un seul jeu de données, dans `preview/scenarios/`, compilé dans le client.
+
+### 7.4 État lisible depuis le serveur
+
+`omk_ui debug <id>` demande un instantané au client, qui le complète avec celui de la page (`SnapshotRequest` → `Snapshot`), réponse sous 3 s ou « pas de réponse ». Sortie :
+
+```
+[omk_ui] joueur 2 · kit 1.0.0 · contrat 1 · fr · 1920×1080 · échelle 1,00
+mode panels · pause non · modalité manette · focus NUI oui · curseur non · keepInput oui (avant : non)
+pile (2, commande 14 appliquée) : whitelist/list [focus enabled] → whitelist/add [focus identifier] · sous-panneau keyboard (abc, 12/64)
+formulaire whitelist/add : editing · soumission 3 · erreurs 0
+radial : 2 entrées (garage/main, whitelist/main) · dernière position 0
+invite : aucune · notifications : 1 visible, 0 en attente
+touches liées : radial t_F1 + View · interaction t_E + croix droite · glyphes xbox
+intentions maintenues : aucune · dernière intention down/pad #212 il y a 1,2 s · accusé #212
+```
+
+### 7.5 Comptes rendus clients
+
+```ts
+export const ReportKind = {
+  ConfigApplied: 'configApplied',
+  ModeChanged: 'modeChanged',
+  PagePaused: 'pagePaused',
+  PageReloaded: 'pageReloaded',
+  StackChanged: 'stackChanged',
+  FocusApplied: 'focusApplied',
+  ModalityChanged: 'modalityChanged',
+  BindingRead: 'bindingRead',
+  CameraRestored: 'cameraRestored',
+  CameraReplayed: 'cameraReplayed',
+  ReleaseGuard: 'releaseGuard',
+  OpenRefused: 'openRefused',
+  ContractRefused: 'contractRefused',
+  UnknownField: 'unknownField',
+  CallLimited: 'callLimited',
+  ForgedCall: 'forgedCall',
+  ReplyUndelivered: 'replyUndelivered',
+  FormTimeout: 'formTimeout',
+  PromptChanged: 'promptChanged',
+  PanelPainted: 'panelPainted',
+  PageError: 'pageError',
+  PageUnresponsive: 'pageUnresponsive',
+  Snapshot: 'snapshot',
+} as const
+export type ReportKind = ValueOf<typeof ReportKind>
+```
+
+Côté serveur (`ReportIntake`, règles dans `server/domain`) :
+- accepté seulement si `TraceSessions` dit le journal actif pour ce joueur, sauf `Snapshot` qui répond à une demande en cours ;
+- `kind` dans le vocabulaire, charge validée par schéma, 2 Ko au plus ;
+- débit limité par joueur : 20 par seconde, rafale de 40 ; au-delà, une ligne « comptes rendus ignorés : N » par seconde.
+
+---
+
+## 8. Tests
+
+### 8.1 TDD Vitest sur le domaine et l'application
+
+Chaque module de domaine et chaque cas d'usage s'écrit test d'abord (rouge, puis vert). Environnement `node`, horloge manuelle, aucun faux de DOM. Seuil en CI : 95 % des lignes et des branches sur `domain`, `application`, `sdk/core` et `validation`.
+
+Suites prévues :
+- **contrat et validation** : chaque code d'erreur avec son chemin ; fonction refusée n'importe où, même dans un champ inconnu ; `null` traité comme absent ; listes Lua à trous ; tables vides sous les deux formes ; 3e niveau radial refusé ; identifiants en double ; longueurs en unités UTF-16 (« é », emoji) ; 256 Ko ; 1 000 éléments ; champ inconnu signalé une fois ; inférence : un `kind` inconnu et un `undefined` explicite refusés à la compilation (`@ts-expect-error`) ;
+- **formats** : chaque `TextFormat` accepte et refuse ses exemples ; `Hex` et `PlayerIdentifier` rendus en minuscules ; chaque expression refuse une entrée de 10 000 caractères en moins d'une milliseconde ;
+- **open-gesture** : clavier immédiat ; manette sous le seuil → `CycleCamera` ; au seuil → `Open` ; contrôle 0 bloqué de l'appui au relâchement ; `padHoldGesture = false` ; `+`/`-` ignorés hors `Idle` ; retour à `Idle` à un changement de mode sans `-` ;
+- **pad-snapshot** : transitions seulement ; zone morte ; seuil de changement du vecteur ; hystérésis du stick utilisé comme croix ; aucune intention en modalité clavier ; amorçage : Back tenu à l'ouverture ne produit pas de `press` ;
+- **focus-policy** : table de 5.2, ligne par ligne ; `keepInput` mémorisé à la prise, rendu s'il vaut encore la valeur posée par le kit, laissé si une autre ressource l'a changé, jamais touché en pause, relu à la reprise ;
+- **release-guard** : blocage jusqu'au relâchement, arrêt à 300 ms, contrôle qui a fermé, contrôle 0 ajouté quand View a fermé ;
+- **camera-cycle** : ordre à pied `0 → 1 → 2 → 4 → 0`, saut de 3, cycle véhicule passé en paramètre, modes interdits, vue rétablie si le jeu l'a changée à l'appui, rien à rejouer dans ce cas ;
+- **owner-registry** : espaces de noms ; limites et quotas ; ordre du radial identique quel que soit l'ordre d'enregistrement ; nettoyage complet à l'arrêt ; réconciliation (instantané + rejeu des commandes au-delà d'`appliedCommandSeq`) ; `closePanel` sur un panneau fermé par le joueur ;
+- **rate-limit** (`shared/rate-limit` du kit) : rafale, recharge, budget en octets, horloge manuelle ;
+- **open-blockers** : chaque raison, ordre de priorité ; délai de 2 s levé par l'ouverture du radial ; conducteur bloqué et passager libre, conversion des m/s en km/h ; réservation pendant `Waiting` ;
+- **hold-prompt** : maintien complet, relâché trop tôt, deux invites, quota ;
+- **navigation et intent-engine** : un fichier par gestionnaire d'état ; mémoire du focus par identifiant après `updatePanel` ; profondeur maximale ; `CloseAll` ; `pushPanel` revérifié (`Discarded`) ; `Event` unique pour pile et réponses (sélection radiale) ; pendant `Waiting`, `openPanel` d'une autre ressource refusé (`Reserved`), y compris depuis le `onClose` d'un panneau retiré, et `openPanel` de la ressource choisie accepté ; `Waiting` et son délai ; abandon d'une saisie modifiée ; `Ack` au plus une fois par frame ;
+- **repeat-policy et hold-detector** : délai, cadence, arrêt à la `release`, arrêt de sécurité à 10 s, `back` maintenu 600 ms ;
+- **radial-geometry** : angles des secteurs pour 3 à 8 entrées, passage au sous-anneau, zone morte, pointeur dans le trou central ;
+- **virtual-keyboard** : chaque disposition contient tous les caractères exigés (é è ê ë à â ù û ü î ï ô œ ç ' - _ @ ? ! :) ; limite tenue en unités UTF-16 ; déplacement sur les touches larges ;
+- **form** : règles, erreurs, `Pending`, `Accepted`, `Rejected`, délai de réponse, réponse tardive pour la dernière soumission et pour une plus ancienne ;
+- **legend** : entrées par contexte ;
+- **modalité** : la touche liée au push-to-talk ne produit ni intention ni bascule de modalité ;
+- **scale** : les 8 lignes du tableau de 6.5 ;
+- **accent** : texte sur accent, contraste du focus, refus sous 3:1, contrastes AA des tokens sur la scène de jour, `--panel-alpha` entre 0,9 et 1 (1 posé), aucun token de flou, de reflet ni de dégradé dans `theme/tokens.css` (règle visuelle, 6.5) ;
+- **toasts** : 4 visibles, file de 20, dédoublonnage, durées par ton ;
+- **sdk/core** (faux de `KitGateway`) : aucun gestionnaire n'est appelé pendant l'appel de `onReply`, la file se vide par `defer`, dans l'ordre ; distribution des réponses ; promesses réglées à l'arrêt et à `ready` ; `onClose(KitStopped)` ; `resolveForm` avec le bon `submissionId` ; réponses normalisées (`undefined`, jamais `null`) ;
+- **config** : chaque clé de 6.5, valeur invalide → défaut et avertissement ;
+- **i18n** : mêmes clés et mêmes paramètres en `fr` et `en`, pluriels ;
+- **protocole et sérialisation** : chaque message `ToPage`/`FromPage` et chaque `Reply` passe un aller-retour par le faux de `core/testing` sans perte, dans chaque sens, règle par règle (tableau de 2.3).
+
+### 8.2 Adaptateurs
+
+Testés par faux globaux, comme `test/entity-natives.test.js` du projet privé B : le test installe des natives factices sur `globalThis` et vérifie les appels et leur ordre. Par exemple :
+- `SetNuiFocus` puis `SetNuiFocusKeepInput`, avec la valeur lue par `IsNuiFocusKeepingInput` rendue au retour ;
+- `clearTick` à l'arrêt ;
+- notifications en file vidées au `Ready`, état reconstruit dans `Boot` ; un second `Ready` donne un jeton neuf et invalide l'ancien ; au-delà d'1 par seconde, ignoré ;
+- `GetCurrentResourceName()` différent de `omk_ui` : refus au démarrage, rien d'enregistré ;
+- `GetPedInVehicleSeat` et `GetEntitySpeed` pour le blocage en véhicule ;
+- libellé de la touche liée à 249 lu et envoyé dans `Boot` ;
+- `cb` appelé tout de suite pour chaque callback ; callback sans jeton ignoré ;
+- réponse livrée par `exports[owner]['omk_ui_reply']`, échec journalisé ;
+- `GetInvokingResource` pris comme propriétaire ; `notify` déclenché localement ignoré ;
+- `GetHashKey('+…') | 0x80000000` pour le libellé, préfixes `t_` et `b_` ;
+- suggestions `/+…` et `/-…` retirées ;
+- `sdk/fivem` : export de réponse et `ready` refusés quand l'appelant n'est pas `omk_ui`.
+
+### 8.3 Composants Vue
+
+`@vue/test-utils` avec happy-dom (→ D21). Chaque composant est monté avec un store factice dans chacun des états du tableau 6.4, et le test vérifie :
+- les classes d'état ;
+- les attributs ARIA ;
+- les textes traduits ;
+- les commandes émises au clic.
+
+Pas d'instantanés HTML (trop fragiles) : des assertions ciblées.
+
+### 8.4 Garde-fous Chromium 103
+
+Une recherche de texte dans le JS construit est fragile (`.with(` apparaît dans du code minifié, `&` dans les URL et les chaînes). Le garde-fou est donc en trois parties :
+- **API JS** : `eslint-plugin-compat` avec `browserslist` à `chrome 103` (fichier `.browserslistrc`), sur les sources de la page et des paquets qu'elle importe (dépendance approuvée le 25/11, → Q1). Le runtime de Vue n'est pas concerné, puisque l'analyse porte sur les sources. Le drapeau `v` des expressions régulières (112), que ce greffon ne voit pas, est interdit par une règle `no-restricted-syntax` sur les littéraux d'expression.
+- **CSS** : le CSS construit est analysé déclaration par déclaration (le contenu des `url(...)` et des chaînes est retiré avant). Échec sur : `:has(`, `color-mix(`, `@container`, `backdrop-filter`, `blur(` (règle visuelle de 6.5, en plus de la compatibilité), sélecteurs imbriqués natifs, unités `dvh`/`svh`/`lvh`, `text-wrap: balance`, propriétés `translate`, `rotate` et `scale` employées seules (104 ; utiles au radial, donc à surveiller), fonctions `sin(`, `cos(`, `tan(`, `asin(`, `acos(`, `atan(`, `atan2(` (111), `linear(` (113), `oklch(` et `oklab(` (111), `@starting-style` (117), `:modal` (105).
+- **HTML** : l'attribut `popover` (114) dans les gabarits.
+
+Pour mémoire, les API JS absentes de Chromium 103 que le greffon doit attraper : `toSorted`, `toReversed`, `toSpliced`, `with` (110), `Object.groupBy`, `Map.groupBy` (117), `Promise.withResolvers` (119), les méthodes de `Set` (`union`, `intersection`…, 122). Un test vérifie aussi que `build.target` vaut `chrome103`.
+
+### 8.5 Captures Playwright dans Docker
+
+`tools/capture.mjs` construit la page en mode aperçu, la sert en local dans le conteneur et capture chaque scénario :
+
+```
+docker run --rm \
+  -v "$PWD/resources/ui:/work" \
+  -v <projet-prive-D>/node_modules/playwright-core:/pw:ro \
+  -w /work mcr.microsoft.com/playwright:v1.56.1-noble \
+  node tools/capture.mjs
+```
+
+Dans le script : `require('/pw')`, `chromium.launch()`.
+
+Matrice :
+- **scénarios** : radial niveau 1, radial niveau 2, liste whitelist, liste longue paginée, ligne désactivée focalisée, formulaire avec erreurs, formulaire en attente, clavier virtuel dans chaque couche, confirmation danger, notifications empilées (4 tons), invite en maintien, légende Xbox et PlayStation ;
+- **variantes** : 1920×1080 pour tout ; 1280×720 et 2560×1440 pour la liste, le radial et le clavier ; scène de jour et de nuit ; panneaux à gauche et à droite ; accent par défaut et un accent clair (contrôle de `--accent-ink`) ; `theme.scale` 0,9 et 1,1 en 1080p ;
+- **sortie** : `test/captures/<scénario>-<résolution>-<variante>.png`, non versionnées, pour relecture.
+
+Contrôles automatiques pendant la capture :
+- aucun texte visible sous 16 px en 1080p, ni sous 14,4 px en 720p (tableau 6.5) ;
+- aucun débordement horizontal ;
+- le radial tient dans la fenêtre en 1280 × 720 (94 % de la hauteur, 6.5) ;
+- règle visuelle de 6.5 (Q10), sur chaque surface marquée `data-surface` (colonne, sous-panneaux, anneau et centre du radial, notifications, invite, légende), une fois les animations finies :
+  - alpha calculé du fond ≥ 0,9, et produit des `opacity` de la surface et de ses ancêtres égal à 1 ;
+  - `backdrop-filter` à `none`, `filter` sans `blur` ;
+  - `background-image` à `none` (aucun dégradé) ;
+  - colonne derrière le radial : opacité 1 et voile `--dim-veil` présent ;
+- contraste des textes principaux sur la scène de jour ;
+- durées d'animation ≤ 120 ms (`getComputedStyle`) ;
+- aucune erreur dans la console de la page.
+
+Le Chromium de Playwright est bien plus récent que 103 : les captures jugent le visuel, pas la compatibilité. Celle-ci repose sur 8.4 et sur le jeu.
+
+### 8.6 Aperçu navigateur sans le jeu
+
+- `docker compose up ui`, puis `http://127.0.0.1:5173/?scenario=whitelist-list`.
+- `PreviewHost` remplace l'hôte FiveM. Il rejoue un scénario (suite de messages `ToPage`) et affiche les messages `FromPage` (`Event`, `Ack`…) dans un panneau hors de la scène.
+- Sources d'entrée : clavier, souris, Gamepad API (seulement ici), et `window.ui.dispatch(intent)` / `window.ui.stick(x, y)` pour piloter depuis la console.
+- Une barre hors de la scène, atteignable au clavier, choisit le scénario, la résolution simulée, la scène de jour ou de nuit, le jeu de glyphes, le côté, l'accent, l'échelle du serveur et la langue.
+- Scène de fond en SVG (rue de nuit, rue de jour), aucune image externe.
+- Les scénarios de `preview/scenarios/` sont validés par le schéma du contrat au chargement : un scénario faux échoue dans l'aperçu, comme le ferait une ressource.
+
+### 8.7 Jalon 0 : ressource sonde
+
+`open-gesture`, `focus-policy`, `pad-snapshot`, `release-guard`, `camera-cycle` et le canal des réponses reposent sur des faits FiveM non établis. Les découvrir au jalon 5 ferait refaire du domaine écrit en TDD aux jalons 1 à 3. La sonde les établit d'abord (→ D30).
+
+Forme :
+- trois ressources jetables, construites par un seul paquet de travail `probe/omk_probe` : `omk_probe` (script client, script serveur et page, en TS), `omk_probe_b` (quelques lignes de JS, de Lua et une page, pour les questions entre ressources) et `omk_probe_c` (quelques lignes de Lua : la ressource tierce qui tente de détourner un export, S12) ;
+- une commande par question (`omk_probe s1`, `omk_probe s2`…), tapée en jeu ou lancée depuis la console du serveur sur un joueur, et `omk_probe all` pour celles qui ne demandent aucune action ;
+- plan d'exécution : le plan du jalon 0 (document de travail, non publié) ;
+- chaque résultat est une ligne de compte rendu (m-fivem-autonome) : affichée en F8 et envoyée à la console du serveur, que je lis ;
+- journal actif d'office : la sonde ne vit que le temps des mesures ;
+- elle tourne sur l'artifact minimal visé, 38435 (2.8).
+
+Questions :
+
+| # | Question | Méthode | Ce que la réponse fige |
+|---|---|---|---|
+| S1 | Avec le focus NUI, que fait le clavier selon `keepInput` ? Atteint-il le jeu ? Les commandes liées (de la sonde et de `omk_probe_b`) se déclenchent-elles ? | focus pris avec `keepInput` `true` puis `false`, `DisableAllControlActions` actif ; F1 et une touche liée par `omk_probe_b` dans un champ de la page | `keepInput` par modalité (5.2) ; parade de la première touche clavier |
+| S2 | La manette atteint-elle le script avec le focus NUI, avec et sans `keepInput` ? | relevé de `IsDisabledControlJustPressed` sur les contrôles de 5.3, dans les deux réglages | 5.2 et 5.3 ; si oui sans `keepInput`, `false` partout |
+| S3 | Le menu pause lit-il l'instance 0, l'instance 2, ou aucune des deux ? | Échap et Start avec blocage sur l'instance 0, puis 0 et 2, puis avec `SetPauseMenuActive(false)` ; `IsPauseMenuActive` journalisé | blocage de 5.2 ; `submit` sur Start ou RT (→ D35) |
+| S4 | Le relâchement d'Échap, de B ou de Start après une fermeture ouvre-t-il la pause ? | fermeture à l'appui, focus rendu, `IsPauseMenuActive` journalisé pendant 500 ms, avec et sans garde | `release-guard` et sa durée |
+| S5 | Quand le jeu change-t-il de vue sur Back : à l'enfoncement ou au relâchement ? Le blocage par la commande `+` arrive-t-il à temps ? Quel est le cycle réel des vues par contexte ? `SetFollowPedCamViewMode` après un changement du jeu montre-t-il un éclair de l'autre vue ? | `GetFollowPedCamViewMode` et `GetFollowVehicleCamViewMode` journalisés à chaque frame autour d'un appui court et d'un appui long, à pied, en voiture, à moto, en avion et en vue capot | rétablissement, rejeu de l'appui court, cycle véhicule de `camera-cycle`, garde du contrôle 0 (5.1) |
+| S6 | `IsNuiFocused()` est-il global ou propre à la ressource qui appelle ? Même question pour `IsNuiFocusKeepingInput()`. La page qui perd le focus reçoit-elle `blur`, puis `focus` au retour ? | `omk_probe_b` prend le focus ; la sonde lit `IsNuiFocused()` et `IsNuiFocusKeepingInput()`, sa page journalise `blur` et `focus` | ligne `OtherNuiFocus` de 5.7 ; restitution de `keepInput` (5.2) ; détection de la pause par `blur` (5.7) |
+| S7 | Que rend `GetControlInstructionalButton` pour F1, une lettre, une flèche, un bouton de souris ? | liaison réassignée à chacune, résultat brut journalisé | table des préfixes `t_` et `b_` (5.1) |
+| S8 | `~!+…` sur `PAD_DIGITALBUTTON` `SELECT_INDEX` et `LRIGHT_INDEX` se déclenche-t-il ? | appuis sur Back et la croix droite | 5.1, 5.8 ; repli `PAD_DIGITALBUTTONANY` |
+| S9 | Quel niveau ES offre le V8 du script client, et combien y coûte la validation ? | `typeof` de `[].at`, `Object.hasOwn`, `structuredClone`, `[].findLast`, `Intl.PluralRules`, `performance.now`, et de `setImmediate` et `queueMicrotask` (le `defer` du SDK, 4.6) ; durée de `safeParse` de valibot sur un panneau de 1 000 lignes | `lib` du client (2.6) ; coût de D24 en jeu ; `defer` du SDK |
+| S10 | La page de `omk_probe_b` peut-elle poster vers les callbacks de `omk_probe` ? Après un rechargement de la page de la sonde, son nouveau `Ready` arrive-t-il ? | `fetch('https://omk_probe/…')` depuis l'autre page ; `location.reload()` dans la page de la sonde | jeton de session et reprise après rechargement (3.7) |
+| S11 | Dans le gestionnaire d'un évènement réseau, que vaut `GetInvokingResource()` pour un envoi du serveur, et pour un `TriggerEvent` local d'une autre ressource ? | les deux déclenchements, valeur journalisée | garde de `notify` (3.8) |
+| S12 | Un export enregistré à l'exécution par un script client JS est-il appelable par une autre ressource, et que vaut `GetInvokingResource()` dedans ? Une autre ressource peut-elle le détourner en écoutant `__cfx_export_<ressource>_<nom>` ? | `omk_probe_b` enregistre un export, la sonde l'appelle ; puis une troisième écoute l'évènement `__cfx_export_…` et fournit sa propre fonction | canal des réponses et sa limite (4.5, 3.8) |
+| S13 | Le push-to-talk passe-t-il avec le focus NUI, selon `keepInput`, avec la voix du jeu (249 réactivé) et avec pma-voice ? En modalité manette, parler avec une touche du clavier fait-il basculer la modalité ? Que rend `GetControlInstructionalButton(0, 249, true)` ? | parler pendant un focus pris, dans les deux réglages et les deux modalités | voix (5.2) ; Q6 |
+| S14 | Un export Lua dont le gestionnaire fait `Citizen.Wait` ou `Citizen.Await`, appelé depuis JS : que reçoit l'appelant, et la suite du gestionnaire s'exécute-t-elle ? | la partie Lua de `omk_probe_b` enregistre un tel export, la sonde l'appelle | file du SDK Lua (4.6) ; confirme que rien ne doit céder la main dans l'export |
+
+Actions qui te reviennent : brancher une manette ; appuyer sur Back, court puis long, à pied, en voiture, à moto, en avion ; appuyer sur la croix droite ; F1 et la touche de `omk_probe_b` dans un champ ; Échap à la racine, relâché lentement ; Start ; réassigner la touche de la sonde ; parler avec le push-to-talk. Tout le reste se lit dans la console.
+
+Sortie : les réponses sont reportées dans cette spec, aux endroits marqués « sonde », avant la tâche 1. Une réponse qui contredit la spec la modifie, et la modification passe par toi.
+
+### 8.8 Vérifications en jeu
+
+À faire après la mise en place du journal (`omk_ui trace on <id>`). Pendant chaque point, je lis la console du serveur. Chaque point a son résultat attendu.
+
+| # | Action | Attendu | Ce que je lis dans la console |
+|---|---|---|---|
+| 1 | `ensure omk_ui` | démarrage propre | résumés de config serveur et client, vérif d'artifact |
+| 2 | Appuyer sur F1 | radial ouvert, curseur visible, la souris vise | `modeChanged radial`, `focusApplied` focus oui, curseur oui, `keepInput` non |
+| 3 | Réassigner la touche du radial à F2 dans les réglages de FiveM, puis F2, sans redémarrer | le radial s'ouvre ; la légende affiche F2 | `bindingRead t_F2` |
+| 4 | Manette : maintenir Back | radial ouvert après 300 ms et qui reste ouvert ; la vue finale n'a pas changé (un éclair d'une frame est toléré) | contrôle 0 bloqué depuis l'appui, `cameraRestored` si le jeu avait changé de vue, `modeChanged radial`, `keepInput` oui |
+| 5 | Manette : appui court sur Back, plusieurs fois, à pied et en véhicule | la vue change une fois par appui, jamais en cinématique | `cameraReplayed` avec la vue avant, attendue et obtenue |
+| 6 | Stick gauche dans le radial, puis A | l'aiguille suit, le sous-anneau s'ouvre, la feuille ouvre son panneau | vecteurs, `stackChanged` (`radialSelection`), `radialSelected`, `modeChanged waiting` puis `panels` |
+| 7 | Panneau ouvert, croix et stick | une ligne par appui, répétition régulière, aucun emballement | intentions `pad` press/release appariées, accusés de réception |
+| 8 | Maintenir B | tout se ferme depuis n'importe quel niveau | `closeAll`, focus rendu, `releaseGuard` |
+| 9 | Clavier : Échap à la racine, relâché lentement ; puis manette : Start à la racine | aucun menu pause | `releaseGuard`, aucune ligne de pause (`IsPauseMenuActive` faux) |
+| 10 | Clavier : une flèche | une seule ligne de déplacement (pas de double intention) | une intention `keyboard` |
+| 11 | Clavier, dans un champ : une touche liée par une autre ressource | rien ne se passe hors de la page | aucune ligne de la commande de l'autre ressource |
+| 12 | Clavier virtuel à la manette : accents, X, Y, LB/RB, Start (ou RT), limite | caractères justes, limite tenue | aucune |
+| 13 | Saisie physique : ^ puis e, et Retour arrière | « ê » ; Retour arrière efface sans fermer | aucune intention `back` |
+| 14 | Taper Z Q S D dans un champ | le personnage ne bouge pas | aucune |
+| 15 | Toucher la souris, puis la manette | curseur affiché, puis caché | `modalityChanged`, `focusApplied` avec `keepInput` non puis oui |
+| 16 | Panneau ouvert, parler avec le push-to-talk : à la manette, puis en modalité manette avec la touche de voix du clavier, puis au clavier | voix transmise dans les deux premiers cas, sans bascule de modalité ; au clavier, selon Q6 | `focusApplied` ; aucun `modalityChanged` dans le 2e cas |
+| 17 | Au volant au-delà de 10 km/h, F1 ; puis en passager | au volant, rien ne s'ouvre ; en passager, le radial s'ouvre | `openRefused vehicleMoving`, puis `modeChanged radial` |
+| 18 | `omk_ui notify <id> success Test` sans rien d'ouvert | notification visible, jeu jouable | aucune |
+| 19 | `omk_ui demo <id> prompt`, maintenir E puis relâcher tôt | l'anneau se remplit en 1,2 s ; relâché tôt, il se vide | `promptChanged` holding → cancelled → completed |
+| 20 | Redémarrer `omk_ui` panneau ouvert | focus rendu, jeu jouable ; entrées radiales revenues | `ready`, réenregistrements ; côté consommateur, `onClose(kitStopped)` |
+| 21 | Arrêter la ressource consommatrice panneau ouvert | panneau retiré, focus rendu | `dropOwner` |
+| 22 | Ouvrir une autre interface NUI (téléphone) pendant que le kit est ouvert, marcher avec, puis la fermer et appuyer sur F1 | kit en pause, rien de bloqué, le téléphone reste utilisable en marchant ; F1 rouvre la pile là où elle était | `pagePaused` oui puis non, `keepInput` non touché pendant la pause, `focusApplied` |
+| 23 | Lisibilité en 1280×720, 1920×1080, 2560×1440, de jour | textes lisibles, rien ne déborde | échelle calculée, conforme au tableau 6.5 |
+| 24 | `resmon` client au repos, panneau ouvert, radial ouvert (client Legacy lancé avec `+set moo 31337`) ; temps du thread serveur pendant ces trois états | ≤ 0,01 / 0,15 / 0,20 ms ; aucun à-coup du thread serveur dû au kit | aucune |
+| 25 | F1 avec le menu pause ouvert | rien ne s'ouvre | `openRefused pauseMenu` |
+| 26 | `omk_ui demo <id> long-list` (1 000 lignes) | défilement fluide | `panelPainted` ≤ 16,7 ms |
+
+Toute action au clavier ou à la manette demande ta main ; la console tranche le résultat, sauf pour les points 5 (une seule vue visible), 16 (voix entendue), 22 (rien de bloqué à l'écran) et 23 (lisibilité), qui demandent tes yeux ou tes oreilles. Les points 1, 18, 20, 21 et 26 se pilotent entièrement par les commandes `demo`, `notify`, `intent` et `debug`.
+
+---
+
+## 9. Décisions prises dans la spec
+
+Chaque ligne se contestait seule ; aucune ne l'a été le 25/11. « ex-Q » renvoie au numéro de la question dans la version 1 de cette spec. Les numéros D1, D4, D10, D11, D13, D14, D20, D28 et D36 manquent : ce sont des choix de produit, de visuel ou de convention qui te revenaient : ils sont devenus des questions, tranchées par toi le 25/11 (section 10) (D1 → Q7, D4 → Q8, D10 → Q9, D11 → Q10, D13 → Q11, D14 → Q12, D20 → Q13, D28 → Q5, D36 → Q2). La partie `node_version` de D27 est aussi passée en Q13.
+
+### 9.1 Anciennes questions tranchées
+
+- **D2 (ex-Q5) Vocabulaire d'intentions.** Tranché : les 9 intentions décidées plus `erase`, `space` et `submit`, et un seul vecteur sans rôle, parce que la page ne reçoit la manette que par le client et que le clavier virtuel de la piste 1 a besoin de ces trois boutons.
+- **D3 (ex-Q6) Qui fait foi.** Tranché : le client fait foi pour la propriété, la page pour la navigation, avec un message `Event` unique pour la pile et les réponses et une réconciliation par `commandSeq` (3.7), parce que les contrôles de propriété doivent être synchrones à l'export et que deux messages séparés laissaient une course entre la pile et la réponse.
+- **D5 (ex-Q8) Stratégie de focus.** Tranché : `keepInput` à `true` seulement en modalité manette, `+`/`-` ignorés hors `Idle`, une seule source de `radial` par mode et par modalité ; la valeur d'avant n'est rendue que si personne ne l'a changée, et jamais pendant la pause, parce qu'avec `keepInput` au clavier les commandes liées de toutes les ressources se déclenchent, et qu'une restitution aveugle écrase le réglage d'un téléphone. La sonde (S1, S2) confirme ou renverse ce choix avant le domaine.
+- **D6 (ex-Q9) Champ multiligne.** Tranché : pas de multiligne en v1, parce que « Zone de texte » n'est pas dans les 10 composants décidés et que la whitelist n'en a pas besoin.
+- **D7 (ex-Q10) Saisie des nombres.** Tranché : ni pavé numérique ni `NumberRange` en v1 ; un identifiant fait de chiffres passe par le format `Digits`, parce que « Nombre et pavé » n'est pas dans les 10 composants décidés.
+- **D8 (ex-Q11) Champs inconnus.** Tranché : ignorés et signalés une fois par ressource et par chemin, sans mode strict, mais une fonction est toujours refusée, parce qu'une ressource écrite pour une version mineure plus récente doit marcher, et qu'un mode strict sans demande réelle est du code en trop.
+- **D9 (ex-Q12) « Tout fermer » avec un formulaire modifié.** Tranché : fermeture immédiate, sans confirmation ni brouillon, parce que c'est l'issue de secours et qu'elle doit marcher à chaque fois.
+- **D12 (ex-Q15) Position de l'invite.** Tranché : fixe, en bas, côté opposé à la colonne, parce que l'invite ancrée est hors v1 et demanderait un message par frame.
+- **D15 (ex-Q17) Icônes.** Tranché : les 12 icônes de Lucide utilisées par le kit et la whitelist, copiées en chemins SVG dans `IconName`, mention ISC dans `THIRD_PARTY.md`, parce que la licence est compatible MIT et que 40 icônes inutilisées pèsent pour rien.
+- **D16 (ex-Q18) Traductions.** Tranché : traducteur maison avec clés typées depuis `fr.json`, parce qu'il tient en quelques dizaines de lignes contre environ 40 Ko pour `vue-i18n`.
+- **D17 (ex-Q19) Clavier virtuel en anglais.** Tranché : QWERTY avec la même couche d'accents, parce qu'un joueur anglophone attend QWERTY.
+- **D18 (ex-Q20) Choix de la langue.** Tranché : par le serveur seulement (convar répliquée), parce que c'est hors v1 depuis le départ et qu'un serveur RP joue dans une langue.
+- **D19 (ex-Q21) Publication npm.** Tranché : aucune publication en v1, parce que 1.3 la mettait déjà hors v1 et que la whitelist est dans le même dépôt.
+- **D21 (ex-Q23) Environnement DOM des tests.** Tranché : happy-dom, parce que ni happy-dom ni jsdom ne testent la mise en page ou le focus natif, et que happy-dom est plus rapide.
+- **D22 (ex-Q24) Erreurs de la page journal coupé.** Tranché : gardées dans l'anneau et en F8, envoyées à l'activation du journal, parce que m-fivem-autonome veut zéro trafic quand le journal est coupé.
+- **D23 (ex-Q25) Durée des notifications.** Tranché : 5 s pour info et succès, 8 s pour avertissement et erreur, réglable de 2 à 15 s, parce qu'une erreur se lit plus lentement qu'une confirmation.
+
+### 9.2 Décisions issues des relectures
+
+- **D24 Une seule définition du contrat.** Tranché : schémas valibot, types inférés, interfaces de 4.2 retirées du code, parce que les mesures de 4.4 le permettent (2,6 Ko gzip avec l'esbuild figé, inférence vérifiée par `tsc`, 0,73 à 0,79 ms pour 1 000 lignes sous Node 22, aucune API après ES2020). Dépendance approuvée (Q1) ; reste sous réserve de la mesure dans le V8 du jeu (S9) ; repli : maison sans inférence.
+- **D25 Canal des réponses.** Tranché : appel de l'export `omk_ui_reply` du propriétaire, avec contrôle de l'appelant ; l'export met en file et le gestionnaire tourne plus tard (`setImmediate` en JS, `CreateThread` en Lua), parce qu'un évènement est diffusé à toutes les ressources, et qu'un gestionnaire exécuté dans l'appel du kit empêche `confirm` en Lua et bloque la frame. Limite écrite : un export se détourne par `__cfx_export_…`, une ressource hostile reste hors modèle (3.8).
+- **D26 Formats fermés.** Tranché : `TextFormat` (`Digits`, `Hex`, `Slug`, `PlayerIdentifier`), `Hex` et `PlayerIdentifier` mis en minuscules, au lieu d'expressions fournies, parce qu'une expression fournie ouvre un déni de service par ReDoS et que la whitelist n'a besoin que d'un identifiant de joueur.
+- **D27 `lib` par moteur.** Tranché : ES2022 + DOM pour la page, ES2020 pour le client, le serveur, le code pur et les paquets, parce que le V8 du client n'est pas CEF, que Node 16 comme Node 22 exécutent ES2020, et qu'esbuild ne remplace pas les API. Le choix du runtime serveur est en Q13.
+- **D29 Taille des panneaux et débit.** Tranché : 256 Ko sérialisés, 1 000 éléments, 1 Mo de JSON par seconde et par ressource, avec le motif de pagination de 4.8, parce que le coût réel est la taille des messages vers CEF et que 200 éléments bloquaient la whitelist d'un serveur actif.
+- **D30 Jalon 0.** Tranché : une ressource sonde de 14 questions avant le domaine, parce que cinq modules du domaine et le canal des réponses reposent sur des faits FiveM non établis.
+- **D31 Validation dans le SDK.** Tranché : toujours, sans mode développement, parce que le coût mesuré est faible et qu'aucun mécanisme fiable ne dit au SDK qu'il est en développement.
+- **D32 Mode `Waiting` et réservation.** Tranché : focus gardé 1 s au plus après une sélection radiale, curseur caché, interface réservée à la ressource choisie, parce que rendre puis reprendre le focus fait clignoter le curseur, et que sans réservation le `onClose` d'un panneau retiré pouvait reprendre l'écran avant la ressource choisie.
+- **D33 Délai après fermeture.** Tranché : 2 s pendant lesquelles `openPanel` et `confirm` sont refusés après `back` à la racine ou `CloseAll`, levées dès que le joueur rouvre le radial, parce qu'une ressource ne doit pas rouvrir ce que le joueur vient de fermer, sans jamais bloquer une sélection du joueur.
+- **D34 Garde au relâchement.** Tranché : 199, 200, 322, 202 et 177, plus 0 si View a fermé, bloqués jusqu'au relâchement de la touche qui a fermé, 300 ms au plus, parce que le relâchement d'Échap peut ouvrir le menu pause et celui de View changer la vue.
+- **D35 Bouton `submit` du clavier virtuel.** Tranché : Start, avec repli sur RT si la sonde (S3) montre que Start ouvre encore la pause, parce que la maquette utilise Start et que le blocage de la pause n'est pas prouvé.
+- **D37 Reprise de la page.** Tranché : chaque `Ready` accepté, 1 par seconde au plus, avec un jeton neuf (`Math.random`) et un `Boot` reconstruit depuis le registre, parce que « seul le premier `Ready` » rendait le kit muet après un rechargement de la page, et qu'un `Ready` forgé ne coûte alors qu'un `Boot`.
+
+Total : **28 décisions** (16 anciennes questions et 12 décisions issues des relectures).
+
+---
+
+## 10. Décisions du mainteneur (25/11)
+
+Tranchées le 25/11 sur la page de choix « Spec du kit NUI » : option A pour les 13 questions. Le contexte, les options écartées et leurs conséquences sont gardés dans `2026-11-25-kit-nui-design-v3.md` (section 10 de cette version). Les renvois « → Qn » du texte pointent ici.
+
+| Question | Option retenue | Commentaire du mainteneur et suite donnée |
+|---|---|---|
+| Q1. Dépendances à approuver | A : toute la liste approuvée (`vue`, `valibot`, `vite`, `@vitejs/plugin-vue`, `vue-tsc`, `typescript`, `esbuild`, `eslint`, `typescript-eslint`, `eslint-plugin-vue`, `eslint-plugin-compat`, `vitest`, `@vue/test-utils`, `happy-dom`, `@msgpack/msgpack`, `@fontsource/*` des polices retenues) | aucun |
+| Q2. Contenu de `@openmemorykit/core` en v1 | A : critère du 2e usage à la lettre ; KVP, state bags, limiteur de débit et pont NUI restent dans le kit | aucun |
+| Q3. Une ressource veut l'écran alors qu'une autre l'a | A : refus (`Occupied`), la ressource se rabat sur une notification | aucun |
+| Q4. CI et déploiement | A : GitHub Actions sur le dépôt public, déploiement par un miroir GitLab, dans un plan à part | aucun |
+| Q5. Échelle et plus petit texte | A : plus petit texte à 18 px, `theme.scale` de 0,9 à 1,1 | aucun |
+| Q6. Voix au clavier pendant un panneau | A : limite acceptée en v1, écrite dans le README | aucun |
+| Q7. Gestionnaire de paquets | A : espaces de travail npm, `package-lock.json` versionné | aucun |
+| Q8. Véhicule et déplacement panneau ouvert | A pour la v1 : refus au volant au-delà de 10 km/h, passagers libres | « On part sur D après les tests. » D = A plus la marche à pied panneau ouvert. C'est la suite prévue, après la sonde (jalon 0) et la v1 : rien n'est préparé en v1 (1.3, 1.4, 5.2) |
+| Q9. Entrées du radial | A : 2 entrées par ressource, ordre trié par nom de ressource | aucun |
+| Q10. Préférences du joueur | A : jeu de glyphes seul, par `/omk_glyphs`, gardé en KVP | « Éviter la transparence ou alors très léger, mais pas d'effet glass. » Règle visuelle générale, au-delà des préférences : panneaux opaques ou transparence très légère au plus, aucun effet verre (flou, reflets, dégradés vitreux). Reportée dans les tokens (6.5), l'atténuation de la colonne (6.3), les règles de performance (6.8), les tests (8.1), le garde-fou CSS (8.4) et les contrôles des captures (8.5) |
+| Q11. Touche d'interaction à la manette | A : croix droite (`INPUT_CONTEXT`) | aucun |
+| Q12. Polices livrées | A : Sofia Sans Semi Condensed (défaut) et Archivo Narrow | aucun |
+| Q13. Runtime Node et artifact minimal | A : pas de `node_version`, minimum indicatif (l'artifact de la sonde et de 8.8), avertissement sans refus | aucun |
+
+### Jalon 0 : décisions du 25/11
+
+Tranchées sur la page de décision du jalon 0 (réponses lues le 26/11), sans commentaire général.
+
+| Question | Option retenue | Effet |
+|---|---|---|
+| Serveur et artifact de la sonde | monter d'abord le serveur de dev au recommended du 25/11, 38435, puis sonder dessus | 2.8 : artifact minimal visé 38435, jusqu'au relevé de la sonde ; 8.7 ; la montée précède la sonde, qui ne redémarre pas le serveur |
+| Manette PlayStation | aucune, manette Xbox seule | la phase qui rejouait les étapes manette à la PlayStation est sautée, et les résultats l'écrivent ; les indices de 5.3 et le cycle de caméra de 5.1 ne sont relevés qu'à la manette Xbox |
+| Voix native | active | S13 relève la voix (`NetworkIsPlayerTalking`) et la touche 249 |
+| `@eslint/js` 10.0.1 | approuvé, en dépendance de développement | ajouté à 2.7 ; il ne sert qu'au lint, rien ne change dans ce qui est livré |
+| Seuil de S9 | 2 ms par passe pour `safeParse` sur un panneau de 1 000 lignes, en moyenne sur 200 passes | au-dessus, D24 est rouverte (repli de 4.4) |
+| Vérification Lua de la sonde | `luac5.4 -p` dans l'image `node:22-alpine` de 2.9, après `apk add lua5.4` | aucune image de plus |
+| Identité des commits du dépôt public | pseudo public et adresse noreply de GitHub, fixés dans la configuration locale du dépôt | aucun prénom ni adresse personnelle dans l'historique |
+
+Les choix par défaut du plan du jalon 0 s'appliquent sans changement : installation par npm 11.21.3 lancé par `npx` dans l'image de 2.9, dépôt local sans remote, copie neutre de cette spec, nom `omk_probe`, Alt gauche à la place de pma-voice, vue capot sautable, commandes par la console du serveur, valibot gardé en 1.4.2.
+
+Les quatre ajouts venus du plan du jalon 0 sont **acceptés** et restent dans cette spec : la forme de la sonde (8.7), S6 élargie à `IsNuiFocusKeepingInput()` et aux évènements `blur` et `focus` de la page, S9 élargie à `setImmediate` et `queueMicrotask` (le `defer` du SDK, 4.6), et le repli du validateur limité au cas d'un `safeParse` trop coûteux en jeu (4.4).
+
+---
+
+## 11. Suivi des relectures
+
+### 11.1 Première relecture : où chaque P0 et P1 est corrigé
+
+| Point | Correction | Sections |
+|---|---|---|
+| P0-1 `keepInput` | `true` seulement en manette, `+`/`-` ignorés hors `Idle`, valeur précédente rendue | 3.2, 5.1, 5.2, D5 |
+| P0-2 plancher d'échelle | appliqué au produit, plafond, calcul et cas de test écrits, plus petit texte 18 px | 6.4, 6.5, 6.7, 8.1, 8.5, Q5 |
+| P0-3 SDK | `sdk/core` pur dans `tsconfig.pure`, `sdk/fivem` avec `tsconfig.sdk.json`, port `KitGateway` | 2.1, 2.6, 4.6 |
+| P1-1 pile et réponse | `Event` unique, `commandSeq`, réconciliation, `pushPanel` revérifié, client fait foi | 3.1, 3.7, 6.2, D3 |
+| P1-2 occupation et quotas | `confirm` suit l'occupation, délai de 2 s, quotas et débit par ressource, véhicule | 3.7, 4.2, 4.5, 5.2, D32, D33, Q3, Q8 |
+| P1-3 sécurité | modèle de menace, réponses par export du propriétaire, contrôle de l'appelant, `notify` local ignoré, jeton de session, `TraceSessions` seule source | 2.4, 3.7, 3.8, 4.5, 7.2, D25, D37 |
+| P1-4 ReDoS | plus d'expression fournie, formats fermés linéaires et testés | 4.2, 8.1, D26 |
+| P1-5 fonctions | refusées partout, même dans un champ inconnu ; le faux reproduit les références | 2.3, 4.1, 4.4 |
+| P1-6 `null` | absent dans les deux sens, SDK qui normalise, tests dans chaque sens | 4.1, 4.4, 4.6, 8.1 |
+| P1-7 faux msgpack | règles écrites et testées une par une | 2.3, 8.1 |
+| P1-8 `lib` | par moteur, runtime serveur en question, niveau ES du V8 client relevé par la sonde | 2.4, 2.6, S9, D27, Q13 |
+| P1-9 deux définitions | schémas valibot seuls, types inférés, choix chiffré | 4.2, 4.4, D24, Q1 |
+| P1-10 200 éléments | 1 000 éléments, 256 Ko, motif de pagination | 4.2, 4.8, D29 |
+| P1-11 `core` | commandes, convars, ticks, joueurs ajoutés ; state bags retirés ; pont NUI en question | 2.3, Q2 |
+| P1-12 config serveur | `server/config_export.lua`, validation partagée, résumé serveur | 2.4, 3.4, 3.5, 7.2 |
+| P1-13 pièges du geste | amorçage de `pad-snapshot`, une source de `radial`, retour à `Idle` au changement de mode, tests | 3.2, 5.1, 5.3, 8.1 |
+| P1-14 caméra | vue mémorisée et rétablie à l'ouverture, `camera-cycle` sans cinématique, relecture | 3.2, 5.1, 8.1, S5 |
+| P1-15 touche tenue | `release-guard` | 3.2, 5.2, 8.8 (point 9), D34 |
+| P1-16 menu pause | blocage explicite sur les instances 0 et 2, `SetPauseMenuActive(false)`, repli RT | 5.2, 5.3, S3, D35 |
+| P1-17 voix et conduite | 249 réactivé, refus en véhicule, cas pma-voice | 5.2, S13, Q6, Q8 |
+| P1-18 page muette | `Ack` numéroté | 3.7, 5.2 |
+| P1-19 opacité | 0,9 au minimum, vérifiée en test et en capture | 6.5, 6.8, 8.1, 8.5 |
+| P1-20 périmètre | multiligne, numérique, `scroll`, panneau de préférences et npm retirés, une ligne chacun | 1.2, 1.3, D6, D7, D19, Q10 |
+| P1-21 jalon 0 | ressource sonde, 14 questions en v3 | 1.4, 8.7, D30 |
+
+### 11.2 Première relecture : P2
+
+Corrigés : P2-1 (`GetHashKey`, préfixes, relecture à chaque ouverture, 5.1), P2-3 (`cb` appelé par le client, 3.7), P2-4 (`NotificationTone` et `BadgeTone`, 4.2), P2-5 (48 pour `Link` et `Info`, 4.2), P2-6 (`CloseReason` revu, `KitStopped` produit par le SDK, 4.2), P2-7 (`OpenBlocker` et codes ajoutés, 4.2), P2-8 (règles écrites, 4.2 et 4.5), P2-9 (unités UTF-16, `utf8.len`, 4.2), P2-10 (sans objet : `PatternRule` retirée), P2-12 (`https://cfx-nui-…`, 2.5), P2-13 (`server/domain`, 3.4), P2-14 (table `OmkUi`, 4.6), P2-15 (promesses réglées, 4.6), P2-16 (suggestions retirées, 5.1), P2-17 (HTML, 2.6 et 3.8), P2-18 (retraits YAGNI, 1.3, D15, Q12), P2-19 (seules les notifications en file, 3.7), P2-20 (budgets mesurables, 6.8), P2-21 (tu ou vous, conventions en tête), P2-22 (`LRIGHT_INDEX`, 5.8), P2-23 (SDK qui valide toujours, D31), P2-24 (ex-Q16 coupée, ex-Q20 à Q22 fusionnées, section 9), P2-25 (`PAD_DIGITALBUTTONANY` noté, 5.1).
+
+Laissés en partie, avec la raison :
+- **P2-2 portée de `IsNuiFocused`** : la question ne se tranche pas sur le papier. Elle part dans la sonde (S6), et la ligne `OtherNuiFocus` de 5.7 reste conditionnelle jusque-là. La partie « pause sans message » est corrigée (`FromPage.Paused`, `ApplyFocus`).
+- **P2-11 garde-fous Chromium 103** : le JS passe à `eslint-plugin-compat` (sous réserve de Q1), mais le CSS reste une analyse maison du CSS construit, déclaration par déclaration. Un linter CSS de compatibilité ajouterait une dépendance de plus pour une liste courte et stable ; la liste de la relecture y est reprise en entier.
+
+### 11.3 Contre-vérification de la v2
+
+| Point | Correction | Sections |
+|---|---|---|
+| CV-P1-1 gestionnaires dans l'appel de l'export | l'export met en file, `defer` (`setImmediate`, `CreateThread`), copie figée des réponses, test `sdk/core`, S14 | 3.2, 3.7, 4.5, 4.6, 4.7, 8.1, D25 |
+| CV-P1-2 écran pris pendant une sélection radiale | interface réservée à la ressource choisie pendant `Waiting` (`Reserved`) | 3.7 règle 6, 4.2, 4.5, 8.1, D32 |
+| CV-P1-3 premier `Ready` seul | chaque `Ready` accepté, 1 par seconde, jeton neuf, `Boot` reconstruit, `Math.random` justifié, S10 étendu | 3.2, 3.7, 3.8, 7.1, 8.2, D37 |
+| CV-P1-4 `keepInput` en pause | non touché en pause, rendu seulement s'il n'a pas changé, relu à la reprise | 3.2, 5.2, 5.7, 8.1, 8.8 (point 22), D5 |
+| P1-2, corrigé en partie en v2 | fermeture par `RadialSelection` couverte par la réservation | comme CV-P1-2 |
+| P1-3, corrigé en partie en v2 | `Ready` (CV-P1-3) ; limite de l'export écrite (CV-P2-10) ; `GetCurrentResourceName()` vérifié | 2.4, 3.8 |
+| P1-11, corrigé en partie en v2 | limiteur de débit et KVP sortis de `core` jusqu'à leur 2e usage ; contenu de `core` en question | 2.3, Q2 |
+| P1-17, corrigé en partie en v2 | 249 réactivé en manette seulement, touche de voix exclue de la bascule de modalité, conducteur seul bloqué | 5.2, 5.7, S13, Q6, Q8 |
+
+P2 : CV-P2-1 (phrase du plancher corrigée, radial à 94 % en 720p, contrôle en capture, 6.5 et 8.5), CV-P2-2 (minuscules pour `Hex` et `PlayerIdentifier`, 4.2), CV-P2-3 (radial trié, `RadialFull` qui nomme les présents, 4.2), CV-P2-4 (1 Mo/s par ressource, 4.2), CV-P2-5 (conducteur seul, constante de conversion, 5.2 ; les passagers en Q8), CV-P2-6 (249 retiré de la ligne clavier, touche de voix exclue, 5.2, S13, point 16), CV-P2-7 (contrôle 0 dans la garde, éclair toléré, cycle véhicule relevé par S5 et passé en paramètre, 5.1), CV-P2-8 (`node_version` en question, Q13), CV-P2-9 (mesure refaite avec esbuild 0.28.2, `safeParse` ajouté à S9, 4.4), CV-P2-10 (3.8 reformulé, S12 étendu, `GetCurrentResourceName()` vérifié), CV-P2-11 (limiteur et KVP sortis de `core`, 2.3), CV-P2-12 (S9, S10, S12 étendus, S14 ajouté, 8.7).
+
+Aucun P2 de la contre-vérification n'est laissé. Deux sont tranchés en partie par toi plutôt que dans la spec : CV-P2-8 (Q13) et le cas des passagers de CV-P2-5 (Q8). Le cycle des vues en véhicule (CV-P2-7) attend la sonde : `camera-cycle` le prend en paramètre.
+
+Section 9 ramenée aux décisions techniques : D1, D4, D10, D11, D13, D14, D20 et la partie `node_version` de D27 deviennent Q7 à Q13 ; D28 rejoint Q5, D36 rejoint Q2.
