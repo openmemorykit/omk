@@ -9,8 +9,8 @@ Milestone 1: UI contract, validation, pure SDK and UI domains, on top of typed e
 ## Layout
 
 - `packages/core`: typed network events, convars, commands, players, payload shape guard and test fakes
-- `packages/ui`: UI contract, validation, pure SDK and domains
-- `resources/ui`: UI resource
+- `packages/ui`: UI contract, validation, pure SDK
+- `resources/ui`: UI resource and domains
 - `probe/`: probe resource used to measure runtime behavior
 - `tools/`: build and typecheck scripts
 - `docs/`: specifications
@@ -42,8 +42,8 @@ Jalon 1 : contrat d'interface, validation, SDK pur et domaines d'interface, sur 
 ## Arborescence
 
 - `packages/core` : évènements réseau typés, convars, commandes, joueurs, garde de forme des données et faux de test
-- `packages/ui` : contrat d'interface, validation, SDK pur et domaines
-- `resources/ui` : ressource d'interface
+- `packages/ui` : contrat d'interface, validation, SDK pur
+- `resources/ui` : ressource d'interface et domaines
 - `probe/` : ressource sonde servant à mesurer le comportement à l'exécution
 - `tools/` : scripts de construction et de vérification des types
 - `docs/` : spécifications
