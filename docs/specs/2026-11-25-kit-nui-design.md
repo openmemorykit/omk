@@ -1,6 +1,6 @@
 # Kit d'interface NUI : spécification de conception
 
-Date : 25/11/2026. Statut : **validée par le mainteneur le 25/11**, sur la page de choix « Spec du kit NUI » : les 8 sections « ok » sans commentaire, les 13 questions tranchées (option A partout, section 10), aucune des 28 décisions de la section 9 contestée. Les commentaires de Q8 et de Q10 sont intégrés (1.3, 1.4, 5.2, 6.3, 6.5, 6.8, 8.1, 8.4, 8.5). La forme de la sonde et les questions S6 et S9 sont précisées par le plan du jalon 0 (8.7) ; ces ajouts et les décisions du jalon 0 sont acceptés le 25/11 (section 10). Le tutoiement des demandes en jeu est décidé le 26/11 (section 10, « Page de suite du jalon 0 »). Les versions de travail antérieures (v2 et v3) ne sont pas publiées. Le kit n'est pas codé ; le jalon 0 a son plan (document de travail, non publié). La sonde a tourné en jeu le 26/11 : ses résultats sont reportés dans les sections touchées et résumés en 8.7 (« Résultats du jalon 0 »). Les quatre points qu'elle laissait à trancher l'ont été le 26/11 (section 10, « Fin du jalon 0 ») ; la session complémentaire de la sonde (26/11) a conclu la mesure du coût de `safeParse` dans le V8 du jeu (4.4, D24) et rendu un verdict partiel sur l'essai de 249 avec `keepInput` à `false` (5.2) : la touche N arrive au jeu en modalité clavier, pas en modalité manette (le 249 n'est passé que lorsque le clavier était la dernière entrée et venait de N), et la transmission de la voix n'a pas pu être jugée. Ce point reste un écart ouvert, à vérifier avec le chat vocal actif (8.7).
+Date : 25/11/2026. Statut : **validée par le mainteneur le 25/11**, sur la page de choix « Spec du kit NUI » : les 8 sections « ok » sans commentaire, les 13 questions tranchées (option A partout, section 10), aucune des 28 décisions de la section 9 contestée. Les commentaires de Q8 et de Q10 sont intégrés (1.3, 1.4, 5.2, 6.3, 6.5, 6.8, 8.1, 8.4, 8.5). La forme de la sonde et les questions S6 et S9 sont précisées par le plan du jalon 0 (8.7) ; ces ajouts et les décisions du jalon 0 sont acceptés le 25/11 (section 10). Le tutoiement des demandes en jeu est décidé le 26/11 (section 10, « Page de suite du jalon 0 »). Les versions de travail antérieures (v2 et v3) ne sont pas publiées. Le kit n'est pas codé ; le jalon 0 a son plan (document de travail, non publié). La sonde a tourné en jeu le 26/11 : ses résultats sont reportés dans les sections touchées et résumés en 8.7 (« Résultats du jalon 0 »). Les quatre points qu'elle laissait à trancher l'ont été le 26/11 (section 10, « Fin du jalon 0 ») ; la session complémentaire de la sonde (26/11) a conclu la mesure du coût de `safeParse` dans le V8 du jeu (4.4, D24) et rendu un verdict partiel sur l'essai de 249 avec `keepInput` à `false` (5.2) : la touche N arrive au jeu en modalité clavier, pas en modalité manette (le 249 n'est passé que lorsque le clavier était la dernière entrée et venait de N), et la transmission de la voix n'a pas pu être jugée. Ce point reste un écart ouvert, à vérifier avec le chat vocal actif (8.7). La page Vue du jalon 2 (26/11) a tranché des écarts avec cette spec : ils sont reportés dans les sections touchées et résumés en section 10 (« Plan du jalon 2 : reports »).
 Nom choisi le 25/11 : OMK (Open Memory Kit), soit `omk` partout (ressource `omk_ui`, paquets `@openmemorykit/core` et `@openmemorykit/ui`).
 
 Sources des décisions déjà prises (non rediscutées ici) :
@@ -84,6 +84,8 @@ Hors v1 depuis le départ :
 
 Précision du 26/11 (plan du jalon 1) : les domaines purs du client, du serveur et de la page (`client/domain`, `server/domain`, `page/domain`, avec `protocol` et `shared`) font partie du jalon 1 ; le jalon 3 ne fait plus que les adaptateurs et le câblage (application, infrastructure, `main.ts`).
 
+Précision du 26/11 (plan du jalon 2) : le découpage en un dépôt par paquet et par ressource précède la page ; la page n'est pas essayée en jeu au jalon 2, faute de script client pour lui envoyer un `Boot` : son premier passage en jeu est au jalon 3.
+
 Après la v1 : la marche à pied avec un panneau ouvert (Q8, option D : A plus la marche, la croix seule pour naviguer, blocage sélectif des contrôles, légende adaptée), une fois la sonde et les vérifications de 8.8 passées.
 
 ---
@@ -92,53 +94,54 @@ Après la v1 : la marche à pied avec un panneau ouvert (Q8, option D : A plus l
 
 ### 2.1 Arborescence
 
-Un monorepo public sur GitHub, licence MIT, nommé `omk`.
+Cinq dépôts publics sur GitHub (organisation `openmemorykit`), licence MIT, un par paquet et par ressource (découpage du 26/11, section 10) : `omk` (dépôt-chapeau : README, `LICENSE`, `docs/specs` et `docs/plans`), `omk-core` (`@openmemorykit/core`), `omk-ui-sdk` (`@openmemorykit/ui`), `omk_ui` (la ressource) et `omk_probe` (sonde du jalon 0, archivable après 8.8). Les dépendances entre dépôts sont des dépendances git étiquetées (`github:openmemorykit/omk-core#v0.1.0`), jamais des paquets npm (D19). L'historique de chaque dossier est conservé dans son nouveau dépôt.
 
 ```
-omk/
-├─ package.json              scripts communs, espaces de travail packages/*, resources/*, probe/* (→ Q7)
+omk/                         dépôt-chapeau : README, LICENSE, docs/{specs,plans}
+omk-core/                    @openmemorykit/core (2.3)
+└─ src/{shared,client,server,testing}
+omk-ui-sdk/                  @openmemorykit/ui, dépend de omk-core
+└─ src/
+   ├─ contract/              vocabulaires et schémas (4.2)
+   ├─ validation/            normalisation, traduction des erreurs (4.4)
+   └─ sdk/
+      ├─ core/               SDK pur : gestionnaires, promesses, réenregistrement (4.6)
+      └─ fivem/              adaptateur KitGateway : exports, natives (4.6)
+omk_probe/                   ressource sonde du jalon 0 (8.7), archivée après 8.8
+omk_ui/                      la ressource : dépôt de travail et dossier livré
+├─ package.json              scripts (2.5), dépendances git étiquetées vers omk-core et omk-ui-sdk
 ├─ package-lock.json
-├─ tsconfig.base.json
+├─ tsconfig.base.json        et tsconfig.{pure,page,test,test.page}.json (2.6)
 ├─ eslint.config.js          règles de couches et de compatibilité (2.6, 8.4)
+├─ vite.config.ts, vitest.config.ts
 ├─ .browserslistrc           chrome 103 (8.4)
-├─ docker-compose.yml        services node, ui, playwright (2.9)
+├─ index.html                point d'entrée de la page
 ├─ LICENSE                   MIT
 ├─ THIRD_PARTY.md            polices (OFL), icônes Lucide (ISC), valibot (MIT)
-├─ packages/
-│  ├─ core/                  @openmemorykit/core (2.3)
-│  │  └─ src/{shared,client,server,testing}
-│  └─ ui/                    @openmemorykit/ui
-│     └─ src/
-│        ├─ contract/        vocabulaires et schémas (4.2)
-│        ├─ validation/      normalisation, traduction des erreurs (4.4)
-│        └─ sdk/
-│           ├─ core/         SDK pur : gestionnaires, promesses, réenregistrement (4.6)
-│           └─ fivem/        adaptateur KitGateway : exports, natives (4.6)
-├─ probe/
-│  └─ omk_probe/         ressource sonde du jalon 0 (8.7), supprimée après 8.8
-├─ resources/
-│  └─ ui/                    paquet de travail de la ressource omk_ui
-│     ├─ src/
-│     │  ├─ shared/config/   schéma et validation de config.lua, appelés des deux côtés
-│     │  ├─ shared/rate-limit/ seau à jetons pur, pour le client et le serveur du kit
-│     │  ├─ client/{domain,application,infrastructure}
-│     │  ├─ server/{domain,application,infrastructure}
-│     │  ├─ page/{domain,application,infrastructure,components,theme,i18n}
-│     │  └─ protocol/        messages entre script client et page (3.7)
-│     ├─ test/               miroir de src/, plus captures/ et preview/
-│     ├─ preview/            aperçu navigateur (scénarios, scène jour/nuit)
-│     ├─ tools/              build.mjs, capture.mjs, release.mjs
-│     └─ omk_ui/         dossier livré tel quel aux serveurs (2.4)
-└─ docs/{specs,plans}
+├─ src/
+│  ├─ shared/config/         schéma et validation de config.lua, appelés des deux côtés
+│  ├─ shared/rate-limit/     seau à jetons pur, pour le client et le serveur du kit
+│  ├─ client/{domain,application,infrastructure}
+│  ├─ server/{domain,application,infrastructure}
+│  ├─ page/{domain,application,infrastructure,components,theme,i18n}
+│  │  └─ application/views/  vues calculées pour les composants (3.3)
+│  ├─ protocol/              messages entre script client et page (3.7)
+│  └─ env.d.ts               déclaration des fichiers `*.vue`
+├─ test/                     miroir de src/ et de preview/
+├─ preview/                  aperçu navigateur : scenarios/, runtime/, input/, shell/ (8.6)
+├─ tools/                    fonts, sizes, css-guard, version, zip, release, typecheck, capture (.mjs avec leur .d.mts), eslint-rules/
+├─ .public/                  polices copiées par tools/fonts.mjs ; non versionné
+├─ .preview-dist/            build d'aperçu ; non versionné
+└─ omk_ui/                   dossier livré tel quel aux serveurs (2.4)
 ```
 
-Le dossier livré porte le nom de la ressource, comme pour toute ressource FiveM : un serveur copie `omk_ui/` dans `resources/` et rien d'autre.
+Le dossier livré porte le nom de la ressource, comme pour toute ressource FiveM : un serveur copie `omk_ui/` dans `resources/` et rien d'autre. Le dossier `omk_ui/` du dépôt `omk_ui` n'est pas la ressource complète tant que `web/` n'est pas construit (2.4).
 
 ### 2.2 Gestionnaire de paquets
 
-Décidé le 25/11 (→ Q7, option A) : espaces de travail npm, comme dans les projets existants du mainteneur, avec `package-lock.json` versionné et `npm ci` en CI. Le risque des dépendances fantômes (un paquet qui importe ce qu'il n'a pas déclaré marche quand même chez npm) reste faible tant que rien n'est publié (D19).
+Décidé le 25/11 (→ Q7, option A) : espaces de travail npm, comme dans les projets existants du mainteneur, avec `package-lock.json` versionné et `npm ci` en CI. Le risque des dépendances fantômes (un paquet qui importe ce qu'il n'a pas déclaré marche quand même chez npm) reste faible tant que rien n'est publié (D19). **Repris le 26/11** (jalon 2, section 10) : un dépôt par paquet et par ressource remplace les espaces de travail. Chaque dépôt a son `package-lock.json` versionné et son `npm ci` en CI ; les dépôts se consomment par dépendance git étiquetée (`github:openmemorykit/omk-core#v0.1.0`), sans publication sur npm : D19 tient. Monter une étiquette est un commit à part dans le dépôt qui consomme.
 
-Rien n'est installé sur la machine : tout passe par `docker compose run --rm node npm …` (Node n'est pas installé sur l'hôte).
+Rien n'est installé sur la machine : tout passe par `docker run --rm --user $(id -u):$(id -g) -e HOME=/tmp -v <dépôt>:/w -w /w node:22 …` (Node n'est pas installé sur l'hôte, et `docker compose` est inutilisable). L'installation et tout ce qui lance Node, Vite ou Rollup se font dans `node:22` (Debian), pas dans `node:22-alpine` : les dépendances `@openmemorykit/*` sont des dépendances git, que npm ne sait installer qu'avec git, absent d'alpine ; l'image Debian avec `--user` évite aussi un `node_modules` appartenant à root. Les `node_modules` sont donc glibc ; le conteneur Playwright ne fait que servir et capturer (8.5). `node:22-alpine` ne sert qu'à lire la version d'un paquet (`npm view`).
 
 ### 2.3 Paquets communs
 
@@ -158,8 +161,8 @@ Le contenu de `core` en v1 et la place du pont NUI sont décidés le 25/11 (→ 
 Attendent leur 2e usage :
 - **KVP** : le kit s'en sert (jeu de glyphes) ; il entre dans `core` si le plan de la whitelist la stocke en KVP, ce qui n'est pas décidé. D'ici là, l'adaptateur reste dans `client/infrastructure` du kit ;
 - **state bags** : le kit ne s'en sert plus (le journal passe par un évènement serveur, 7.2) ;
-- **limiteur de débit** : seul le kit s'en sert (client et serveur, un seul consommateur), et il n'est pas dans la liste décidée. Il reste dans `resources/ui/src/shared/rate-limit` ;
-- **pont NUI** : sous le modèle A, `omk_ui` est seule à avoir une page. Il reste dans la ressource (`resources/ui/src/protocol`, `client/infrastructure/nui`, `page/infrastructure/host`), ce qui est un écart avec la décision 2.
+- **limiteur de débit** : seul le kit s'en sert (client et serveur, un seul consommateur), et il n'est pas dans la liste décidée. Il reste dans `src/shared/rate-limit` de `omk_ui` ;
+- **pont NUI** : sous le modèle A, `omk_ui` est seule à avoir une page. Il reste dans la ressource (`src/protocol`, `client/infrastructure/nui`, `page/infrastructure/host` de `omk_ui`), ce qui est un écart avec la décision 2.
 
 Règles du faux de sérialisation de `core/testing`, documentées dans le paquet et testées une par une. `@msgpack/msgpack` n'est qu'un détail d'implémentation du faux.
 
@@ -188,7 +191,7 @@ omk_ui/
 ├─ locales/overrides/         surcharges du serveur, conservées aux mises à jour (6.6)
 ├─ branding/                  logo du serveur
 ├─ dist/{client.js,server.js} produits par esbuild
-└─ web/                       produit par Vite (index.html, assets/, fonts/)
+└─ web/                       produit par Vite, non versionné (index.html, assets/, fonts/ avec les licences OFL)
 ```
 
 Manifeste, dans l'ordre :
@@ -201,22 +204,28 @@ Manifeste, dans l'ordre :
 
 Rappel (relecture décision 2) : chaque fichier de `files` est téléchargé par chaque joueur, mis en cache, puis lu localement. Toute police ou image ajoutée pèse sur tous les joueurs du serveur.
 
+`web/` n'est pas versionné : il est produit par `build`, et la ressource se livre par l'archive `omk_ui-<version>.zip` (dossier `omk_ui/` plus `LICENSE` et `THIRD_PARTY.md`, 2.5). Un serveur qui clone le dépôt doit lancer le build ; le README le dit. Les licences OFL des polices sont livrées dans `web/fonts/`.
+
 Au démarrage, le script client et le script serveur vérifient `GetCurrentResourceName() === 'omk_ui'`. Sinon, ils journalisent un refus clair et n'enregistrent rien : sous un autre nom de dossier, tous les contrôles d'appelant (`GetInvokingResource() === 'omk_ui'`) échoueraient en silence (3.8).
 
 ### 2.5 Builds
 
 | Cible | Outil | Réglages |
 |---|---|---|
-| Script client | esbuild | entrée `src/client/main.ts`, `format: 'iife'`, `platform: 'neutral'`, `target: 'es2020'`, sortie `omk_ui/dist/client.js` ; valibot y est inclus (2,6 Ko gzip mesurés, 4.4) |
-| Script serveur | esbuild | entrée `src/server/main.ts`, `format: 'cjs'`, `platform: 'node'`, `target: 'es2020'`, sortie `omk_ui/dist/server.js` |
-| Page | Vite 8 + `@vitejs/plugin-vue` | `build.target: 'chrome103'`, `base: './'` (la page est servie en `https://cfx-nui-omk_ui/web/index.html`), `outDir: 'omk_ui/web'`, `assetsDir: 'assets'`, noms hachés (le manifeste prend `web/assets/*`), `build.cssTarget` laissé à la valeur qui suit `target` |
-| Polices | copie | fichiers `woff2` des 2 `@fontsource/*` retenus vers `web/fonts/` (sous-ensemble latin) |
-| Version | `tools/build.mjs` | écrit la version du paquet dans `fxmanifest.lua` (`version`) et dans le bundle client, pour `omk_ui version` |
-| Livraison | `tools/release.mjs` | archive `omk_ui-<version>.zip` du dossier livré, après `check` |
+| Script client (jalon 3) | esbuild | entrée `src/client/main.ts`, `format: 'iife'`, `platform: 'neutral'`, `target: 'es2020'`, sortie `omk_ui/dist/client.js` ; valibot y est inclus (2,6 Ko gzip mesurés, 4.4) |
+| Script serveur (jalon 3) | esbuild | entrée `src/server/main.ts`, `format: 'cjs'`, `platform: 'node'`, `target: 'es2020'`, sortie `omk_ui/dist/server.js` |
+| Page | Vite 8 + `@vitejs/plugin-vue` | `build.target: 'chrome103'`, `base: './'` (la page est servie en `https://cfx-nui-omk_ui/web/index.html`), `outDir: 'omk_ui/web'`, `assetsDir: 'assets'`, noms hachés (le manifeste prend `web/assets/*`), `build.cssTarget` non posé (il suit `target`), `emptyOutDir: true`, `publicDir: '.public'`. Vite 8 : `build.rolldownOptions`, pas `rollupOptions` |
+| Vue et arbre secoué | `define`, `treeshake` | `define` : `__VUE_OPTIONS_API__`, `__VUE_PROD_DEVTOOLS__` et `__VUE_PROD_HYDRATION_MISMATCH_DETAILS__` à `false`. `build.rolldownOptions.treeshake.moduleSideEffects` à `false` pour `@openmemorykit/*` et `src/shared/**` : les paquets du contrat construisent des schémas valibot au niveau du module sans déclarer `sideEffects: false`, et valibot doit rester hors du build livré (la page ne valide pas). Poser `sideEffects: false` dans `omk-core` et `omk-ui-sdk` est prévu à leur prochaine étiquette (jalon 3) |
+| Polices | `tools/fonts.mjs` | copie les `woff2` latins des 2 `@fontsource/*` retenus, avec leurs licences OFL, dans `.public/fonts/` (le `publicDir` de Vite) ; lancé avant `build`, `build:preview` et `dev:preview` ; le build les met dans `web/fonts/` |
+| Aperçu | Vite, mode `preview` | `outDir: '.preview-dist'`, constante `__OMK_PREVIEW__` à `true` (à `false` sinon) : le code d'aperçu n'entre jamais dans `omk_ui/web` ; `npm run build:preview` et `npm run dev:preview` |
+| Version | `tools/version.mjs` | `--write` copie la version de `package.json` dans `fxmanifest.lua` ; sans option, l'outil vérifie qu'elles sont égales (dans `check`). L'écriture dans le bundle client, pour `omk_ui version`, vient avec les scripts esbuild (jalon 3) |
+| Livraison | `tools/release.mjs`, `tools/zip.mjs` | archive `release/omk_ui-<version>.zip` du dossier livré, avec `LICENSE` et `THIRD_PARTY.md`, après `check` ; écrivain zip sans dépendance (deflate et crc32 de Node 22), que le test relit avec `unzip` |
 
 esbuild ne transforme que la syntaxe : il ne remplace aucune API absente. C'est `lib` (2.6) qui protège des API trop récentes.
 
-Scripts racine : `lint`, `typecheck`, `test`, `build`, `capture`, `check` (= lint + typecheck + test + build + vérification des tailles 6.8).
+Scripts de `omk_ui` : `lint`, `typecheck`, `test`, `build`, `build:preview`, `dev:preview`, `sizes`, `css-guard`, `release`, `check` (= lint + typecheck + test + build + `tools/sizes.mjs` pour les budgets de 6.8 + `tools/css-guard.mjs` pour 8.4 + `tools/version.mjs`). Les captures (8.5) se lancent à part, par `docker run`, hors `check` et hors CI.
+
+`omk_ui/web/`, `.public/`, `.preview-dist/`, `test/captures/` et `release/` sont ignorés par git.
 
 ### 2.6 `tsconfig` par côté et par couche
 
@@ -230,24 +239,28 @@ Scripts racine : `lint`, `typecheck`, `test`, `build`, `capture`, `check` (= lin
 
 | Fichier | Inclut | Types | Lib |
 |---|---|---|---|
-| `tsconfig.pure.json` | `client/domain`, `client/application`, `server/domain`, `server/application`, `page/domain`, `page/application`, `protocol`, `shared/config`, `shared/rate-limit`, `packages/ui/src/{contract,validation,sdk/core}`, `packages/core/src/shared` | aucun (`@citizenfx` exclu) | ES2020 sans DOM |
-| `tsconfig.client.json` | `client/**`, `protocol`, `shared/config`, `shared/rate-limit` | `@citizenfx/client` | ES2020 |
-| `tsconfig.server.json` | `server/**`, `shared/config`, `shared/rate-limit` | `@citizenfx/server` | ES2020 |
-| `tsconfig.sdk.json` | `packages/ui/src/sdk/fivem` | `@citizenfx/client` | ES2020 |
-| `tsconfig.page.json` | `page/**`, `protocol`, `*.vue` | `vite/client` | ES2022 + DOM |
-| `tsconfig.test.json` | tests du code pur et des composants | aucun | ES2022 + DOM |
-| `tsconfig.test.client.json`, `tsconfig.test.server.json`, `tsconfig.test.sdk.json` | tests des adaptateurs d'un côté (8.2) | `@citizenfx` de ce côté | ES2020 |
+| `tsconfig.pure.json` | `client/domain`, `client/application`, `server/domain`, `server/application`, `page/domain`, `page/application`, `page/i18n` (avec `resolveJsonModule` pour les types de `fr.json`), `protocol`, `shared/config`, `shared/rate-limit`, `preview/scenarios`, `preview/runtime` ; les scénarios sont compilés dans le client au jalon 3 (7.3) | aucun (`@citizenfx` exclu) | ES2020 sans DOM |
+| `tsconfig.client.json`, `tsconfig.server.json` (jalon 3) | `client/**` ou `server/**`, avec `protocol`, `shared/config`, `shared/rate-limit` | `@citizenfx/client` ou `/server` | ES2020 |
+| `tsconfig.page.json` | `src/**/*.vue`, `src/page/**`, `src/protocol/**`, `src/shared/**`, `preview/**`, `src/env.d.ts` ; vérifié par `vue-tsc` | `vite/client` | ES2022 + DOM |
+| `tsconfig.test.json` | tests du code pur ; exclut `test/page/{components,infrastructure,composition}/**` et `test/preview/shell/**` (tsc) | aucun | ES2022 + DOM |
+| `tsconfig.test.page.json` | tests de composants, d'infrastructure, de composition et de la coque de l'aperçu (`vue-tsc`) | aucun | ES2022 + DOM |
+| `tsconfig.test.client.json`, `tsconfig.test.server.json` (jalon 3) | tests des adaptateurs d'un côté (8.2) | `@citizenfx` de ce côté | ES2020 |
 
-`typecheck` lance `tsc` sur chaque fichier sauf la page, et `vue-tsc` sur la page. Les deux paquets `@citizenfx` déclarent les mêmes globales : jamais dans le même programme.
+`src/env.d.ts` déclare les modules `*.vue`. Le programme du SDK FiveM (`sdk/fivem`, `@citizenfx/client`) et ses tests sont dans `omk-ui-sdk`, ceux de `core` dans `omk-core`, chacun avec ses propres `tsconfig`.
+
+`tools/typecheck.mjs` lance `tsc` sur chaque programme sauf la page et ses tests, et `vue-tsc` sur `tsconfig.page.json` et `tsconfig.test.page.json`. Les deux paquets `@citizenfx` déclarent les mêmes globales : jamais dans le même programme.
 
 Un import vers `infrastructure` depuis le domaine serait suivi par `tsc` et compilerait si le fichier n'utilise aucune native. Les règles ESLint `no-restricted-imports` (natives d'ESLint, sans greffon) ferment ce trou :
 - `*/domain/**` n'importe que `domain`, `@openmemorykit/ui/contract` et `@openmemorykit/core/shared` ;
 - `*/application/**` n'importe pas `infrastructure` ni `components` ;
-- `page/components/**` n'importe pas `infrastructure` (les composants reçoivent le store) ;
+- `page/components/**` n'importe pas `infrastructure` et n'importe de `vue` ni `reactive`, `ref`, `shallowReactive` (`inject`, `computed` et `shallowRef` restent permis) : les composants lisent une vue calculée et émettent des commandes (3.3) ;
+- `page/application/**` n'importe ni `infrastructure`, ni `components`, ni `vue` ;
+- `preview/scenarios` et `preview/runtime` sont purs (contrat, validation, protocole, `client/domain`, `page/domain`, rien du DOM) ; seul `preview/runtime` peut aussi importer les ports de `page/application` ;
+- seul `preview/**` importe `client/domain` ; seul `preview/main.ts` câble les sources d'entrée de `preview/input/` ;
 - `sdk/core/**` n'importe pas `sdk/fivem` ;
 - seuls `*/infrastructure/**`, `sdk/fivem/**` et les points d'entrée (`main.ts`) importent `@citizenfx` ou touchent aux globales du runtime.
 
-Règles de code du mainteneur en **erreur** : `no-magic-numbers` (avec `0`, `1`, `-1` permis), `max-lines: 250`, `max-lines-per-function: 40`, `id-denylist` (`ctx`, `m`, `e`, `msg`, `fn`, `cb`, `idx`), pas de commentaire (sauf le *pourquoi*), `prefer-const`, `no-param-reassign` avec `props: true`, `vue/no-v-html`.
+Règles de code du mainteneur en **erreur**, étendues aux `.vue` par `eslint-plugin-vue` et `vue-eslint-parser` (2.7) : `no-magic-numbers` (avec `0`, `1`, `-1` permis), `max-lines: 250`, `max-lines-per-function: 40`, `id-denylist` (`ctx`, `m`, `e`, `msg`, `fn`, `cb`, `idx`), pas de commentaire (sauf le *pourquoi*), `prefer-const`, `no-param-reassign` avec `props: true`, `vue/no-v-html`. Dans les `<template>` s'ajoutent `vue/no-v-text-v-html-on-component`, `vue/no-restricted-syntax` avec le même sélecteur de comparaison de chaînes, `vue/no-restricted-static-attribute` et `vue/no-restricted-v-bind` sur `popover` (8.4), `vue/require-v-for-key` (la clé est l'identifiant d'élément) et l'absence de commentaire HTML ; `vue/component-api-style` à `script-setup`, `vue/max-lines-per-block` à 120 lignes pour `<script>` et pour `<template>`, `max-lines` à 250 par fichier `.vue`.
 
 ### 2.7 Versions figées
 
@@ -259,14 +272,16 @@ Versions exactes, sans `^` :
 | vite | 8.3.8 | idem |
 | valibot | 1.4.2 | mesurée le 25/11 (4.4), à revérifier au jour de la tâche 1 |
 | typescript | 6.0.3 | projet existant du mainteneur |
-| vitest | 5.1.1 | projet existant du mainteneur |
+| vitest et @vitest/coverage-v8 | 5.1.1 | projet existant du mainteneur |
 | esbuild | 0.28.2 | projet existant du mainteneur ; mesures de 4.4 refaites avec elle |
 | eslint / typescript-eslint | 10.15.0 / 8.73.0 | projet existant du mainteneur |
 | @eslint/js | 10.0.1 | dépendance de développement approuvée le 25/11, pour `js.configs.recommended` (section 10, jalon 0) |
 | @citizenfx/client et /server | 2.0.38781-1 | relecture des natives |
-| @vitejs/plugin-vue, vue-tsc, eslint-plugin-vue, eslint-plugin-compat, @vue/test-utils, happy-dom, @msgpack/msgpack, @fontsource/* | dernière version au jour de la tâche 1 | liste approuvée le 25/11 (→ Q1, option A) |
+| @vitejs/plugin-vue, vue-tsc, eslint-plugin-vue, eslint-plugin-compat, vue-eslint-parser, @vue/test-utils, happy-dom, @msgpack/msgpack, @fontsource/* | dernière version au jour de la tâche 1 du jalon concerné, puis figée | liste approuvée le 25/11 (→ Q1, option A) |
 
-Une mise à jour de version est un commit à part, jamais mêlée à une fonctionnalité.
+`vue-eslint-parser` est une dépendance entre pairs d'`eslint-plugin-vue`, déclarée en dépendance de développement parce que `eslint.config.js` l'importe. Les icônes de Lucide sont des chemins copiés (version de `lucide-static` notée), sans paquet ; Playwright est monté dans le conteneur de capture, sans paquet (8.5). Si un `peerDependencies` refuse une version figée (Vite 8.3.8, ESLint 10.15.0), le travail s'arrête et l'écart est signalé, sans contournement.
+
+Une mise à jour de version est un commit à part, jamais mêlée à une fonctionnalité : elle ne touche que `package.json` et le fichier de verrou.
 
 ### 2.8 Versions minimales de FiveM
 
@@ -277,10 +292,10 @@ Une mise à jour de version est un commit à part, jamais mêlée à une fonctio
 
 ### 2.9 Docker
 
-Services de `docker-compose.yml`, tous en `user: ${UID}:${GID}` :
-- `node` : `node:22-alpine`, pour `npm ci`, `lint`, `typecheck`, `test`, `build` ;
-- `ui` : idem, lance l'aperçu Vite sur `127.0.0.1:5173` ;
-- `playwright` : `mcr.microsoft.com/playwright:v1.56.1-noble` avec `<chemin de playwright-core 1.56.1>` monté en lecture seule sur `/pw` (8.5).
+Pas de `docker-compose.yml` : `docker compose` est inutilisable sur la machine de développement. Chaque commande est un `docker run --rm --user $(id -u):$(id -g) -e HOME=/tmp`, dans le dépôt monté sur `/w` :
+- `check` (et `npm ci`, `lint`, `typecheck`, `test`, `build`) : `node:22`, `sh -c 'npx -y npm@11.21.3 ci && npm run check'` ;
+- aperçu : `node:22` avec `-p 127.0.0.1:5173:5173`, `npx vite --mode preview --host 0.0.0.0 --port 5173` (8.6) ;
+- captures : `mcr.microsoft.com/playwright:v1.56.1-noble` avec `<chemin de playwright-core 1.56.1>` monté en lecture seule sur `/pw` et `--shm-size=1g` (8.5).
 
 ---
 
@@ -390,21 +405,24 @@ Composition : `client/main.ts` vérifie d'abord `GetCurrentResourceName()` (2.4)
 **Application** :
 - `UiStore` : `dispatch(command)`, `state()`, `subscribe(listener)`. Il applique le domaine et exécute les effets par des ports. Le store est hors des composants, comme dans un projet existant.
 - Effets : `SendToHost`, `Schedule`, `CancelSchedule`, `Announce`, `FocusTextInput`, `MeasurePaint`.
-- Ports : `HostBridge` (messages du script client, envoi des callbacks), `Scheduler`, `Clock`, `Announcer` (région `aria-live`), `Translator`, `PaintProbe` (`performance.now()` après la peinture).
+- Ports (`application/ports.ts`) : `HostBridge` (messages du script client, envoi des callbacks), `Scheduler`, `FrameRequester` (une demande en attente au plus), `Clock`, `Announcer` (région `aria-live`), `Translator`, `PaintProbe` (`performance.now()` après la peinture), `TextFocus` et `Viewport` (`read`, `listen`, `ViewportSize` : largeur et hauteur de la fenêtre). `createUiStore(ports, initial?)` les reçoit réunis.
+- Vues : `application/views/*` calcule, depuis l'état, la vue de chaque composant (colonne, lignes, radial, clavier, confirmation, bouton du formulaire, notifications, invite, légende, thème). Un composant lit une vue et émet des commandes ; aucune règle de navigation, de focus, de validation ni de répétition ne vit dans un `.vue`.
+- Commandes ajoutées par la page : `TextInputFocused { itemId }`, `ClickKey { row, unit }` et `StepItem { itemId, step }` (1 ou -1). `WindowFocused` émet `TextEntry(true)` puis `FocusTextInput` quand un champ texte est actif ; des doublons de `true` sont acceptés (3.7).
 - Accusé de réception : quand des intentions sont arrivées, le store envoie au plus un `Ack` par frame, avec le numéro de la dernière intention reçue.
 
 **Infrastructure** :
-- `host/fivem-host.ts` : écoute `message`, poste vers `https://omk_ui/<callback>` (`GetParentResourceName()`) avec le jeton de session reçu dans `Boot`, ignore les rejets de `fetch` pendant un redémarrage et les journalise ;
-- `host/preview-host.ts` : rejoue des scénarios, affiche les réponses dans un panneau d'aperçu ;
+- `host/fivem-host.ts` : écoute `message`, poste chaque callback vers `https://<GetParentResourceName()>/<type du FromPage>` avec le corps JSON `{ ...message, sessionToken }` (enveloppe du jeton, 3.7), ignore les rejets de `fetch` pendant un redémarrage et les journalise. Il ne vérifie que la forme et le vocabulaire des messages, pas leur origine (3.8) ;
+- `host/preview-host.ts` : branche la page sur `preview/runtime`, qui rejoue les scénarios, et affiche les réponses dans la coque de l'aperçu (8.6) ;
 - `input/keyboard-source.ts`, `input/pointer-source.ts` : produisent des évènements d'intention ; la touche liée au push-to-talk (reçue dans `Boot`) ne produit rien et ne fait pas basculer la modalité ; après une fermeture par Échap, le `keyup` d'Échap envoie `EscapeReleased` (5.2) ;
-- `input/gamepad-api-source.ts` : Gamepad API, **activée seulement dans l'aperçu** (en jeu, c'est le script client qui lit la manette, sinon chaque appui compterait double) ;
+- `preview/input/gamepad-api-source.ts` : Gamepad API, fondée sur `pad-snapshot` (`client/domain`), **activée seulement dans l'aperçu** (en jeu, c'est le script client qui lit la manette, sinon chaque appui compterait double) ; hors de `src/page`, elle ne peut pas entrer dans le build livré ;
+- `text-focus.ts` : redonne le focus à l'`<input>` du clavier virtuel, avec un nouvel essai borné après le rendu (`TEXT_FOCUS_MAX_ATTEMPTS`) et un `FrameRequester` dédié ;
 - `vue-store.ts` : expose le store à Vue par un `shallowRef` remplacé à chaque transition.
 
-**Composants** (`components/`) : rendu seul, ils lisent l'état et émettent des commandes. Liste en 6.4.
+**Composants** (`components/`) : rendu seul, ils lisent une vue et émettent des commandes. `use-ui.ts` expose le contexte injecté (`UI_CONTEXT`, `useUi()` : état en `ShallowRef`, `dispatch`, `translate`, `viewport`). Liste en 6.4.
 
-**Thème et i18n** : `theme/tokens.css` (variables CSS), `theme/fonts.css`, `i18n/translator.ts`.
+**Thème et i18n** : `theme/tokens.css` (variables CSS), `theme/font-face.ts`, `i18n/translator.ts`, `i18n/messages.ts` (types des clés, dérivés de `locales/fr.json`).
 
-Composition : `page/main.ts` choisit l'hôte (`FivemHost` si `GetParentResourceName` existe, sinon `PreviewHost`) et monte l'application.
+Composition : `src/page/main.ts` câble `FivemHost` seul : en production, aucun repli d'aperçu (`__OMK_PREVIEW__` à `false`, le code d'aperçu n'est pas dans le build livré). L'aperçu a son propre point d'entrée, `preview/main.ts`, qui câble `PreviewHost`, `preview/runtime` et les sources d'entrée de `preview/input/`.
 
 ### 3.4 Script serveur
 
@@ -449,7 +467,7 @@ Le kit ne contient presque pas de Lua :
 
 ### 3.7 Protocole entre script client et page
 
-Dans `resources/ui/src/protocol/`, partagé par le client et la page, compilé dans les deux (donc en ES2020).
+Dans `src/protocol/` de `omk_ui`, partagé par le client et la page, compilé dans les deux (donc en ES2020).
 
 ```ts
 export const ToPage = {
@@ -523,11 +541,12 @@ Règles de la pile (→ D3) :
 Autres règles :
 - **Avant `Ready`**, seules les notifications sont mises en file (20 au plus, les plus anciennes tombent avec une ligne de journal). Panneaux, confirmations, invites et entrées radiales sont dans le registre : `Boot` les reconstruit. Un `openPanel` acquitté `Done` avant `Ready` n'est donc jamais perdu.
 - **Jeton de session.** `Ready` est le seul callback sans jeton, puisqu'il le demande. **Chaque** `Ready` est accepté, 1 par seconde au plus : le client tire un jeton neuf, invalide l'ancien et renvoie `Boot`, reconstruit depuis le registre comme au démarrage. Une page rechargée (plantage de CEF, erreur fatale) reprend donc seule, et un `Ready` forgé ne coûte qu'un `Boot` de plus. Chaque `Ready` après le premier est journalisé. Tout autre callback joint le jeton ; sans le bon jeton, il est ignoré, avec une ligne de journal par minute au plus (S10 : le `fetch` d'une autre page vers un callback de la sonde arrive, statut 200 ; après un rechargement, un nouveau `Ready` arrive en 17 ms). `RandomSource` est `Math.random` : le script client n'a pas d'API crypto, et le jeton ne sort jamais de la page du kit (`SendNuiMessage` ne vise qu'elle), ce qui suffit au modèle de 3.8.
+  **Enveloppe du jeton** (contrat avec le client, report du 26/11) : le client enregistre ses callbacks NUI avant le chargement de la page ; `Ready` part sans jeton ; le message `boot` reçu porte en plus un champ propre `sessionToken` (chaîne de 1 à 128 caractères), lu et retiré par l'hôte de la page avant le store ; les 9 autres callbacks partent en `POST https://<GetParentResourceName()>/<type du FromPage>`, avec le corps JSON `{ ...message, sessionToken }`.
 - **Callbacks.** Le script client appelle `cb` tout de suite, avec une charge vide, pour chaque callback : sinon le `fetch` de la page reste en attente. Une erreur de traitement côté client est journalisée, jamais renvoyée à la page.
 - **Intentions numérotées.** Chaque `Intent` porte un `seq` ; la page répond par `Ack { lastIntentSeq }` au plus une fois par frame. `WatchPage` mesure le délai sur cet accusé (5.2).
 - **Pause.** La page envoie `Paused { paused }` à `blur` et à `focus` de sa fenêtre (5.7).
 - **Fin d'Échap** (→ D34). `ModeChanged` porte un champ facultatif `escapeHeld?: true`. Quand une fermeture vers `Idle` vient d'Échap encore enfoncé (`back` à la racine, ou `CloseAll` par Échap maintenu), la page le met ; dans tous les autres cas il est absent, ce qui vaut faux, et le client rend le focus aussitôt. `EscapeReleased` n'a pas de charge (le jeton seul, comme tout callback) : la page l'envoie au `keyup` d'Échap, une seule fois, et le client rend alors le focus (5.2). Un `EscapeReleased` reçu alors que le client n'attend pas la fin d'Échap (focus déjà rendu par `blur` ou par le plafond, ou message tardif) est ignoré, avec une ligne de journal.
-- **Saisie texte** (5.2, « Voix »). La page envoie `TextEntry { active: boolean }` : `true` au `focus` d'un champ texte, `false` à son `blur`, à la fermeture du sous-panneau clavier et à la pause. Le client ne s'en sert que pour rebloquer 249 pendant la saisie, et seulement si 249 est réactivé (essai de la session complémentaire) ; au retour en `Idle`, il le remet à faux.
+- **Saisie texte** (5.2, « Voix »). La page envoie `TextEntry { active: boolean }` : `true` au `focus` d'un champ texte, `false` à son `blur`, à la fermeture du sous-panneau clavier et à la pause. Le client ne s'en sert que pour rebloquer 249 pendant la saisie, et seulement si 249 est réactivé (essai de la session complémentaire) ; au retour en `Idle`, il le remet à faux. `TextEntry(true)` part aussi à la commande de page `TextInputFocused` et au retour du focus de la fenêtre (`WindowFocused`), avant `FocusTextInput` : des doublons de `true` sont acceptés.
 - Chaque message porte `type` et une charge typée par une union discriminée (`ToPageMessage`, `FromPageMessage`).
 - Les identifiants qui traversent vers la page sont déjà préfixés par le propriétaire (`whitelist/list`) ; la page ne voit jamais un identifiant ambigu.
 
@@ -544,6 +563,7 @@ Ce que le kit garantit, entre ressources qui ne trichent pas :
 | Le kit tourne sous un autre nom (dossier renommé) | vérification de `GetCurrentResourceName()` au démarrage et refus clair (2.4) : sinon tous les contrôles d'appelant échouent en silence |
 | Une ressource forge un `notify` serveur | le gestionnaire de `omk_ui:notify` ignore un déclenchement local (`GetInvokingResource()` non vide), puis revalide la charge (S11 : depuis le serveur, invocateur `null` et `source` 65535 ; en local, nom de la ressource et `source` vide) |
 | Une autre page NUI poste vers les callbacks du kit | jeton de session ; un `Ready` forgé ne coûte qu'un `Boot`, 1 par seconde au plus (3.7) (S10 : un tel `fetch` arrive bien) |
+| Une autre fenêtre de la même page poste un message à la page | l'hôte de la page ne vérifie que la forme et le vocabulaire du message, pas son origine : un `postMessage` venu d'une fenêtre de la même page pourrait injecter des commandes. Accepté au jalon 2 : les autres pages NUI n'ont pas de référence vers la nôtre. À revoir au jalon 3 |
 | Une ressource occupe l'écran ou noie le joueur | occupation, réservation pendant `Waiting`, délai après fermeture, quotas, débit en appels et en octets par ressource (4.5, 4.2) |
 | Déni de service par expression régulière (ReDoS) | aucune expression fournie par une ressource : formats fermés, expressions du kit linéaires et testées sur 10 000 caractères (→ D26) |
 | Fonction passée en donnée (référence qui fuit, appel inattendu) | toute valeur de type fonction est refusée, où qu'elle soit (4.4) |
@@ -1241,7 +1261,7 @@ L'export brut ne bloque pas non plus : il rend la main tout de suite et traite l
 
 La recherche est hors v1. Une ressource qui liste plus de joueurs qu'elle n'en veut à l'écran (la whitelist : pages de 50) suit ce motif :
 - la dernière ligne est un `Link` « Page suivante », avec la valeur « 2/7 » ; la première, si besoin, un `Link` « Page précédente » ;
-- à `ItemSelected` sur l'une d'elles, la ressource appelle `updatePanel` avec la page voulue ; le focus se pose sur la ligne de même identifiant, donc sur le lien de pagination, ce qui permet d'enchaîner les pages ;
+- à `ItemSelected` sur l'une d'elles, la ressource appelle `updatePanel` avec la page voulue ; le focus se pose sur la ligne de même identifiant, donc sur le lien de pagination, ce qui permet d'enchaîner les pages : le lien reste en attente (`LinkPending`, 1 s) tant que la ressource n'a pas répondu, et un `updatePanel` du panneau qui porte le lien en attente efface cette attente, pour que le `confirm` suivant sur « Page suivante » ne soit pas perdu ;
 - le sous-titre porte le compteur (« Page 2 sur 7 · 342 joueurs »).
 
 Rien dans le kit n'est propre à la pagination : c'est un usage de `Link` et d'`updatePanel`. Jusqu'à 1 000 éléments, une ressource peut aussi tout envoyer d'un bloc.
@@ -1387,7 +1407,7 @@ Souris :
 - clic : `confirm` ;
 - clic droit : `back` ;
 - molette : `up`/`down`, un cran par 40 px cumulés ;
-- radial : l'angle et la distance du pointeur au centre donnent le vecteur de visée ; sous le rayon du trou central, rien n'est visé ;
+- radial : l'angle et la distance du pointeur au centre donnent le vecteur de visée ; sous le rayon du trou central et au-delà de l'anneau extérieur du sous-anneau (borne fixe `RADIAL_SUBRING_OUTER`, 424 unités, à tous les niveaux), rien n'est visé. Le composant radial émet lui-même `confirm` au clic, et pas l'adaptateur de pointeur : le clic dans le trou central ou hors de l'anneau ne confirme rien. La visée persistante reste au domaine (stick), si bien qu'un clic sans mouvement préalable du pointeur confirme encore la dernière visée. Entre 318 et 424, sur une feuille, un clic confirme le secteur visé, voisin de la feuille : la bande est réglable aux captures du jalon 2 ;
 - ‹ et › d'un sélecteur cliquables, interrupteur cliquable.
 
 ### 5.5 Évènements d'intention, répétition, maintien
@@ -1592,8 +1612,8 @@ Formulaire :
 | `TextValue` | vide (texte d'exemple en italique), rempli (tronqué avec points de suspension), focalisé |
 | `SectionHeader` | normal |
 | `VirtualKeyboard` | couches lettres / accents et chiffres / symboles, majuscule active, touche focalisée, compteur « 12 / 40 » qui passe en avertissement à la limite, aperçu avec curseur |
-| `ConfirmLayer` | normal, danger, choix focalisé |
-| `FormSubmitRow` | prêt, « N champs à corriger », en attente, refusé avec message |
+| `ConfirmLayer` | normal, danger, choix focalisé ; rendu hors de la colonne, pour rester visible quand la confirmation est seule |
+| `FormSubmitRow` | prêt, « N champs à corriger », en attente, refusé avec message (à défaut de message, le texte traduit `ui.form.rejected`) |
 | `KeyLegend` | entrées selon le contexte, glyphes clavier + Xbox, clavier + PlayStation, modalité active mise en avant |
 | `Glyph` | touche clavier (libellé lu en jeu, repli si `b_`), boutons de façade Xbox (A B X Y) et PlayStation (formes dessinées en SVG), gâchettes, croix, sticks, View/Create, Menu/Options. Dessinés en CSS/SVG, aucune image de marque. |
 | `ToastStack` | 4 tons, entrée (90 ms), sortie (80 ms), pile pleine, file en attente |
@@ -1612,7 +1632,7 @@ Tailles reprises de la piste 1, en base 1080p : ligne 44 px, texte de ligne 21 p
 - Les ombres portées extérieures restent permises : elles détachent la surface du jeu sans le montrer à travers.
 
 Variables CSS sur `:root`, en deux niveaux :
-- **primitives** : `--accent`, `--ink`, `--ink-2`, `--ink-3`, `--panel-rgb`, `--panel-alpha` (**1**, jamais sous 0,9, règle visuelle ci-dessus), `--dim-veil` (couleur du fond à 0,75 d'alpha, posée sur le contenu d'une surface éteinte), `--info`, `--success`, `--warning`, `--error`, `--font-ui`, `--font-head`, `--fast` (90 ms), `--ease`. Aucun token de flou, de reflet ni de dégradé ;
+- **primitives** : `--accent`, `--ink`, `--ink-2`, `--ink-3`, `--panel-rgb` (valeur finale de `PANEL_BACKGROUND` : `#14141A`), `--panel-alpha` (**1**, jamais sous 0,9, règle visuelle ci-dessus), `--dim-veil` (couleur du fond à 0,75 d'alpha, posée sur le contenu d'une surface éteinte), `--info`, `--success`, `--warning`, `--error`, `--font-ui`, `--font-head`, `--fast` (90 ms), `--ease`. Aucun token de flou, de reflet ni de dégradé ;
 - **dérivées**, calculées par `accent` dans le domaine et posées par le store : `--accent-ink` (noir ou blanc selon le contraste), `--accent-dim`, `--accent-text` (accent éclairci jusqu'à 4,5:1 sur le fond du panneau), `--focus-bg`, `--focus-ink`.
 
 **Choix :** les dérivées sont calculées en JS, puisque `color-mix()` n'existe pas dans Chromium 103.
@@ -1646,7 +1666,7 @@ plafond  = min(0,9 × hauteur / 848, 0,4 × largeur / 480)
 - 848 px est le diamètre extérieur du sous-anneau (2 × 424) : le radial ne dépasse pas 90 % de la hauteur. 480 px est la largeur de la colonne : elle ne dépasse pas 40 % de la largeur.
 - Le plancher l'emporte sur le plafond quand celui-ci passe sous 0,8 : sous 754 px de haut (plafond du radial) ou sous 960 px de large (plafond de la colonne). En 1280 × 720, le plafond vaut 0,764 et l'échelle 0,800 : le radial y mesure 848 × 0,8 = 678 px, soit 94 % de la hauteur et non 90 %. Il tient dans la fenêtre, et 8.5 le vérifie.
 - Le joueur ne règle pas la taille (1.3).
-- L'échelle est posée en `font-size` de la racine ; tout le reste est en `rem`. Elle est recalculée au redimensionnement.
+- La racine porte `font-size` = 16 px × l'échelle de `computeScale` ; tout le reste est en `rem`, les tailles étant relevées sur la base 1080p (le plus petit texte, 18 px, vaut 1,125 rem). Elle est recalculée au redimensionnement.
 
 Calcul des cas de test (`scale` en 8.1, captures en 8.5) :
 
@@ -1663,7 +1683,7 @@ Calcul des cas de test (`scale` en 8.1, captures en 8.5) :
 
 Le cas le plus défavorable en 1080p (`theme.scale` 0,9) donne 18 × 0,9 = 16,2 px : la règle des 16 px tient. En 720p, le plancher de 0,8 donne 14,4 px, ce que la règle « jamais sous 0,8 » accepte. `theme.scale` est borné à 1,1 parce qu'au-delà, en 1080p, le plafond du radial (1,146) l'annulerait sans le dire.
 
-Polices (→ Q12) : 2 familles au départ, Sofia Sans Semi Condensed (piste 1, défaut, titres en graisse forte) et Archivo Narrow (déjà utilisée dans un projet existant). Fichiers `woff2` latins locaux dans `web/fonts/`, jamais Google Fonts à l'exécution (hors ligne, vie privée, pas de requête externe depuis le jeu). Seule la police choisie est déclarée dans le CSS généré au démarrage ; l'autre reste téléchargée avec la ressource, d'où une liste courte.
+Polices (→ Q12) : 2 familles au départ, Sofia Sans Semi Condensed (piste 1, défaut, titres en graisse forte) et Archivo Narrow (déjà utilisée dans un projet existant). Fichiers `woff2` latins locaux dans `web/fonts/` (copiés par `tools/fonts.mjs`, licences OFL comprises), jamais Google Fonts à l'exécution (hors ligne, vie privée, pas de requête externe depuis le jeu). Seule la police choisie est déclarée dans le CSS généré au démarrage ; l'autre reste téléchargée avec la ressource, d'où une liste courte.
 
 Couleurs d'état fixes (piste 1) : info `#5CB8FF`, succès `#3DDC97`, avertissement `#FFC23D`, erreur `#FF6464` ; le badge neutre utilise `--ink-2`. Un état n'est jamais porté par la couleur seule : badge et notification ont toujours un libellé.
 
@@ -1673,7 +1693,8 @@ Couleurs d'état fixes (piste 1) : info `#5CB8FF`, succès `#3DDC97`, avertissem
 
 - **Choix** (→ D16) : un traducteur maison : `translate(key, params)`, interpolation `{nom}`, pluriels par `Intl.PluralRules` (présent dans Chromium 103). Pas de `vue-i18n` (environ 40 Ko pour un besoin de quelques centaines de lignes).
 - `locales/fr.json` fait foi : le type `MessageKey` en est dérivé (`resolveJsonModule`). Un test vérifie que `en.json` a les mêmes clés et les mêmes paramètres.
-- Langue choisie par la convar `setr omk_ui_locale fr` (répliquée aux clients) (→ D18). Repli sur `en`, puis sur la clé elle-même ; une clé manquante est journalisée une fois.
+- Langue choisie par la convar `setr omk_ui_locale fr` (répliquée aux clients) (→ D18). Repli sur `en`, puis sur la clé elle-même ; une clé manquante est journalisée une fois. Le repli vaut aussi pour la langue demandée dans `Boot` : si elle n'existe pas, la page charge `en` (le client du jalon 3 l'envoie).
+- Clés fixées par la page, qui les expose traduites par ses vues : `ui.announce.panelOpened`, `ui.announce.itemFocused`, `ui.announce.formErrors`, `ui.abandonText.{title,text,confirm,cancel}`, `ui.prompt.hold`, `ui.form.rejected`, `ui.keyboard.shift` et `ui.keyboard.counter`.
 - Ajout d'une langue : déposer `locales/de.json`. Surcharge de quelques textes : `locales/overrides/fr.json`, fusionné par-dessus, à conserver lors des mises à jour (le README le dit).
 - Le client charge les fichiers par `LoadResourceFile`, les valide (clés connues, paramètres cohérents) et les envoie à la page dans `Boot`.
 - Disposition du clavier virtuel par langue : AZERTY avec les couches d'accents en français, QWERTY en anglais avec la même couche d'accents (→ D17).
@@ -1704,6 +1725,8 @@ Budgets, vérifiés en CI pour les tailles et en jeu pour le reste :
 | `resmon`, panneau ouvert | ≤ 0,15 ms | idem |
 | `resmon`, radial ouvert (stick à chaque frame) | ≤ 0,20 ms | idem |
 | Ouverture d'un panneau (message reçu → peint) | ≤ 16,7 ms (une frame à 60 i/s) | dans la page : `performance.now()` à la réception, puis après le `requestAnimationFrame` suivant la mise à jour ; la durée part au journal (`PanelPainted`) |
+
+Les budgets de taille sont vérifiés par `check` (`tools/sizes.mjs`) sur `omk_ui/web` : somme de `assets/*.js` (gzip niveau 9), CSS minifié, polices en woff2 latins, licences OFL comprises, 1 Ko = 1000 octets. S'y ajoutent deux refus : aucun fichier ne contient `data-omk-preview` (le code d'aperçu est resté hors du build livré) et aucun fichier de `assets/` ne contient `~standard` (valibot absent du build livré, 2.5).
 
 Règles :
 - règle visuelle de 6.5 (Q10) : aucun `backdrop-filter` ni `filter: blur()`, aucun dégradé sur une surface, fonds à `--panel-alpha` (1, jamais sous 0,9) ;
@@ -1832,7 +1855,7 @@ Côté serveur (`ReportIntake`, règles dans `server/domain`) :
 
 ### 8.1 TDD Vitest sur le domaine et l'application
 
-Chaque module de domaine et chaque cas d'usage s'écrit test d'abord (rouge, puis vert). Environnement `node`, horloge manuelle, aucun faux de DOM. Seuil en CI : 95 % des lignes et des branches sur `domain`, `application`, `sdk/core` et `validation`.
+Chaque module de domaine et chaque cas d'usage s'écrit test d'abord (rouge, puis vert). Environnement `node`, horloge manuelle, aucun faux de DOM. Seuil en CI : 95 % des lignes et des branches sur `domain`, `application`, `sdk/core` et `validation`, et (report du 26/11) sur `protocol`, `shared`, `page/i18n` et `preview/runtime`. Les composants, l'infrastructure et la coque de l'aperçu sont testés, hors seuil.
 
 Suites prévues :
 - **contrat et validation** : chaque code d'erreur avec son chemin ; fonction refusée n'importe où, même dans un champ inconnu ; `null` traité comme absent ; listes Lua à trous ; tables vides sous les deux formes ; 3e niveau radial refusé ; identifiants en double ; longueurs en unités UTF-16 (« é », emoji) ; 256 Ko ; 1 000 éléments ; champ inconnu signalé une fois ; inférence : un `kind` inconnu et un `undefined` explicite refusés à la compilation (`@ts-expect-error`) ;
@@ -1880,7 +1903,7 @@ Testés par faux globaux, comme dans un projet existant : le test installe des n
 
 ### 8.3 Composants Vue
 
-`@vue/test-utils` avec happy-dom (→ D21). Chaque composant est monté avec un store factice dans chacun des états du tableau 6.4, et le test vérifie :
+Vitest a deux projets : `node` (tout, sauf ci-dessous) et `dom` (happy-dom et le greffon Vue) pour `test/page/{components,infrastructure,composition}/**` et `test/preview/shell/**`. `@vue/test-utils` avec happy-dom (→ D21). Chaque composant est monté avec un store factice dans chacun des états du tableau 6.4, et le test vérifie :
 - les classes d'état ;
 - les attributs ARIA ;
 - les textes traduits ;
@@ -1899,20 +1922,24 @@ Pour mémoire, les API JS absentes de Chromium 103 que le greffon doit attraper 
 
 ### 8.5 Captures Playwright dans Docker
 
-`tools/capture.mjs` construit la page en mode aperçu, la sert en local dans le conteneur et capture chaque scénario :
+`tools/capture.mjs` capture chaque scénario de la page construite en mode aperçu. Les captures se lancent à la main, hors CI (le conteneur Playwright pèse 3,7 Go et `playwright-core` est monté depuis un dossier local, pas installé) :
 
 ```
-docker run --rm \
-  -v "$PWD/resources/ui:/work" \
-  -v <chemin de playwright-core 1.56.1>:/pw:ro \
-  -w /work mcr.microsoft.com/playwright:v1.56.1-noble \
+docker run --rm --user $(id -u):$(id -g) -e HOME=/tmp \
+  -v "$PWD":/w -w /w node:22 npm run build:preview
+
+docker run --rm --user $(id -u):$(id -g) -e HOME=/tmp --shm-size=1g \
+  -v `<chemin de playwright-core 1.56.1>`:/pw:ro \
+  -v "$PWD":/w -w /w mcr.microsoft.com/playwright:v1.56.1-noble \
   node tools/capture.mjs
 ```
+
+Le build d'aperçu et l'installation se font dans `node:22` (2.2). Le conteneur Playwright sert `.preview-dist/` par un serveur `node:http` écrit dans le script, ouvre chaque scénario par le contrat d'URL de 8.6 avec `capture=1`, attend que `document.documentElement.dataset.captureReady` vaille `'true'` (scénario fini, peinture faite), puis capture.
 
 Dans le script : `require('/pw')`, `chromium.launch()`.
 
 Matrice :
-- **scénarios** : radial niveau 1, radial niveau 2, liste whitelist, liste longue paginée, ligne désactivée focalisée, formulaire avec erreurs, formulaire en attente, clavier virtuel dans chaque couche, confirmation danger, notifications empilées (4 tons), invite en maintien, légende Xbox et PlayStation ;
+- **scénarios** : radial niveau 1, radial niveau 2, liste whitelist, liste longue paginée, ligne désactivée focalisée, formulaire avec erreurs, formulaire en attente, clavier virtuel dans chaque couche, confirmation danger, notifications empilées (4 tons), invite en maintien, légende Xbox et PlayStation (`glyphs=xbox` et `glyphs=playStation`) ;
 - **variantes** : 1920×1080 pour tout ; 1280×720 et 2560×1440 pour la liste, le radial et le clavier ; scène de jour et de nuit ; panneaux à gauche et à droite ; accent par défaut et un accent clair (contrôle de `--accent-ink`) ; `theme.scale` 0,9 et 1,1 en 1080p ;
 - **sortie** : `test/captures/<scénario>-<résolution>-<variante>.png`, non versionnées, pour relecture.
 
@@ -1933,9 +1960,11 @@ Le Chromium de Playwright est bien plus récent que 103 : les captures jugent le
 
 ### 8.6 Aperçu navigateur sans le jeu
 
-- `docker compose up ui`, puis `http://127.0.0.1:5173/?scenario=whitelist-list`.
-- `PreviewHost` remplace l'hôte FiveM. Il rejoue un scénario (suite de messages `ToPage`) et affiche les messages `FromPage` (`Event`, `Ack`…) dans un panneau hors de la scène.
-- Sources d'entrée : clavier, souris, Gamepad API (seulement ici), et `window.ui.dispatch(intent)` / `window.ui.stick(x, y)` pour piloter depuis la console.
+- Lancement : `docker run --rm --user $(id -u):$(id -g) -e HOME=/tmp -p 127.0.0.1:5173:5173 -v "$PWD":/w -w /w node:22 npx vite --mode preview --host 0.0.0.0 --port 5173` (2.9), puis `http://127.0.0.1:5173/?scenario=whitelist-list`.
+- Contrat d'URL : `?scenario=<id>&res=<L>x<H>&scene=day|night&glyphs=xbox|playStation&side=left|right&accent=%23RRGGBB&scale=0.9..1.1&lang=fr|en&capture=1`. Avec `capture=1`, la barre et le journal sont masqués, la scène prend la taille de la fenêtre et `document.documentElement.dataset.captureReady` passe à `'true'` quand le scénario est fini et la peinture faite (8.5).
+- Identifiants de scénario : `radial`, `radial-children`, `whitelist-list`, `whitelist` (parcours interactif), `long-list`, `disabled-focused`, `form-errors`, `form-pending`, `keyboard-letters`, `keyboard-accents`, `keyboard-symbols`, `confirm-danger`, `toasts`, `prompt-hold`. Les démos de 7.3 s'y rattachent (`list` → `whitelist-list`, `form` → `form-errors`, `keyboard` → `keyboard-letters`, `prompt` → `prompt-hold`).
+- `PreviewHost` remplace l'hôte FiveM. Il s'appuie sur un client factice (`preview/runtime`) fondé sur le vrai `owner-registry` de `client/domain` : l'aperçu suit donc le registre réel, au prix d'un couplage (seul `preview/**` importe `client/domain`). Il rejoue un scénario (suite de messages `ToPage`) et affiche les messages `FromPage` (`Event`, `Ack`…) dans un panneau hors de la scène.
+- Sources d'entrée : clavier, souris, Gamepad API (seulement ici, dans `preview/input/`), et `window.ui.dispatch(intent)` / `window.ui.stick(x, y)` pour piloter depuis la console.
 - Une barre hors de la scène, atteignable au clavier, choisit le scénario, la résolution simulée, la scène de jour ou de nuit, le jeu de glyphes, le côté, l'accent, l'échelle du serveur et la langue.
 - Scène de fond en SVG (rue de nuit, rue de jour), aucune image externe.
 - Les scénarios de `preview/scenarios/` sont validés par le schéma du contrat au chargement : un scénario faux échoue dans l'aperçu, comme le ferait une ressource.
@@ -1945,7 +1974,7 @@ Le Chromium de Playwright est bien plus récent que 103 : les captures jugent le
 `open-gesture`, `focus-policy`, `pad-snapshot`, `release-guard`, `camera-cycle` et le canal des réponses reposent sur des faits FiveM non établis. Les découvrir au jalon 5 ferait refaire du domaine écrit en TDD aux jalons 1 à 3. La sonde les établit d'abord (→ D30).
 
 Forme :
-- trois ressources jetables, construites par un seul paquet de travail `probe/omk_probe` : `omk_probe` (script client, script serveur et page, en TS), `omk_probe_b` (quelques lignes de JS, de Lua et une page, pour les questions entre ressources) et `omk_probe_c` (quelques lignes de Lua : la ressource tierce qui tente de détourner un export, S12) ;
+- trois ressources jetables, construites par un seul dépôt, `omk_probe` : `omk_probe` (script client, script serveur et page, en TS), `omk_probe_b` (quelques lignes de JS, de Lua et une page, pour les questions entre ressources) et `omk_probe_c` (quelques lignes de Lua : la ressource tierce qui tente de détourner un export, S12) ;
 - une commande par question (`omk_probe s1`, `omk_probe s2`…), tapée en jeu ou lancée depuis la console du serveur sur un joueur, et `omk_probe all` pour celles qui ne demandent aucune action ;
 - plan d'exécution : document de travail, non publié ;
 - chaque résultat est une ligne de compte rendu (convention d'autonomie de débogage) : affichée en F8 et envoyée à la console du serveur, que je lis ;
@@ -1977,7 +2006,7 @@ Sortie : les réponses sont reportées dans cette spec, aux endroits marqués «
 
 #### Résultats du jalon 0 (26/11/2026)
 
-Session en jeu du 26/11, manette Xbox. Relevés bruts, réponses des témoins et verdicts (une section par question, avec la ligne du journal) : `probe/omk_probe/results/` du dépôt, `verdicts.md`.
+Session en jeu du 26/11, manette Xbox. Relevés bruts, réponses des témoins et verdicts (une section par question, avec la ligne du journal) : `results/` du dépôt `omk_probe`, `verdicts.md`.
 
 **Artifact et build relevés :** `FXServer-master v1.0.0.38435 linux` (ligne `config` de la sonde) et build du jeu 3258 (S9). C'est l'artifact minimal de 2.8.
 
@@ -2115,7 +2144,7 @@ Tranchées le 25/11 sur la page de choix « Spec du kit NUI » : option A pour l
 | Q4. CI et déploiement | A : GitHub Actions sur le dépôt public, déploiement par un miroir GitLab, dans un plan à part | aucun |
 | Q5. Échelle et plus petit texte | A : plus petit texte à 18 px, `theme.scale` de 0,9 à 1,1 | aucun |
 | Q6. Voix au clavier pendant un panneau | A : limite acceptée en v1, écrite dans le README | aucun. Portée revue le 26/11 (décision 1-A, `keepInput` à `false` partout) : selon l'essai de 249 de la session complémentaire, **verdict partiel (écart ouvert : voix non jugée)**, la limite ne vise plus que les voix par commande liée, et la saisie texte garde la voix coupée, ou s'étend à la modalité manette (5.2) |
-| Q7. Gestionnaire de paquets | A : espaces de travail npm, `package-lock.json` versionné | aucun |
+| Q7. Gestionnaire de paquets | A : espaces de travail npm, `package-lock.json` versionné (remplacés le 26/11 par un dépôt par paquet, 2.2) | aucun |
 | Q8. Véhicule et déplacement panneau ouvert | A pour la v1 : refus au volant au-delà de 10 km/h, passagers libres | « On part sur D après les tests. » D = A plus la marche à pied panneau ouvert. C'est la suite prévue, après la sonde (jalon 0) et la v1 : rien n'est préparé en v1 (1.3, 1.4, 5.2) |
 | Q9. Entrées du radial | A : 2 entrées par ressource, ordre trié par nom de ressource | aucun |
 | Q10. Préférences du joueur | A : jeu de glyphes seul, par `/omk_glyphs`, gardé en KVP | « Éviter la transparence ou alors très léger, mais pas d'effet glass. » Règle visuelle générale, au-delà des préférences : panneaux opaques ou transparence très légère au plus, aucun effet verre (flou, reflets, dégradés vitreux). Reportée dans les tokens (6.5), l'atténuation de la colonne (6.3), les règles de performance (6.8), les tests (8.1), le garde-fou CSS (8.4) et les contrôles des captures (8.5) |
@@ -2173,6 +2202,43 @@ Le plan du jalon 1 (document de travail, non publié), relu deux fois, a tranch�
 | `UiClient.removeRadialEntry`, `KitGateway.warn` et `SdkWarning` ; promesse rejetée → `Rejected` sans message, `confirm` refusé → `false` | P16 | 4.6 |
 | 8 Ko pour `Snapshot`, pile de `PageError` tronquée à 1 Ko | P34 | 3.4, 7.1, 7.5 |
 | Aller-retour JSON pour `ToPage`/`FromPage`, faux msgpack pour ce qui passe par les exports et `emitNet` | P17 | 8.1 |
+
+### Plan du jalon 2 : reports (26/11)
+
+Le plan de la page (jalon 2), relu, et le registre de son exécution ont tranché des écarts que la spec reprend ici pour rester l'autorité. La version d'avant est gardée dans `2026-11-25-kit-nui-design-avant-jalon2.md`. Réponses du mainteneur, 26/11 : un dépôt par paquet et par ressource ; deux contrôles visuels seulement (la planche de fin de vague A, puis les captures finales), sur une page de choix avec les maquettes à côté ; monogramme par défaut « O » (OMK) à la place de « N » ; fin de jalon en 0.2.0 (archive `omk_ui-0.2.0.zip`, étiquette `v0.2.0`, release GitHub) ; pas d'essai en jeu de la page seule, faute de `Boot` sans script client.
+
+| Report | Décision | Section |
+|---|---|---|
+| Un dépôt par paquet et par ressource ; dépendances git étiquetées ; `docker run` au lieu de `docker compose` ; installation et build dans `node:22` | découpage du 26/11 | 1.4, 2.1, 2.2, 2.3, 2.9, 8.7 |
+| `web/` non versionné, livré par l'archive avec `LICENSE` et `THIRD_PARTY.md` ; polices copiées par `tools/fonts.mjs` ; build d'aperçu séparé ; écrivain zip sans dépendance ; licences OFL dans `web/fonts/` ; réglages `define` et `moduleSideEffects` ; `sideEffects: false` aux paquets au jalon 3 | plan de la page | 2.4, 2.5, 6.8 |
+| `tsconfig.page.json`, `tsconfig.test.page.json`, `src/env.d.ts` ; `page/application`, `page/i18n`, `preview/scenarios` et `preview/runtime` dans le programme pur ; `tsconfig.test.json` exclut les tests de `.vue` | plan de la page | 2.6 |
+| Règles de code étendues aux `.vue` ; `vue-eslint-parser` en dépendance de développement ; `preview/runtime` autorisé à importer les ports de `page/application` | plan de la page, ruling du 26/11 | 2.6, 2.7 |
+| Vues dans `page/application/views`, `use-ui.ts` dans `components`, ports `FrameRequester`, `TextFocus` et `Viewport` ; commandes `TextInputFocused`, `ClickKey`, `StepItem` ; `WindowFocused` émet `TextEntry(true)` puis `FocusTextInput` ; enveloppe `sessionToken` et nom des callbacks ; composition sans repli d'aperçu en production ; source Gamepad de l'aperçu dans `preview/input/` ; nouvel essai borné du focus du champ texte | plan de la page | 3.3, 3.7 |
+| L'hôte de la page ne vérifie pas l'origine des messages | décision prise seule (coût : injection depuis une fenêtre de la même page) | 3.8 |
+| Un `updatePanel` du panneau qui porte « Page suivante » en attente efface l'attente | ruling du 26/11 (défaut du domaine contre 4.8) | 4.8 |
+| Radial : le clic dans le trou central ou hors de l'anneau ne confirme rien, borne fixe de 424 unités, le composant émet `confirm` | rulings du 26/11 (relecture de la vague D) | 5.4 |
+| `ConfirmLayer` rendu hors de la colonne ; refus nu du formulaire traduit par `ui.form.rejected` ; clés fixées par la page ; repli de langue sur `en` | rulings du 26/11 | 6.4, 6.6 |
+| Valeur finale de `PANEL_BACKGROUND` (`#14141A`) ; monogramme par défaut « O » ; racine à 16 px × l'échelle | décisions du 26/11 | 6.5 |
+| Budgets de taille vérifiés par `check`, aucun `data-omk-preview` ni `~standard` dans le build livré | plan de la page | 6.8 |
+| Seuil de couverture étendu à `protocol`, `shared`, `page/i18n` et `preview/runtime` ; deux projets Vitest | plan de la page | 8.1, 8.3 |
+| Captures par `docker run`, hors CI, serveur statique dans le conteneur Playwright, attente de `captureReady`, variante `glyphs=playStation` ; aperçu par `docker run`, contrat d'URL, mode `capture=1`, client factice fondé sur le vrai registre | plan de la page | 2.9, 8.5, 8.6 |
+| Pas d'essai en jeu de la page seule au jalon 2 ; premier passage au jalon 3 | réponse du mainteneur, 26/11 | 1.4 |
+
+Décisions prises seul pendant le plan, avec leur coût si elles sont fausses :
+
+| Décision | Coût si elle est fausse |
+|---|---|
+| Captures hors CI : Playwright monté depuis un dossier local, image de 3,7 Go ; le contrôleur les lance à chaque vague à partir de la vague E | une régression visuelle passe la CI entre deux passages ; ajouter `playwright-core` en dépendance de développement et un job, environ une tâche |
+| `omk_ui/web/` non versionné, livré par l'archive | un serveur qui clone le dépôt doit lancer le build (le README le dit) ; revenir en arrière demande de commiter `web/` à chaque version |
+| Code d'aperçu exclu du build livré (`__OMK_PREVIEW__`, `.preview-dist`) | aucun repli d'aperçu dans FiveM, ce qui n'est jamais utile |
+| Client factice fondé sur le vrai `owner-registry` | couplage : si l'API du registre change au jalon 3, l'aperçu suit |
+| `WindowFocused` émet `TextEntry(true)` lui-même, trois commandes de plus | si CEF ne rend pas le focus à l'`<input>`, seul `FocusTextInput` manque au retour (point 16 de 8.8) |
+| Enveloppe `sessionToken` dans `boot`, callbacks nommés par le type du `FromPage` | le client du jalon 3 doit suivre ce contrat ; sinon, deux fonctions à changer dans `fivem-host.ts` |
+| Icônes : chemins copiés de `lucide-static`, sans paquet | recopier à la main si les icônes changent |
+| Écrivain zip maison (deflate et crc32 de Node 22) | une archive mal formée ; c'est pourquoi le test la relit avec `unzip` |
+| Coque de l'aperçu en anglais, non traduite | aucun pour le joueur : c'est un outil de développement |
+
+Coût du clic hors anneau (5.4) : si la bande de 318 à 424 gêne aux captures, la borne se règle ; elle ne touche ni le domaine ni le contrat.
 
 ---
 
