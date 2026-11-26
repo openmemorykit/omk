@@ -1,63 +1,63 @@
 # OMK
 
-OMK is an open source FiveM suite written in TypeScript.
+OMK is an open source FiveM suite written in TypeScript. This repository is the umbrella: it holds the specification and points to the repositories where the code lives. It contains no code of its own.
+
+## Repositories
+
+| Repository | Role | Depends on |
+| --- | --- | --- |
+| [`omk-core`](https://github.com/openmemorykit/omk-core) | typed network events, convars, commands, players, payload shape guard, test fakes | nothing |
+| [`omk-ui-sdk`](https://github.com/openmemorykit/omk-ui-sdk) | UI contract, validation, pure SDK | `omk-core` |
+| [`omk_ui`](https://github.com/openmemorykit/omk_ui) | FiveM UI resource and its domains | `omk-ui-sdk` |
+| [`omk_probe`](https://github.com/openmemorykit/omk_probe) | probe resource used to measure runtime behavior | nothing |
+
+Dependency direction: `omk_ui` → `omk-ui-sdk` → `omk-core`.
 
 ## Status
 
-Milestone 1: UI contract, validation, pure SDK and UI domains, on top of typed events, convars, commands and players. Nothing is usable in game yet.
+- Milestone 0: probe resource, done.
+- Milestone 1: UI contract, validation, pure SDK and UI domains, done. Its history stays in this repository, before the split into one repository per package and resource. Nothing is usable in game yet.
+- Milestone 2: Vue page in the browser preview, in progress.
 
-## Layout
+Milestones are described in section 1.4 of the specification.
 
-- `packages/core`: typed network events, convars, commands, players, payload shape guard and test fakes
-- `packages/ui`: UI contract, validation, pure SDK
-- `resources/ui`: UI resource and domains
-- `probe/`: probe resource used to measure runtime behavior
-- `tools/`: build and typecheck scripts
-- `docs/`: specifications
+## Specification
 
-## Commands
-
-Node and npm are not required on the host. Run everything in Docker:
-
-```sh
-docker run --rm -v "$PWD":/app -w /app -e HOME=/tmp node:22-alpine sh -c 'npx -y npm@11.21.3 ci && npm run check'
-```
-
-Or step by step inside the container: `npx -y npm@11.21.3 ci`, then `npm run check`.
+`docs/specs/2026-11-25-kit-nui-design.md`
 
 ## License
 
-MIT, see `LICENSE`. Third-party notices: `THIRD_PARTY.md`.
+MIT, see `LICENSE`.
 
 ---
 
 # OMK (français)
 
-OMK est une suite FiveM open source écrite en TypeScript.
+OMK est une suite FiveM open source écrite en TypeScript. Ce dépôt est le dépôt-chapeau : il contient la spécification et renvoie vers les dépôts où vit le code. Il ne contient aucun code.
+
+## Dépôts
+
+| Dépôt | Rôle | Dépend de |
+| --- | --- | --- |
+| [`omk-core`](https://github.com/openmemorykit/omk-core) | évènements réseau typés, convars, commandes, joueurs, garde de forme des données, faux de test | rien |
+| [`omk-ui-sdk`](https://github.com/openmemorykit/omk-ui-sdk) | contrat d'interface, validation, SDK pur | `omk-core` |
+| [`omk_ui`](https://github.com/openmemorykit/omk_ui) | ressource FiveM d'interface et ses domaines | `omk-ui-sdk` |
+| [`omk_probe`](https://github.com/openmemorykit/omk_probe) | ressource sonde servant à mesurer le comportement à l'exécution | rien |
+
+Sens des dépendances : `omk_ui` → `omk-ui-sdk` → `omk-core`.
 
 ## État
 
-Jalon 1 : contrat d'interface, validation, SDK pur et domaines d'interface, sur des évènements typés, convars, commandes et joueurs. Rien n'est encore utilisable en jeu.
+- Jalon 0 : ressource sonde, fait.
+- Jalon 1 : contrat d'interface, validation, SDK pur et domaines d'interface, fait. Son historique reste dans ce dépôt, avant le découpage en un dépôt par paquet et par ressource. Rien n'est encore utilisable en jeu.
+- Jalon 2 : page Vue dans l'aperçu navigateur, en cours.
 
-## Arborescence
+Les jalons sont décrits en section 1.4 de la spécification.
 
-- `packages/core` : évènements réseau typés, convars, commandes, joueurs, garde de forme des données et faux de test
-- `packages/ui` : contrat d'interface, validation, SDK pur
-- `resources/ui` : ressource d'interface et domaines
-- `probe/` : ressource sonde servant à mesurer le comportement à l'exécution
-- `tools/` : scripts de construction et de vérification des types
-- `docs/` : spécifications
+## Spécification
 
-## Commandes
-
-Node et npm ne sont pas nécessaires sur la machine hôte. Tout se lance dans Docker :
-
-```sh
-docker run --rm -v "$PWD":/app -w /app -e HOME=/tmp node:22-alpine sh -c 'npx -y npm@11.21.3 ci && npm run check'
-```
-
-Ou pas à pas dans le conteneur : `npx -y npm@11.21.3 ci`, puis `npm run check`.
+`docs/specs/2026-11-25-kit-nui-design.md`
 
 ## Licence
 
-MIT, voir `LICENSE`. Mentions des logiciels tiers : `THIRD_PARTY.md`.
+MIT, voir `LICENSE`.
