@@ -7,15 +7,15 @@ Sources des décisions déjà prises (non rediscutées ici) :
 - documents de travail du mainteneur, non publiés : pages de décision, analyse et relecture des natives, brief et maquettes des pistes 1 (liste latérale, la base) et 2 (radial), relecture croisée de la version 1 et contre-vérification de la version 2.
 
 Leçons reprises de l'existant :
-- le projet privé B : store à réducteur hors des composants, gestes traduits en intentions, validateurs partagés page/serveur (`src/ui/checks.js`, `src/shared/validation/primitives.js`) qui renvoient des listes `{ path, message }`, adaptateurs testés par faux globaux, journal lisible par une commande de trace en jeu ;
-- le projet privé A : TS strict, un `tsconfig` par côté, `lib` et `target` en ES2020 pour ce qui tourne en jeu, esbuild, Vitest, pont NUI derrière une interface avec une version FiveM et une version d'aperçu, `config.lua` lu par un export Lua ;
-- le projet privé C : aperçu navigateur par états (`?state=`) ;
-- mémoire des constats en jeu (le projet privé B, le projet privé A) : tout ce qui touche au client réel se vérifie en jeu, et la ressource doit répondre seule aux questions de débogage.
+- un premier projet existant du mainteneur, non publié : store à réducteur hors des composants, gestes traduits en intentions, validateurs partagés page/serveur (`src/ui/checks.js`, `src/shared/validation/primitives.js`) qui renvoient des listes `{ path, message }`, adaptateurs testés par faux globaux, journal lisible par une commande de trace en jeu ;
+- un deuxième projet existant, non publié : TS strict, un `tsconfig` par côté, `lib` et `target` en ES2020 pour ce qui tourne en jeu, esbuild, Vitest, pont NUI derrière une interface avec une version FiveM et une version d'aperçu, `config.lua` lu par un export Lua ;
+- un troisième projet existant, non publié : aperçu navigateur par états (`?state=`) ;
+- mémoire des constats en jeu (les deux premiers projets) : tout ce qui touche au client réel se vérifie en jeu, et la ressource doit répondre seule aux questions de débogage.
 
 Conventions de lecture :
-- **Choix** signale une décision de bas niveau prise dans cette spec. Chacune renvoie à sa ligne dans la section 9 (« → D12 ») ; aucune n'a été contestée le 25/11. Une décision de produit, de visuel ou de convention renvoie à la section 10 (« → Q3 »), où figure ce que tu as retenu le 25/11 et ton commentaire.
+- **Choix** signale une décision de bas niveau prise dans cette spec. Chacune renvoie à sa ligne dans la section 9 (« → D12 ») ; aucune n'a été contestée le 25/11. Une décision de produit, de visuel ou de convention renvoie à la section 10 (« → Q3 »), où figure ce que le mainteneur a retenu le 25/11, avec son commentaire.
 - **→ S4** renvoie à une question de la ressource sonde du jalon 0 (8.7). Les réponses relevées en jeu le 26/11 sont reportées à chaque renvoi ; un point resté ouvert après la session complémentaire le dit et renvoie à 8.7, « Résultats du jalon 0 ».
-- Ce document te tutoie, comme les pages de décision. Les demandes posées en jeu pendant la sonde et les vérifications tutoient aussi (décision du 26/11, section 10, à la place du vouvoiement de m-fivem-autonome) ; elles s'écrivent au moment de les poser, dans un message à part. Ici, les actions demandées sont à l'infinitif.
+- Ce document emploie une forme neutre (actions à l'infinitif) et ne s'adresse à personne. Les demandes posées en jeu pendant la sonde et les vérifications tutoient aussi (décision du 26/11, section 10, à la place du vouvoiement de m-fivem-autonome) ; elles s'écrivent au moment de les poser, dans un message à part. Ici, les actions demandées sont à l'infinitif.
 
 ---
 
@@ -67,7 +67,7 @@ Retirés de la version 1 de cette spec après relecture, un par ligne pour la su
 Hors v1 depuis le départ :
 - composants : case à cocher, boutons radio, nombre avec stepper, curseur, couleur, liste déroulante, onglets dans un panneau, long texte défilant, barre de progression, info-bulle ;
 - recherche dans une liste ;
-- vues sur mesure enregistrées dans la page commune (modèle C), par exemple l'éditeur d'itinéraire du projet privé B. Le format déclaratif v1 ne doit pas l'empêcher plus tard ; rien n'est préparé pour ;
+- vues sur mesure enregistrées dans la page commune (modèle C), par exemple l'éditeur d'itinéraire d'un projet existant. Le format déclaratif v1 ne doit pas l'empêcher plus tard ; rien n'est préparé pour ;
 - invite ancrée sur une entité ou une position du monde (→ D12) ;
 - se déplacer pendant qu'un panneau est ouvert : la marche à pied panneau ouvert est la suite prévue après la sonde et la v1 (→ Q8, option D retenue pour après les tests) ;
 - sons, thème clair, langue choisie par le joueur (→ D18), HUD permanent (jauges, statut) ;
@@ -81,6 +81,8 @@ Hors v1 depuis le départ :
 3. Client et serveur de `omk_ui` (entrées, focus, registre, journal, commandes), adaptateurs testés par faux globaux.
 4. Adaptateur FiveM du SDK TS, SDK Lua.
 5. Vérifications en jeu (8.8), puis branchement de la whitelist.
+
+Précision du 26/11 (plan du jalon 1) : les domaines purs du client, du serveur et de la page (`client/domain`, `server/domain`, `page/domain`, avec `protocol` et `shared`) font partie du jalon 1 ; le jalon 3 ne fait plus que les adaptateurs et le câblage (application, infrastructure, `main.ts`).
 
 Après la v1 : la marche à pied avec un panneau ouvert (Q8, option D : A plus la marche, la croix seule pour naviguer, blocage sélectif des contrôles, légende adaptée), une fois la sonde et les vérifications de 8.8 passées.
 
@@ -130,11 +132,11 @@ omk/
 └─ docs/{specs,plans}
 ```
 
-Le dossier livré porte le nom de la ressource, comme `<projet-prive-B>/` dans le projet privé B : un serveur copie `omk_ui/` dans `resources/` et rien d'autre.
+Le dossier livré porte le nom de la ressource, comme pour toute ressource FiveM : un serveur copie `omk_ui/` dans `resources/` et rien d'autre.
 
 ### 2.2 Gestionnaire de paquets
 
-Décidé le 25/11 (→ Q7, option A) : espaces de travail npm, comme le projet privé B et le projet privé A, avec `package-lock.json` versionné et `npm ci` en CI. Le risque des dépendances fantômes (un paquet qui importe ce qu'il n'a pas déclaré marche quand même chez npm) reste faible tant que rien n'est publié (D19).
+Décidé le 25/11 (→ Q7, option A) : espaces de travail npm, comme dans les projets existants du mainteneur, avec `package-lock.json` versionné et `npm ci` en CI. Le risque des dépendances fantômes (un paquet qui importe ce qu'il n'a pas déclaré marche quand même chez npm) reste faible tant que rien n'est publié (D19).
 
 Rien n'est installé sur la machine : tout passe par `docker compose run --rm node npm …` (Node n'est pas installé sur l'hôte).
 
@@ -179,7 +181,7 @@ Dossier livré :
 omk_ui/
 ├─ fxmanifest.lua
 ├─ config.lua                 réglages serveur (6.5)
-├─ client/config_export.lua   expose Config au script JS client (leçon du projet privé A)
+├─ client/config_export.lua   expose Config au script JS client (leçon d'un projet existant)
 ├─ server/config_export.lua   expose Config au script JS serveur
 ├─ lib/client.lua             SDK Lua pour les consommateurs (4.6)
 ├─ locales/{fr,en}.json
@@ -197,7 +199,7 @@ Manifeste, dans l'ordre :
 - `ui_page 'web/index.html'` ;
 - `files { 'web/index.html', 'web/assets/*', 'web/fonts/*', 'locales/*.json', 'locales/overrides/*.json', 'branding/*', 'lib/client.lua' }`.
 
-Rappel (relecture, non publiée) : chaque fichier de `files` est téléchargé par chaque joueur, mis en cache, puis lu localement. Toute police ou image ajoutée pèse sur tous les joueurs du serveur.
+Rappel (relecture décision 2) : chaque fichier de `files` est téléchargé par chaque joueur, mis en cache, puis lu localement. Toute police ou image ajoutée pèse sur tous les joueurs du serveur.
 
 Au démarrage, le script client et le script serveur vérifient `GetCurrentResourceName() === 'omk_ui'`. Sinon, ils journalisent un refus clair et n'enregistrent rien : sous un autre nom de dossier, tous les contrôles d'appelant (`GetInvokingResource() === 'omk_ui'`) échoueraient en silence (3.8).
 
@@ -222,7 +224,7 @@ Scripts racine : `lint`, `typecheck`, `test`, `build`, `capture`, `check` (= lin
 
 **Choix** (→ D27) : `lib` suit le moteur qui exécute le code.
 - **Page** : CEF Chromium 103, qui couvre ES2022 et rien d'ES2023. `lib: ['ES2022', 'DOM']`.
-- **Script client** : le V8 du jeu, pas CEF. Le manuel JavaScript de FiveM annonce une bibliothèque standard ES2017, sans API de navigateur ni de Node ; le projet privé A tourne en jeu en ES2020. `lib: ['ES2020']`. Relevé par la sonde (S9, build 3258) : `[].at`, `Object.hasOwn`, `[].findLast`, `Intl.PluralRules` et `setImmediate` présents ; `structuredClone`, `performance.now` et `queueMicrotask` absents (API de navigateur ou de Node, pas d'ES). Le V8 du client va au-delà d'ES2020 : `lib` reste ES2020, par prudence, et le code client n'utilise ni `structuredClone`, ni `performance.now`, ni `queueMicrotask`.
+- **Script client** : le V8 du jeu, pas CEF. Le manuel JavaScript de FiveM annonce une bibliothèque standard ES2017, sans API de navigateur ni de Node ; un projet existant du mainteneur tourne en jeu en ES2020. `lib: ['ES2020']`. Relevé par la sonde (S9, build 3258) : `[].at`, `Object.hasOwn`, `[].findLast`, `Intl.PluralRules` et `setImmediate` présents ; `structuredClone`, `performance.now` et `queueMicrotask` absents (API de navigateur ou de Node, pas d'ES). Le V8 du client va au-delà d'ES2020 : `lib` reste ES2020, par prudence, et le code client n'utilise ni `structuredClone`, ni `performance.now`, ni `queueMicrotask`.
 - **Script serveur** : Node 16 par défaut, Node 22 avec `node_version '22'` (→ Q13). `lib: ['ES2020']` dans les deux cas : Node 16 l'exécute, et le code partagé passe d'un côté à l'autre sans surprise.
 - **Code pur et paquets** : ES2020, puisque `protocol`, `contract` et `sdk/core` sont compilés dans le client.
 
@@ -245,7 +247,7 @@ Un import vers `infrastructure` depuis le domaine serait suivi par `tsc` et comp
 - `sdk/core/**` n'importe pas `sdk/fivem` ;
 - seuls `*/infrastructure/**`, `sdk/fivem/**` et les points d'entrée (`main.ts`) importent `@citizenfx` ou touchent aux globales du runtime.
 
-Règles de code de m-code en **erreur** : `no-magic-numbers` (avec `0`, `1`, `-1` permis), `max-lines: 250`, `max-lines-per-function: 40`, `id-denylist` (`ctx`, `m`, `e`, `msg`, `fn`, `cb`, `idx`), pas de commentaire (sauf le *pourquoi*), `prefer-const`, `no-param-reassign` avec `props: true`, `vue/no-v-html`.
+Règles de code du mainteneur en **erreur** : `no-magic-numbers` (avec `0`, `1`, `-1` permis), `max-lines: 250`, `max-lines-per-function: 40`, `id-denylist` (`ctx`, `m`, `e`, `msg`, `fn`, `cb`, `idx`), pas de commentaire (sauf le *pourquoi*), `prefer-const`, `no-param-reassign` avec `props: true`, `vue/no-v-html`.
 
 ### 2.7 Versions figées
 
@@ -256,10 +258,10 @@ Versions exactes, sans `^` :
 | vue | 3.5.46 | mesurée le 25/11 (décision 2) |
 | vite | 8.3.8 | idem |
 | valibot | 1.4.2 | mesurée le 25/11 (4.4), à revérifier au jour de la tâche 1 |
-| typescript | 6.0.3 | le projet privé A |
-| vitest | 5.1.1 | le projet privé A |
-| esbuild | 0.28.2 | le projet privé A ; mesures de 4.4 refaites avec elle |
-| eslint / typescript-eslint | 10.15.0 / 8.73.0 | le projet privé A |
+| typescript | 6.0.3 | projet existant du mainteneur |
+| vitest | 5.1.1 | projet existant du mainteneur |
+| esbuild | 0.28.2 | projet existant du mainteneur ; mesures de 4.4 refaites avec elle |
+| eslint / typescript-eslint | 10.15.0 / 8.73.0 | projet existant du mainteneur |
 | @eslint/js | 10.0.1 | dépendance de développement approuvée le 25/11, pour `js.configs.recommended` (section 10, jalon 0) |
 | @citizenfx/client et /server | 2.0.38781-1 | relecture des natives |
 | @vitejs/plugin-vue, vue-tsc, eslint-plugin-vue, eslint-plugin-compat, @vue/test-utils, happy-dom, @msgpack/msgpack, @fontsource/* | dernière version au jour de la tâche 1 | liste approuvée le 25/11 (→ Q1, option A) |
@@ -278,7 +280,7 @@ Une mise à jour de version est un commit à part, jamais mêlée à une fonctio
 Services de `docker-compose.yml`, tous en `user: ${UID}:${GID}` :
 - `node` : `node:22-alpine`, pour `npm ci`, `lint`, `typecheck`, `test`, `build` ;
 - `ui` : idem, lance l'aperçu Vite sur `127.0.0.1:5173` ;
-- `playwright` : `mcr.microsoft.com/playwright:v1.56.1-noble` avec `<projet-prive-D>/node_modules/playwright-core` monté en lecture seule sur `/pw` (8.5).
+- `playwright` : `mcr.microsoft.com/playwright:v1.56.1-noble` avec ``<chemin de playwright-core 1.56.1>`` monté en lecture seule sur `/pw` (8.5).
 
 ---
 
@@ -386,7 +388,7 @@ Composition : `client/main.ts` vérifie d'abord `GetCurrentResourceName()` (2.4)
 | `toasts` | File de notifications : 4 visibles, 20 en attente, durées par ton, dédoublonnage par clé. |
 
 **Application** :
-- `UiStore` : `dispatch(command)`, `state()`, `subscribe(listener)`. Il applique le domaine et exécute les effets par des ports. Le store est hors des composants, comme dans le projet privé B.
+- `UiStore` : `dispatch(command)`, `state()`, `subscribe(listener)`. Il applique le domaine et exécute les effets par des ports. Le store est hors des composants, comme dans un projet existant.
 - Effets : `SendToHost`, `Schedule`, `CancelSchedule`, `Announce`, `FocusTextInput`, `MeasurePaint`.
 - Ports : `HostBridge` (messages du script client, envoi des callbacks), `Scheduler`, `Clock`, `Announcer` (région `aria-live`), `Translator`, `PaintProbe` (`performance.now()` après la peinture).
 - Accusé de réception : quand des intentions sont arrivées, le store envoie au plus un `Ack` par frame, avec le numéro de la dernière intention reçue.
@@ -409,7 +411,7 @@ Composition : `page/main.ts` choisit l'hôte (`FivemHost` si `GetParentResourceN
 Les trois couches, comme les deux autres côtés.
 
 **Domaine** (pur) :
-- `report-rules` : vocabulaire des comptes rendus, schéma de chaque charge, taille maximale (2 Ko) ;
+- `report-rules` : vocabulaire des comptes rendus, schéma de chaque charge, taille maximale (2 Ko, 8 Ko pour `Snapshot`, 7.5) ;
 - limiteur de débit par joueur, sur `shared/rate-limit` du kit ;
 - `artifact-rule` : numéro de build extrait de la convar `version`, comparé au minimum.
 
@@ -427,7 +429,7 @@ Les trois couches, comme les deux autres côtés.
 
 Le kit ne contient presque pas de Lua :
 - `config.lua` : table `Config`, chargée des deux côtés ;
-- `client/config_export.lua` et `server/config_export.lua` : exposent `Config` par l'export `getConfig` au script JS de leur côté (même solution que le projet privé A). La validation, clé par clé, est dans `shared/config`, appelée par les deux scripts JS : le client et le serveur voient la même config effective ;
+- `client/config_export.lua` et `server/config_export.lua` : exposent `Config` par l'export `getConfig` au script JS de leur côté (même solution que dans un projet existant). La validation, clé par clé, est dans `shared/config`, appelée par les deux scripts JS : le client et le serveur voient la même config effective ;
 - `lib/client.lua` : SDK pour les ressources Lua, chargé par `client_script '@omk_ui/lib/client.lua'` (4.6).
 
 ### 3.6 Patterns retenus
@@ -920,9 +922,9 @@ export type Reply =
 
 Sens des raisons de fermeture :
 - `Back`, `CloseAll` : le joueur ;
-- `ClosedByOwner` : `closePanel` du propriétaire ;
+- `ClosedByOwner` : `closePanel` du propriétaire, ou panneau du propriétaire remplacé par son propre `openPanel` (report du 26/11, plan du jalon 1) ;
 - `RadialSelection` : la pile est vidée par une sélection dans le radial (4.5) ;
-- `Discarded` : un `pushPanel` arrivé quand son parent n'était plus au sommet (3.7) ;
+- `Discarded` : un `pushPanel` arrivé quand son parent n'était plus au sommet (3.7), ou un panneau que la page refuse parce que la pile est pleine ;
 - `KitStopped` : **produite par le SDK lui-même**, à l'arrêt de `omk_ui` (`onResourceStop`), puisqu'un kit qui s'arrête ne peut plus rien livrer (4.6).
 
 Le délai d'un formulaire n'est pas une fermeture : le formulaire revient en `Editing` (6.3).
@@ -990,9 +992,11 @@ Mesures du 25/11, sur un schéma `Panel` complet (7 types d'élément en union d
 | API postérieures à ES2020 dans le bundle | **aucune** (recherche de `.at(`, `Object.hasOwn`, `structuredClone`, `replaceAll`, `findLast`, `??=`, `WeakRef` : seul `hasOwnProperty` sort) | ce qu'on écrit |
 | Code maison restant | normalisation (40 lignes) et traduction des issues (40 lignes) | 150 lignes de primitives, plus la même normalisation |
 | Définitions par forme | une (le schéma) | deux (interface et validateur), à garder alignées |
-| Maintenance | dépendance d'exécution, version figée, mise à jour en commit à part | tout est à toi |
+| Maintenance | dépendance d'exécution, version figée, mise à jour en commit à part | tout est à la charge du mainteneur |
 
-Pourquoi valibot : la règle « une seule définition par forme » (m-code) ne tient qu'avec l'inférence. Les 2,6 Ko gzip vont dans le script client, pas dans la page (qui ne valide pas). Le validateur maison **avec** inférence de la version 1 de cette spec (300 lignes de types conditionnels) est écarté : c'est la partie la plus dure à écrire et à maintenir. La dépendance est approuvée (Q1). Le repli, le validateur maison sans inférence, ne reste écrit que pour le cas où `safeParse` serait trop coûteux dans le V8 du jeu (S9, mesure en attente de la session complémentaire, 8.7) : les interfaces de 4.2 deviendraient la source, et un test de type par forme vérifierait la sortie du validateur.
+Pourquoi valibot : la règle « une seule définition par forme » (règles de code du mainteneur) ne tient qu'avec l'inférence. Les 2,6 Ko gzip vont dans le script client, pas dans la page (qui ne valide pas). Le validateur maison **avec** inférence de la version 1 de cette spec (300 lignes de types conditionnels) est écarté : c'est la partie la plus dure à écrire et à maintenir. La dépendance est approuvée (Q1). **Coût réel de `validateContract`** (jalon 1, S9, 26/11) : `validateContract`, qui ajoute la garde de forme, la borne de 256 Ko et la gestion des exceptions de lecture, coûte environ **2 fois `safeParse` seul** : 1,8 ms pour 1 000 `Link` sous Node. L'extrapolation de 0,7 ms en jeu ci-dessous ne vaut donc que pour `safeParse` ; D24 était optimiste sur le chemin complet, dont la marge sous le seuil de 2 ms est bien plus faible que celle annoncée. Le repli ci-dessous reste décidé par une mesure du chemin complet dans le V8 du jeu.
+
+Le repli, le validateur maison sans inférence, ne reste écrit que pour le cas où `safeParse` serait trop coûteux dans le V8 du jeu (S9, mesure en attente de la session complémentaire, 8.7) : les interfaces de 4.2 deviendraient la source, et un test de type par forme vérifierait la sortie du validateur.
 
 Une première mesure avait été faite avec esbuild 0.28.1 ; refaite le 25/11 avec la version figée, elle donne les mêmes octets et les mêmes temps à 8 % près. La sonde devait mesurer `safeParse` dans le V8 du script client (S9) : son banc a rendu 0 ms pour 200 passes, parce que `GetGameTimer` ne change pas pendant un calcul synchrone. Le coût en jeu n'était donc pas établi. Décision 4-A du 26/11 : le banc mesure avec `Date.now`, qui avance pendant le calcul, et S9 est rejouée dans la session complémentaire. **Résultat : conclu** (8.7). Horloge `Date.now` (résolution 1 ms), 30 lots de 64 passes, soit 1 920 passes : **0,248 ms** en moyenne par validation du panneau simplifié de 1 000 lignes, p95 0,266 ms (p95 des moyennes par lot), pour un seuil de 2 ms : environ 8 fois moins pour ce schéma simplifié (lignes action, toggle et select), pas pour le contrat complet de 4.2. Contrat complet, par extrapolation (relecture finale du 26/11) : le même panneau simplifié coûte 0,27 ms sous Node 22, donc le V8 du jeu va à peu près à la vitesse de Node ; le schéma complet (0,73 à 0,79 ms sous Node, tableau ci-dessus) coûterait environ 0,7 ms en jeu, soit une marge d'environ 2,5 sous le seuil, pas 8. D24 n'est pas rouvert. Le script de mesure n'est pas gardé. Le script de mesure n'est pas gardé.
 
@@ -1025,7 +1029,7 @@ Pièges propres à Lua, couverts par des tests dans les deux sens (Lua → JS et
 | `hidePrompt(promptId)` | `string` | |
 
 Règles de cohabitation :
-- **Occupation** (→ Q3) : `openPanel` **et `confirm`** sont refusés (`Occupied`) si la pile contient un panneau d'une autre ressource. La ressource peut se rabattre sur `notify`. Une sélection dans le radial vide la pile avant d'envoyer `RadialSelected` (`PanelClosed(RadialSelection)` aux propriétaires) : la ressource choisie trouve l'interface libre.
+- **Occupation** (→ Q3) : `openPanel` **et `confirm`** sont refusés (`Occupied`) si la pile contient un panneau d'une autre ressource **ou si une confirmation d'une autre ressource attend sa réponse** (sans cela, une confirmation resterait orpheline). La ressource peut se rabattre sur `notify`. Une sélection dans le radial vide la pile avant d'envoyer `RadialSelected` (`PanelClosed(RadialSelection)` aux propriétaires) : la ressource choisie trouve l'interface libre.
 - **Délai après fermeture** (→ D33) : après une fermeture par le joueur (`back` à la racine ou `CloseAll`), `openPanel` et `confirm` sont refusés pendant 2 s (`OpenBlocked`, `Cooldown`). Le délai tombe dès que le joueur rouvre le radial : une sélection du joueur n'est jamais bloquée.
 - **Blocages** : `openPanel` et `confirm` sont aussi refusés (`OpenBlocked`) quand une raison d'`OpenBlocker` s'applique : menu pause, écran en fondu, focus d'une autre ressource, joueur au volant d'un véhicule au-delà de `input.vehicleSpeedLimit` (→ Q8), interface réservée (`Reserved`, ci-dessous).
 - **Propriété.** `pushPanel` exige que le sommet de la pile soit `parentId` et appartienne à l'appelant (`NotOwner` sinon), et qu'aucun panneau de la pile n'ait déjà cet `id` (`AlreadyOpen`). `updatePanel`, `closePanel`, `resolveForm`, `removeRadialEntry` et `hidePrompt` n'agissent que sur ce qui appartient à l'appelant (`NotOwner`).
@@ -1033,6 +1037,8 @@ Règles de cohabitation :
 - **Mise à jour.** `updatePanel` remplace le descripteur, garde le focus sur le même identifiant d'élément (ou le plus proche si l'élément a disparu) et garde les saisies en cours d'un formulaire pour les champs encore présents.
 - **Réponse tardive d'un formulaire.** `resolveForm` pour la dernière soumission s'applique, même après le délai de 10 s, tant que le formulaire est ouvert. Pour une soumission plus ancienne, il est ignoré et journalisé.
 - **Après une sélection radiale**, la page passe en mode `Waiting` : focus gardé, curseur caché, rien d'affiché, pendant 1 s au plus. L'interface est **réservée** à la ressource choisie : `openPanel` et `confirm` d'une autre ressource sont refusés (`OpenBlocked`, `Reserved`), y compris depuis le `onClose` d'un panneau que la sélection vient de retirer. L'`openPanel` de la ressource choisie met fin à `Waiting` ; sans lui, le focus est rendu au jeu avec une ligne de journal (→ D32).
+- **Confirmation détruite.** Chaque calque de confirmation détruit (fermeture de la pile, remplacement par un `openPanel` accepté de la même ressource, refus de l'affichage) donne un `ConfirmAnswered(false)`, une seule fois par confirmation : sans lui, l'`Occupied` ci-dessus ne finirait jamais pour les autres ressources. Une réponse tardive pour une confirmation déjà retirée est ignorée.
+- **Fermeture hors du sommet.** `closePanel` d'un panneau qui n'est pas au sommet ferme aussi les panneaux au-dessus ; chaque panneau coupé reçoit son `PanelClosed(ClosedByOwner)`, dans le même `Event`.
 - **Arrêt d'une ressource.** Tout ce qu'elle possède disparaît (entrées radiales, panneaux, confirmations, invites). Si la pile devient vide, le focus est rendu au jeu.
 - **Redémarrage du kit.** Le kit émet l'évènement local `omk_ui:ready` quand la page est prête. Le SDK s'y abonne pour réenregistrer les entrées radiales. Une ressource doit déclarer `dependency 'omk_ui'` dans son manifeste.
 
@@ -1051,7 +1057,7 @@ Trois niveaux, du plus brut au plus confortable :
 2. **SDK TS** (`@openmemorykit/ui/sdk`), inclus dans le bundle de la ressource.
 3. **SDK Lua** (`@omk_ui/lib/client.lua`) : la même façade, dans une table globale au nom du sigle, `OmkUi`, pour éviter une collision avec une table `UI` d'une autre bibliothèque.
 
-Le SDK TS est coupé en deux (relecture croisée, non publiée) :
+Le SDK TS est coupé en deux (→ P0-3 de la relecture) :
 
 | Partie | Rôle | `tsconfig` |
 |---|---|---|
@@ -1082,7 +1088,17 @@ export interface KitGateway {
   onKitReady(listener: () => void): void
   onKitStopped(listener: () => void): void
   defer(task: () => void): void
+  warn(warning: SdkWarning): void
 }
+
+export const SdkWarningKind = {
+  InvalidReply: 'invalidReply',
+  UnknownTarget: 'unknownTarget',
+  SubmitFailed: 'submitFailed',
+  CallRefused: 'callRefused',
+  InvalidCallResult: 'invalidCallResult',
+} as const
+export interface SdkWarning { readonly kind: ValueOf<typeof SdkWarningKind>; readonly detail: string }
 
 export interface PanelHandlers {
   readonly onSelect?: (itemId: string) => void
@@ -1104,6 +1120,7 @@ export interface UiClient {
   confirm(request: ConfirmRequest): Promise<boolean>
   notify(notification: Notification): CallResult
   addRadialEntry(entry: RadialEntry, onSelect: (childId: string | undefined) => void): CallResult
+  removeRadialEntry(entryId: string): CallResult
   showPrompt(prompt: Prompt, onComplete: () => void): CallResult
   hidePrompt(promptId: string): CallResult
 }
@@ -1115,9 +1132,17 @@ export function createUiClient(): UiClient
 
 `createUiClient` compose les deux : c'est le seul appel qu'une ressource TS écrit. Sous-chemins publiés par `exports` du paquet : `./contract`, `./validation`, `./sdk`, `./sdk/core`.
 
+Invariants du kit, dont dépend le SDK (jalon 1) :
+- **Un `PanelClosed` par ouverture `Done`**, ni zéro ni deux : le SDK apparie les fermetures aux ouvertures d'un même `panelId` dans l'ordre. Cela vaut pour `closePanel`, `back`, `CloseAll`, la sélection radiale (`PanelClosed(RadialSelection)` par panneau retiré), la fermeture en cascade, le remplacement par `openPanel` (`ClosedByOwner`) et un `pushPanel` refusé (`Discarded`). Seul l'arrêt d'une ressource n'en émet pas : son propriétaire est parti.
+- **Aucune réponse pour une instance après son `PanelClosed`**, même au sein d'un même `Event` ; la réponse est liée à son instance dès sa réception.
+- Le SDK garde au plus **8 instances** ouvertes par `panelId` ; au-delà, la plus ancienne est évincée comme `ClosedByOwner` et ses réponses suivantes donnent `UnknownTarget`.
+- **Réponses et résultats d'appel** passent par `validateContract` : la borne de 256 Ko du contrat s'y applique aussi, et les champs inconnus sont retirés, non refusés (un kit plus récent peut enrichir une réponse). Budget de test : 400 ms pour 10 000 réponses invalides (31 ms mesurés après chauffe, règle des 10 fois).
+
 Règles du SDK :
 - **Aucun gestionnaire ne tourne dans l'appel de l'export.** L'export `omk_ui_reply` met la réponse en file et rend la main ; la file se vide par `defer` (tâche différée `setImmediate` en JS, présent dans le V8 du client alors que `queueMicrotask` n'y existe pas, S9 ; thread neuf `CreateThread` en Lua), une réponse après l'autre, dans l'ordre. `confirm` marche donc dans n'importe quel gestionnaire ; un gestionnaire qui rappelle le kit le fait après la fin d'`ApplyPageEvent` ; un gestionnaire lent ne bloque pas la frame du kit.
-- `openForm` appelle `onSubmit`, attend la promesse puis appelle `resolveForm` avec le `submissionId` reçu. Une promesse rejetée devient un `Rejected` avec un message générique traduit, et une ligne de journal.
+- `openForm` appelle `onSubmit`, attend la promesse puis appelle `resolveForm` avec le `submissionId` reçu. Une promesse rejetée devient un `Rejected` sans message ni erreurs, que la page affiche avec son message générique traduit, et un avertissement `SubmitFailed`.
+- Le cœur pur n'écrit rien lui-même : il signale par `KitGateway.warn` (réponse invalide ou pour une cible inconnue, soumission en échec, `confirm` refusé, résultat d'appel illisible) ; l'adaptateur `sdk/fivem` journalise. Un `confirm` refusé par le kit rend `false`. Un appel dont l'export lève ou rend un résultat illisible rend `Refused` (report du 26/11, plan du jalon 1).
+- `removeRadialEntry` retire aussi l'entrée de la liste réenregistrée à `ready`.
 - À l'arrêt du kit et à chaque `ready` : les `confirm` en attente se règlent à `false`, chaque `onClose` reçoit `KitStopped`, la table des gestionnaires est vidée, puis les entrées radiales sont réenregistrées (à `ready`).
 - Les réponses sont normalisées avant d'atteindre un gestionnaire : `childId` absent vaut `undefined`, jamais `null`.
 
@@ -1161,6 +1186,7 @@ ui.openForm(
         kind: ItemKind.Text,
         id: WhitelistField.Identifier,
         label: translate(Message.Identifier),
+        value: '',
         maxLength: IDENTIFIER_MAX_LENGTH,
         rules: [{ kind: RuleKind.Required }, { kind: RuleKind.Format, format: TextFormat.PlayerIdentifier }],
       },
@@ -1245,7 +1271,7 @@ Au `+`, ou à l'enfoncement du contrôle 0 relevé par le tick de repos, en mode
 
 Caméra, à la manette (S5, relevé à pied, en voiture, à moto, en avion et en vue capot) :
 - le jeu change de vue **au relâchement** d'un appui court sur View (à la frame qui suit), jamais à l'enfoncement ; un appui long ne change rien (aucun changement à partir de 288 ms dans le relevé, changement jusqu'à 161 ms). Bloquer le contrôle 0 de l'appui au relâchement suffit à pied et en voiture : avec ce blocage, aucun changement de vue n'est relevé (dans le relevé, le blocage partait du `+` de la commande ; le tick de repos le pose dès la frame de l'enfoncement, avant le relâchement où le jeu change de vue). À moto, en avion et en vue capot, seul le jeu sans blocage est relevé ; la vue y change aussi au relâchement, et le blocage y est attendu suffisant, sans mesure ;
-- **appui long** : rien à rétablir, aucun mode de vue n'a bougé. Pourtant, à la question « as-tu vu un éclair de l'autre vue ? », tu as répondu « oui » à pied et en voiture, sur ces appuis longs bloqués. Quelque chose de visible s'est produit malgré le blocage, et sa cause reste inconnue : la sonde ne lit que les modes de vue, pas l'image rendue. À regarder au point 4 de 8.8 ;
+- **appui long** : rien à rétablir, aucun mode de vue n'a bougé. Pourtant, à la question « un éclair de l'autre vue a-t-il été vu ? », la réponse a été « oui » à pied et en voiture, sur ces appuis longs bloqués. Quelque chose de visible s'est produit malgré le blocage, et sa cause reste inconnue : la sonde ne lit que les modes de vue, pas l'image rendue. À regarder au point 4 de 8.8 ;
 - **appui court** (relâchement avant le seuil) : le blocage a empêché le changement ; le kit pose la vue suivante donnée par `camera-cycle` (`0 → 1 → 2 → 4 → 0` dans tous les contextes relevés, sans `CINEMATIC = 3` ; sans les modes de `input.cameraSkippedModes`, par exemple la première personne interdite par le serveur), puis relit la vue obtenue et journalise `cameraReplayed` (avant, attendue, obtenue). Le seuil du jeu (entre 161 et 288 ms) est plus court que celui du kit (300 ms par défaut) : un appui entre les deux change la vue avec le kit, alors que le jeu seul ne l'aurait pas changée ;
 - `open-gesture` revient à `Idle` à chaque changement de mode : le `-` peut ne jamais arriver une fois le focus NUI pris.
 - **fermeture par View** : quand le radial se ferme par un appui sur View, la garde au relâchement bloque aussi le contrôle 0 jusqu'au relâchement (2 s au plus, 5.2). Sinon, comme le jeu change de vue au relâchement (S5), la vue changerait à la fermeture.
@@ -1352,7 +1378,7 @@ Clavier, par `event.code` (position physique : même geste en AZERTY et en QWERT
 | touche liée au radial, forme `t_` (5.1) | `radial` | |
 | Retour arrière | **aucune intention** | efface dans un champ texte, rien ailleurs |
 
-La maquette de la piste 1 (non publiée) lie encore Retour arrière à `back` : ce point ne doit pas être repris.
+La maquette de la piste 1 lie encore Retour arrière à `back` : ce point ne doit pas être repris.
 
 Champ texte : le sous-panneau clavier contient un vrai `<input>` focalisé, avec `maxlength` (unités UTF-16, comme les limites du contrat). La frappe physique passe par lui, ce qui gère les touches mortes (^ puis e = ê) et la composition. La grille virtuelle insère dans la même valeur par le domaine. Entrée valide.
 
@@ -1580,7 +1606,7 @@ Tailles reprises de la piste 1, en base 1080p : ligne 44 px, texte de ligne 21 p
 ### 6.5 Thème, configuration et échelle
 
 **Règle visuelle** (→ Q10, commentaire du mainteneur du 25/11 : « Éviter la transparence ou alors très léger, mais pas d'effet glass »). Elle vaut pour toutes les surfaces du kit : colonne, sous-panneaux, anneau et centre du radial, notifications, invite, légende.
-- **Panneaux opaques**, ou transparence très légère au plus : l'alpha du fond de chaque surface est `--panel-alpha`, qui vaut **1** ; aucune surface ne descend sous **0,9** (plancher du brief des maquettes, non publié, devenu un maximum de transparence). L'opacité d'élément (`opacity`) d'une surface au repos vaut 1 : seules les animations d'entrée et de sortie (≤ 120 ms) passent en dessous.
+- **Panneaux opaques**, ou transparence très légère au plus : l'alpha du fond de chaque surface est `--panel-alpha`, qui vaut **1** ; aucune surface ne descend sous **0,9** (plancher du BRIEF, devenu un maximum de transparence). L'opacité d'élément (`opacity`) d'une surface au repos vaut 1 : seules les animations d'entrée et de sortie (≤ 120 ms) passent en dessous.
 - **Aucun effet verre** : ni flou (`backdrop-filter`, `filter: blur()`), ni reflet (dégradé clair en surimpression, ombre intérieure claire, bordure claire translucide), ni dégradé vitreux (aucun `linear-gradient`, `radial-gradient` ou `conic-gradient` sur une surface ; l'anneau et les secteurs du radial se dessinent à plat). Le radial reprend la géométrie et la mécanique de la piste 2 (angle, aiguille, sous-anneau), pas son rendu « verre ».
 - **Atténuer sans transparence** : une surface en arrière-plan (colonne derrière le radial) est éteinte par un voile de la couleur du fond, `--dim-veil`, posé sur son contenu ; jamais par `opacity` (6.3).
 - Les ombres portées extérieures restent permises : elles détachent la surface du jeu sans le montrer à travers.
@@ -1637,7 +1663,7 @@ Calcul des cas de test (`scale` en 8.1, captures en 8.5) :
 
 Le cas le plus défavorable en 1080p (`theme.scale` 0,9) donne 18 × 0,9 = 16,2 px : la règle des 16 px tient. En 720p, le plancher de 0,8 donne 14,4 px, ce que la règle « jamais sous 0,8 » accepte. `theme.scale` est borné à 1,1 parce qu'au-delà, en 1080p, le plafond du radial (1,146) l'annulerait sans le dire.
 
-Polices (→ Q12) : 2 familles au départ, Sofia Sans Semi Condensed (piste 1, défaut, titres en graisse forte) et Archivo Narrow (déjà dans le projet privé A). Fichiers `woff2` latins locaux dans `web/fonts/`, jamais Google Fonts à l'exécution (hors ligne, vie privée, pas de requête externe depuis le jeu). Seule la police choisie est déclarée dans le CSS généré au démarrage ; l'autre reste téléchargée avec la ressource, d'où une liste courte.
+Polices (→ Q12) : 2 familles au départ, Sofia Sans Semi Condensed (piste 1, défaut, titres en graisse forte) et Archivo Narrow (déjà utilisée dans un projet existant). Fichiers `woff2` latins locaux dans `web/fonts/`, jamais Google Fonts à l'exécution (hors ligne, vie privée, pas de requête externe depuis le jeu). Seule la police choisie est déclarée dans le CSS généré au démarrage ; l'autre reste téléchargée avec la ressource, d'où une liste courte.
 
 Couleurs d'état fixes (piste 1) : info `#5CB8FF`, succès `#3DDC97`, avertissement `#FFC23D`, erreur `#FF6464` ; le badge neutre utilise `--ink-2`. Un état n'est jamais porté par la couleur seule : badge et notification ont toujours un libellé.
 
@@ -1693,7 +1719,7 @@ Règles :
 
 ## 7. Erreurs et débogage
 
-Le but, selon m-fivem-autonome : la console du serveur répond seule aux questions de débogage. Tu n'interviens que pour ce qui demande des yeux ou un vrai client.
+Le but, selon la convention d'autonomie de débogage du mainteneur : la console du serveur répond seule aux questions de débogage. Le mainteneur n'intervient que pour ce qui demande des yeux ou un vrai client.
 
 ### 7.1 Classes d'erreurs
 
@@ -1705,7 +1731,7 @@ Le but, selon m-fivem-autonome : la console du serveur répond seule aux questio
 | Réponse non livrée (export absent, ressource arrêtée, erreur du gestionnaire) | aucun | ligne `ReplyUndelivered` avec la ressource et le type de réponse |
 | Appel forgé (réponse ou `ready` d'une autre ressource, `notify` local, callback sans jeton) | aucun | ignoré ; ligne `ForgedCall` avec la ressource appelante, une par minute au plus |
 | Formulaire sans réponse en 10 s | message sur la ligne d'envoi | ligne `FormTimeout` avec la ressource |
-| Erreur dans la page (Vue `errorHandler`, `window.onerror`, rejet non géré) | l'interface reste utilisable si possible, sinon fermeture et focus rendu | callback `PageError` (message, pile tronquée à 2 Ko), console F8, journal |
+| Erreur dans la page (Vue `errorHandler`, `window.onerror`, rejet non géré) | l'interface reste utilisable si possible, sinon fermeture et focus rendu | callback `PageError` (message, pile tronquée à 1 Ko pour que le compte rendu tienne dans 2 Ko, 7.5), console F8, journal |
 | Page muette (5.2) | focus rendu | ligne `PageUnresponsive` |
 | Config invalide | valeur par défaut | avertissement au démarrage, clé par clé, des deux côtés |
 | Kit sous un autre nom (`GetCurrentResourceName()` différent de `omk_ui`) | rien ne s'enregistre | refus clair au démarrage, des deux côtés (2.4) |
@@ -1797,7 +1823,7 @@ export type ReportKind = ValueOf<typeof ReportKind>
 
 Côté serveur (`ReportIntake`, règles dans `server/domain`) :
 - accepté seulement si `TraceSessions` dit le journal actif pour ce joueur, sauf `Snapshot` qui répond à une demande en cours ;
-- `kind` dans le vocabulaire, charge validée par schéma, 2 Ko au plus ;
+- `kind` dans le vocabulaire, garde de forme puis charge validée par schéma, 2 Ko au plus ; `Snapshot` 8 Ko au plus, parce qu'il répond à une demande explicite et décrit toute la page (7.4) ; la pile d'un `PageError` est tronquée à 1 Ko par la page (report du 26/11, plan du jalon 1) ;
 - débit limité par joueur : 20 par seconde, rafale de 40 ; au-delà, une ligne « comptes rendus ignorés : N » par seconde.
 
 ---
@@ -1833,11 +1859,11 @@ Suites prévues :
 - **sdk/core** (faux de `KitGateway`) : aucun gestionnaire n'est appelé pendant l'appel de `onReply`, la file se vide par `defer`, dans l'ordre ; distribution des réponses ; promesses réglées à l'arrêt et à `ready` ; `onClose(KitStopped)` ; `resolveForm` avec le bon `submissionId` ; réponses normalisées (`undefined`, jamais `null`) ;
 - **config** : chaque clé de 6.5, valeur invalide → défaut et avertissement ;
 - **i18n** : mêmes clés et mêmes paramètres en `fr` et `en`, pluriels ;
-- **protocole et sérialisation** : chaque message `ToPage`/`FromPage` et chaque `Reply` passe un aller-retour par le faux de `core/testing` sans perte, dans chaque sens, règle par règle (tableau de 2.3).
+- **protocole et sérialisation** : chaque message `ToPage`/`FromPage` passe un aller-retour JSON sans perte (`SendNuiMessage` et `fetch` transportent du JSON), champs facultatifs et `null` compris ; chaque `Reply` et chaque compte rendu, qui passent par les exports ou `emitNet`, passent un aller-retour par le faux msgpack de `core/testing` sans perte, dans chaque sens, règle par règle (tableau de 2.3) (report du 26/11, plan du jalon 1).
 
 ### 8.2 Adaptateurs
 
-Testés par faux globaux, comme `test/entity-natives.test.js` du projet privé B : le test installe des natives factices sur `globalThis` et vérifie les appels et leur ordre. Par exemple :
+Testés par faux globaux, comme dans un projet existant : le test installe des natives factices sur `globalThis` et vérifie les appels et leur ordre. Par exemple :
 - `SetNuiFocus` puis `SetNuiFocusKeepInput`, et `SetNuiFocusKeepInput(false)` au retour en `Idle` ;
 - `clearTick` à l'arrêt ;
 - notifications en file vidées au `Ready`, état reconstruit dans `Boot` ; un second `Ready` donne un jeton neuf et invalide l'ancien ; au-delà d'1 par seconde, ignoré ;
@@ -1878,7 +1904,7 @@ Pour mémoire, les API JS absentes de Chromium 103 que le greffon doit attraper 
 ```
 docker run --rm \
   -v "$PWD/resources/ui:/work" \
-  -v <projet-prive-D>/node_modules/playwright-core:/pw:ro \
+  -v <chemin de playwright-core 1.56.1>:/pw:ro \
   -w /work mcr.microsoft.com/playwright:v1.56.1-noble \
   node tools/capture.mjs
 ```
@@ -1921,8 +1947,8 @@ Le Chromium de Playwright est bien plus récent que 103 : les captures jugent le
 Forme :
 - trois ressources jetables, construites par un seul paquet de travail `probe/omk_probe` : `omk_probe` (script client, script serveur et page, en TS), `omk_probe_b` (quelques lignes de JS, de Lua et une page, pour les questions entre ressources) et `omk_probe_c` (quelques lignes de Lua : la ressource tierce qui tente de détourner un export, S12) ;
 - une commande par question (`omk_probe s1`, `omk_probe s2`…), tapée en jeu ou lancée depuis la console du serveur sur un joueur, et `omk_probe all` pour celles qui ne demandent aucune action ;
-- plan d'exécution : le plan du jalon 0 (document de travail, non publié) ;
-- chaque résultat est une ligne de compte rendu (m-fivem-autonome) : affichée en F8 et envoyée à la console du serveur, que je lis ;
+- plan d'exécution : document de travail, non publié ;
+- chaque résultat est une ligne de compte rendu (convention d'autonomie de débogage) : affichée en F8 et envoyée à la console du serveur, que je lis ;
 - journal actif d'office : la sonde ne vit que le temps des mesures ;
 - elle a tourné sur l'artifact 38435 (2.8), le 26/11.
 
@@ -1947,7 +1973,7 @@ Questions :
 
 Actions qui te reviennent : brancher une manette ; appuyer sur Back, court puis long, à pied, en voiture, à moto, en avion ; appuyer sur la croix droite ; F1 et la touche de `omk_probe_b` dans un champ ; Échap à la racine, relâché lentement ; Start ; réassigner la touche de la sonde ; parler avec le push-to-talk. Tout le reste se lit dans la console.
 
-Sortie : les réponses sont reportées dans cette spec, aux endroits marqués « sonde », avant la tâche 1. Une réponse qui contredit la spec la modifie, et la modification passe par toi.
+Sortie : les réponses sont reportées dans cette spec, aux endroits marqués « sonde », avant la tâche 1. Une réponse qui contredit la spec la modifie, et la modification passe par le mainteneur.
 
 #### Résultats du jalon 0 (26/11/2026)
 
@@ -1977,10 +2003,10 @@ Session en jeu du 26/11, manette Xbox. Relevés bruts, réponses des témoins et
 - vue capot jouée, pas sautée ;
 - voix : `talking` n'a pas bougé au premier passage de S13 ; rejouée une fois comme prévu, la voix a bougé ;
 - S3 et S4 rejouées (étapes en `timeout` sans appui reçu ; d'après la session, joueur absent ou pas prêt) ; `s4.esc.none` n'a jamais reçu d'Échap, mais `s4.esc.untilRelease` en tient lieu (garde arrêtée à la frame de la fermeture) ; Start maintenu n'est pas mesuré (pas d'étape) ;
-- S5 : les témoins ont répondu « oui » à l'éclair, à pied et en voiture, sur des appuis longs bloqués où aucun mode de vue ne change et où rien n'est rétabli. La cause reste inconnue (la sonde ne lit que les modes de vue, pas l'image). À regarder au point 4 de 8.8 ; si un éclair s'y voit et gêne, ce sera une question pour toi ;
+- S5 : les témoins ont répondu « oui » à l'éclair, à pied et en voiture, sur des appuis longs bloqués où aucun mode de vue ne change et où rien n'est rétabli. La cause reste inconnue (la sonde ne lit que les modes de vue, pas l'image). À regarder au point 4 de 8.8 ; si un éclair s'y voit et gêne, ce sera une question pour le mainteneur ;
 - la commande `omk_probe vehicle` n'a pas servi : les véhicules ont été posés à la main.
 
-**Tranché le 26/11** (page « Fin du jalon 0 », section 10 ; voie A pour les quatre points). Les voies écartées sont gardées dans une version de travail non publiée.
+**Tranché le 26/11** (page « Fin du jalon 0 », section 10 ; voie A pour les quatre points). Les voies écartées sont gardées dans un document de travail, non publié.
 1. **`keepInput` (D5 ; S2, avec S1, S6, S13).** `keepInput` à `false` dans toutes les modalités, parade retirée (5.2). Essai de 249 réactivé avec `keepInput` à `false` dans la session complémentaire : **verdict partiel** (la touche N arrive au jeu en modalité clavier, pas en modalité manette ; la voix n'est pas jugeable : écart ouvert). Si la voix du jeu passe, 249 est réactivé dans toutes les modalités, sauf pendant la saisie texte (`TextEntry`), et la limite de Q6 ne touche plus que les voix par commande liée (pma-voice) ; sinon, Q6 s'étend à la modalité manette et le point 16 de 8.8 change.
 2. **Garde au relâchement (D34 ; S4).** Échap au clavier : la page ferme à l'appui, le client ne rend le focus qu'à la fin de l'appui vue par la page (`EscapeReleased`), avec `blur` et un plafond de secours de 2 s. Start, B et View à la manette : garde jusqu'au relâchement vu par le jeu, plafond relevé de 300 ms à 2 s (3.2, 3.7, 5.2, D34). Attendu, non testé : vérifié aux points 8 et 9 de 8.8, sans session avant le jalon 1.
 3. **Liaisons manette de View et de la croix droite (S8 ; Q11).** Contrôle 0 lu dans un tick léger en `Idle`, contrôle 51 dans le tick qui tourne déjà quand une invite est affichée, liaisons `~!` retirées (2.8, 3.2, 5.1, 5.8). Lectures relevées à la manette Xbox seulement ; coût au repos vérifié au point 24 de 8.8 (≤ 0,01 ms) ; plus de réassignation manette par les raccourcis de FiveM.
@@ -2031,7 +2057,7 @@ Session en jeu du 26/11, manette Xbox. Relevés bruts, réponses des témoins et
 | 25 | F1 avec le menu pause ouvert | rien ne s'ouvre | `openRefused pauseMenu` |
 | 26 | `omk_ui demo <id> long-list` (1 000 lignes) | défilement fluide | `panelPainted` ≤ 16,7 ms |
 
-Toute action au clavier ou à la manette demande ta main ; la console tranche le résultat, sauf pour les points 5 (une seule vue visible), 16 (voix entendue), 22 (rien de bloqué à l'écran) et 23 (lisibilité), qui demandent tes yeux ou tes oreilles. Les points 1, 18, 20, 21 et 26 se pilotent entièrement par les commandes `demo`, `notify`, `intent` et `debug`.
+Toute action au clavier ou à la manette demande la main du mainteneur ; la console tranche le résultat, sauf pour les points 5 (une seule vue visible), 16 (voix entendue), 22 (rien de bloqué à l'écran) et 23 (lisibilité), qui demandent ses yeux ou ses oreilles. Les points 1, 18, 20, 21 et 26 se pilotent entièrement par les commandes `demo`, `notify`, `intent` et `debug`.
 
 ---
 
@@ -2120,11 +2146,11 @@ Les quatre ajouts venus du plan du jalon 0 sont **acceptés** et restent dans ce
 
 | Question | Option retenue | Effet |
 |---|---|---|
-| Langue des demandes en jeu et des vérifications | tutoiement, à la place du vouvoiement de m-fivem-autonome | conventions de lecture (début du document) ; consignes et messages de la sonde (8.7) |
+| Langue des demandes en jeu et des vérifications | tutoiement, à la place du vouvoiement d'une convention antérieure | conventions de lecture (début du document) ; consignes et messages de la sonde (8.7) |
 
 ### Fin du jalon 0 (26/11)
 
-Tranchées sur la page « Fin du jalon 0 » : voie A pour les quatre points de 8.7. Les voies écartées sont gardées dans une version de travail non publiée.
+Tranchées sur la page « Fin du jalon 0 » : voie A pour les quatre points de 8.7. Les voies écartées sont gardées dans un document de travail, non publié.
 
 | Question | Option retenue | Effet |
 |---|---|---|
@@ -2133,11 +2159,24 @@ Tranchées sur la page « Fin du jalon 0 » : voie A pour les quatre points de 8
 | 3. Liaisons manette de View et de la croix droite | A : contrôle 0 lu dans un tick léger en `Idle`, contrôle 51 dans le tick de l'invite, liaisons `~!` retirées | 2.3, 2.8, 3.2, 5.1, 5.2, 5.3, 5.7, 5.8, 8.2, 8.8 (points 4, 19, 24) |
 | 4. Coût de `safeParse` dans le V8 du jeu | A : banc corrigé (`Date.now`), S9 rejouée dans la session complémentaire | 4.4, D24 : **conclu**, 0,248 ms en moyenne (p95 0,266 ms) pour un seuil de 2 ms |
 
+### Plan du jalon 1 : reports dans la spec (26/11)
+
+Le plan du jalon 1 (document de travail, non publié), relu deux fois, a tranché des écarts que la spec reprend ici pour rester l'autorité. La version d'avant n'est pas publiée. Réponses du mainteneur : `@vitest/coverage-v8` 5.1.1 accepté (seuil de 95 % en CI) ; domaines purs au jalon 1 ; pseudo public permis dans l'auteur des commits et dans `LICENSE` seulement.
+
+| Report | Décision du plan | Section |
+|---|---|---|
+| Périmètre : domaines purs des trois côtés au jalon 1, le jalon 3 ne fait plus que les adaptateurs et le câblage | P1 | 1.4 |
+| Le domaine importe aussi `protocol` et `shared/*` du kit | P6 | 2.6 |
+| Garde de forme itérative avant la taille ; normalisation réduite aux fonctions et à `null` ; conversion des tables Lua par `listOf` et `recordOf` | P10, P13, P31 | 4.4 |
+| `value: ''` sur l'élément `Text` du formulaire d'ajout | P32 | 4.7 |
+| `ClosedByOwner` pour un panneau remplacé par `openPanel` ; `Discarded` pour un panneau refusé par une pile pleine | P35 | 4.2 |
+| `UiClient.removeRadialEntry`, `KitGateway.warn` et `SdkWarning` ; promesse rejetée → `Rejected` sans message, `confirm` refusé → `false` | P16 | 4.6 |
+| 8 Ko pour `Snapshot`, pile de `PageError` tronquée à 1 Ko | P34 | 3.4, 7.1, 7.5 |
+| Aller-retour JSON pour `ToPage`/`FromPage`, faux msgpack pour ce qui passe par les exports et `emitNet` | P17 | 8.1 |
+
 ---
 
 ## 11. Suivi des relectures
-
-Les relectures citées dans cette section sont des documents de travail, non publiés.
 
 Ce suivi garde l'état des corrections avant la sonde. Depuis, les relevés du 26/11 (8.7) et les décisions du 26/11 (section 10) ont remplacé : la caméra mémorisée et rétablie (P1-14, retirée après S5), la restitution de `keepInput` (P0-1, CV-P1-4, remplacée après S6 puis par D5 révisée), la garde de 300 ms (P1-15, D34 réécrite), 249 réactivé en manette seulement (P1-17, CV-P2-6, essai de 249 partiel : écart ouvert) et la touche secondaire `~!` (P2-22, P2-25, retirée).
 
@@ -2193,6 +2232,6 @@ Laissés en partie, avec la raison :
 
 P2 : CV-P2-1 (phrase du plancher corrigée, radial à 94 % en 720p, contrôle en capture, 6.5 et 8.5), CV-P2-2 (minuscules pour `Hex` et `PlayerIdentifier`, 4.2), CV-P2-3 (radial trié, `RadialFull` qui nomme les présents, 4.2), CV-P2-4 (1 Mo/s par ressource, 4.2), CV-P2-5 (conducteur seul, constante de conversion, 5.2 ; les passagers en Q8), CV-P2-6 (249 retiré de la ligne clavier, touche de voix exclue, 5.2, S13, point 16), CV-P2-7 (contrôle 0 dans la garde, éclair toléré, cycle véhicule relevé par S5 et passé en paramètre, 5.1), CV-P2-8 (`node_version` en question, Q13), CV-P2-9 (mesure refaite avec esbuild 0.28.2, `safeParse` ajouté à S9, 4.4), CV-P2-10 (3.8 reformulé, S12 étendu, `GetCurrentResourceName()` vérifié), CV-P2-11 (limiteur et KVP sortis de `core`, 2.3), CV-P2-12 (S9, S10, S12 étendus, S14 ajouté, 8.7).
 
-Aucun P2 de la contre-vérification n'est laissé. Deux sont tranchés en partie par toi plutôt que dans la spec : CV-P2-8 (Q13) et le cas des passagers de CV-P2-5 (Q8). Le cycle des vues en véhicule (CV-P2-7) est relevé par la sonde le 26/11 (S5) ; `camera-cycle` le garde en paramètre.
+Aucun P2 de la contre-vérification n'est laissé. Deux sont tranchés en partie par le mainteneur plutôt que dans la spec : CV-P2-8 (Q13) et le cas des passagers de CV-P2-5 (Q8). Le cycle des vues en véhicule (CV-P2-7) est relevé par la sonde le 26/11 (S5) ; `camera-cycle` le garde en paramètre.
 
 Section 9 ramenée aux décisions techniques : D1, D4, D10, D11, D13, D14, D20 et la partie `node_version` de D27 deviennent Q7 à Q13 ; D28 rejoint Q5, D36 rejoint Q2.
