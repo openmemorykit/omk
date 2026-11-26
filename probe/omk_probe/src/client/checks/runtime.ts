@@ -1,14 +1,16 @@
 import * as v from 'valibot'
+import { readClock, runBenchmark, type BenchmarkPorts, type ClockProbe } from '../application/benchmark-run'
 import { describeFeature } from '../domain/feature-probe'
-import { BENCHMARK_SCOPE, buildPanel, measurePasses, PANEL_ROW_COUNT, PanelSchema, VALIDATION_THRESHOLD_MS } from '../domain/validation-benchmark'
+import { BENCHMARK_SCOPE, buildPanel, ClockState, PANEL_ROW_COUNT, PanelSchema, VALIDATION_THRESHOLD_MS, type BenchmarkPlan } from '../domain/validation-benchmark'
 import type { JsonObject } from '../../shared/json'
 import { wait } from '../infrastructure/wait'
 
-const BENCHMARK_PASSES = 200
+const BENCHMARK_PLAN: BenchmarkPlan = { minTargetBatchMs: 10, resolutionFactor: 10, maxPassesPerBatch: 8192, batches: 30 }
+const CLOCK_PROBE: ClockProbe = { samples: 5, maxReads: 10000000, frozenFrames: 10 }
+const NEXT_TICK_MS = 0
 const ORDER_WAIT_MS = 100
 const Scheduler = { Timeout: 'setTimeout', Immediate: 'setImmediate', Microtask: 'queueMicrotask', Promise: 'promise' } as const
-const ClockName = { Performance: 'performance.now', GameTimer: 'GetGameTimer' } as const
-const GlobalName = { Performance: 'performance' } as const
+const BENCHMARK_CLOCK = 'Date.now'
 
 const FEATURE_PATHS: Readonly<Record<string, readonly string[]>> = {
   arrayAt: ['Array', 'prototype', 'at'],
@@ -34,19 +36,16 @@ async function schedulingOrder(): Promise<string[]> {
   return order
 }
 
-function pickClock(): { readonly name: string; readonly now: () => number } {
-  const performanceObject: unknown = Reflect.get(globalThis, GlobalName.Performance)
-  const now: unknown = typeof performanceObject === 'object' && performanceObject !== null ? Reflect.get(performanceObject, 'now') : undefined
-  if (typeof now === 'function') return { name: ClockName.Performance, now: () => Number(now.call(performanceObject)) }
-  return { name: ClockName.GameTimer, now: () => GetGameTimer() }
-}
-
 export async function checkRuntime(): Promise<JsonObject> {
   const features = Object.fromEntries(Object.entries(FEATURE_PATHS).map(([name, path]) => [name, describeFeature(globalThis, path)]))
   const order = await schedulingOrder()
-  const clock = pickClock()
   const panel = buildPanel(PANEL_ROW_COUNT)
   const valid = v.safeParse(PanelSchema, panel).success
-  const benchmark = measurePasses(BENCHMARK_PASSES, clock.now, () => { v.safeParse(PanelSchema, panel) })
-  return { features, order, clock: clock.name, valid, benchmark, benchmarkScope: BENCHMARK_SCOPE, thresholdMs: VALIDATION_THRESHOLD_MS, gameBuild: GetGameBuildNumber() }
+  const ports: BenchmarkPorts = { now: () => Date.now(), run: () => { v.safeParse(PanelSchema, panel) }, pause: () => wait(NEXT_TICK_MS) }
+  const clockReading = await readClock(CLOCK_PROBE, ports)
+  const benchmark = clockReading.kind === ClockState.Frozen ? null : { ...(await runBenchmark(BENCHMARK_PLAN, clockReading.resolutionMs, ports)) }
+  return {
+    features, order, clock: BENCHMARK_CLOCK, clockReading: { ...clockReading }, valid, benchmark,
+    benchmarkScope: BENCHMARK_SCOPE, thresholdMs: VALIDATION_THRESHOLD_MS, gameBuild: GetGameBuildNumber(),
+  }
 }

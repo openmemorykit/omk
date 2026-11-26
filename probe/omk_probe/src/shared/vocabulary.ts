@@ -2,7 +2,7 @@ import type { ValueOf } from './value-of'
 
 export const Question = {
   S1: 's1', S2: 's2', S3: 's3', S4: 's4', S5: 's5', S6: 's6', S7: 's7',
-  S8: 's8', S9: 's9', S10: 's10', S11: 's11', S12: 's12', S13: 's13', S14: 's14',
+  S8: 's8', S9: 's9', S10: 's10', S11: 's11', S12: 's12', S13: 's13', S13b: 's13b', S14: 's14',
 } as const
 export type Question = ValueOf<typeof Question>
 
@@ -29,6 +29,7 @@ export const ReportKind = {
   Waiting: 'waiting',
   Notice: 'notice',
   Failure: 'failure',
+  Witness: 'witness',
 } as const
 export type ReportKind = ValueOf<typeof ReportKind>
 
@@ -69,8 +70,11 @@ export type ControlRead = ValueOf<typeof ControlRead>
 export const StepEndReason = { Completed: 'completed', Timeout: 'timeout', Skipped: 'skipped', Aborted: 'aborted' } as const
 export type StepEndReason = ValueOf<typeof StepEndReason>
 
-export const RunEndReason = { Completed: 'completed', Aborted: 'aborted' } as const
+export const RunEndReason = { Completed: 'completed', Aborted: 'aborted', Failed: 'failed' } as const
 export type RunEndReason = ValueOf<typeof RunEndReason>
+
+export const SequenceStop = { OnAbort: 'onAbort', OnAbortOrFailure: 'onAbortOrFailure' } as const
+export type SequenceStop = ValueOf<typeof SequenceStop>
 
 export const MappedCommand = {
   RadialDown: '+omk_probe_radial',
@@ -96,6 +100,9 @@ export const ProbeSignal = {
   CameraHeld: 'cameraHeld',
 } as const
 export type ProbeSignal = ValueOf<typeof ProbeSignal>
+
+export const WitnessAnswer = { Yes: 'yes', No: 'no', None: 'none' } as const
+export type WitnessAnswer = ValueOf<typeof WitnessAnswer>
 
 export const PageKeyPhase = { Down: 'keydown', Up: 'keyup' } as const
 export type PageKeyPhase = ValueOf<typeof PageKeyPhase>
