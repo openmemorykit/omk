@@ -1,16 +1,10 @@
 # Kit d'interface NUI : spécification de conception
 
-Date : 25/11/2026. Statut : **validée par le mainteneur le 25/11**, sur la page de choix « Spec du kit NUI » : les 8 sections « ok » sans commentaire, les 13 questions tranchées (option A partout, section 10), aucune des 28 décisions de la section 9 contestée. Les commentaires de Q8 et de Q10 sont intégrés (1.3, 1.4, 5.2, 6.3, 6.5, 6.8, 8.1, 8.4, 8.5). La forme de la sonde et les questions S6 et S9 sont précisées par le plan du jalon 0 (8.7) ; ces ajouts et les décisions du jalon 0 sont acceptés le 25/11 (section 10). La version 3 d'avant la validation est gardée dans `2026-11-25-kit-nui-design-v3.md`, la v2 dans `2026-11-25-kit-nui-design-v2.md`. Rien n'est codé ; le jalon 0 a son plan (document de travail, non publié).
+Date : 25/11/2026. Statut : **validée par le mainteneur le 25/11**, sur la page de choix « Spec du kit NUI » : les 8 sections « ok » sans commentaire, les 13 questions tranchées (option A partout, section 10), aucune des 28 décisions de la section 9 contestée. Les commentaires de Q8 et de Q10 sont intégrés (1.3, 1.4, 5.2, 6.3, 6.5, 6.8, 8.1, 8.4, 8.5). La forme de la sonde et les questions S6 et S9 sont précisées par le plan du jalon 0 (8.7) ; ces ajouts et les décisions du jalon 0 sont acceptés le 25/11 (section 10). Le tutoiement des demandes en jeu est décidé le 26/11 (section 10, « Page de suite du jalon 0 »). Les versions de travail antérieures (v2 et v3) ne sont pas publiées. Le kit n'est pas codé ; le jalon 0 a son plan (document de travail, non publié). La sonde a tourné en jeu le 26/11 : ses résultats sont reportés dans les sections touchées et résumés en 8.7 (« Résultats du jalon 0 »), avec quatre points à trancher avant le jalon 1.
 Nom choisi le 25/11 : OMK (Open Memory Kit), soit `omk` partout (ressource `omk_ui`, paquets `@openmemorykit/core` et `@openmemorykit/ui`).
 
 Sources des décisions déjà prises (non rediscutées ici) :
-- `decisions-2/` et `decisions-3/` (pages et `relecture.md`) ;
-- `natives-analyse.md` et `natives-relecture.md` ;
-- `maquettes/BRIEF.md` ;
-- maquette piste 1 (liste latérale, la base) : https://claude.ai/artifact/Pa9M2gyaXs5Bk4ZEyF2v1a ;
-- maquette piste 2 (radial) : https://claude.ai/artifact/Sh1rV1ijbLuvBs2yyiSZfa ;
-- relecture croisée de la version 1 : `docs/specs/2026-11-25-kit-nui-relecture.md`.
-- contre-vérification de la version 2 : même fichier, section « Contre-vérification v2 ».
+- documents de travail du mainteneur, non publiés : pages de décision, analyse et relecture des natives, brief et maquettes des pistes 1 (liste latérale, la base) et 2 (radial), relecture croisée de la version 1 et contre-vérification de la version 2.
 
 Leçons reprises de l'existant :
 - le projet privé B : store à réducteur hors des composants, gestes traduits en intentions, validateurs partagés page/serveur (`src/ui/checks.js`, `src/shared/validation/primitives.js`) qui renvoient des listes `{ path, message }`, adaptateurs testés par faux globaux, journal lisible par une commande de trace en jeu ;
@@ -20,8 +14,8 @@ Leçons reprises de l'existant :
 
 Conventions de lecture :
 - **Choix** signale une décision de bas niveau prise dans cette spec. Chacune renvoie à sa ligne dans la section 9 (« → D12 ») ; aucune n'a été contestée le 25/11. Une décision de produit, de visuel ou de convention renvoie à la section 10 (« → Q3 »), où figure ce que tu as retenu le 25/11 et ton commentaire.
-- **Sonde** signale un fait FiveM que la ressource sonde du jalon 0 doit établir avant le domaine (8.7, « → S4 »). Le texte décrit le comportement attendu et dit ce qui change si la sonde le contredit.
-- Ce document te tutoie, comme les pages de décision. Les demandes posées en jeu pendant la sonde et les vérifications suivent m-fivem-autonome (vouvoiement) ; elles s'écrivent au moment de les poser, dans un message à part. Ici, les actions demandées sont à l'infinitif.
+- **→ S4** renvoie à une question de la ressource sonde du jalon 0 (8.7). Les réponses relevées en jeu le 26/11 sont reportées à chaque renvoi ; un point qui reste à trancher le dit et renvoie à 8.7, « Résultats du jalon 0 ».
+- Ce document te tutoie, comme les pages de décision. Les demandes posées en jeu pendant la sonde et les vérifications tutoient aussi (décision du 26/11, section 10, à la place du vouvoiement de m-fivem-autonome) ; elles s'écrivent au moment de les poser, dans un message à part. Ici, les actions demandées sont à l'infinitif.
 
 ---
 
@@ -81,7 +75,7 @@ Hors v1 depuis le départ :
 
 ### 1.4 Jalons de construction
 
-0. **Ressource sonde** jetable (8.7) : elle établit les faits FiveM dont dépend le domaine (focus et `keepInput`, manette avec le focus, menu pause, caméra au relâchement de Back, portée de `IsNuiFocused`, niveau ES et coût de validation dans le V8 client, appels entre ressources, rechargement de la page, gestionnaire Lua qui cède la main). Ses réponses sont reportées dans cette spec avant la première ligne du kit (→ D30).
+0. **Ressource sonde** jetable (8.7) : elle établit les faits FiveM dont dépend le domaine (focus et `keepInput`, manette avec le focus, menu pause, caméra au relâchement de Back, portée de `IsNuiFocused`, niveau ES et coût de validation dans le V8 client, appels entre ressources, rechargement de la page, gestionnaire Lua qui cède la main). Ses réponses sont reportées dans cette spec avant la première ligne du kit (→ D30) : fait le 26/11 (8.7, « Résultats du jalon 0 »), avec quatre points à trancher avant le jalon 1.
 1. Dépôt, outillage, `@openmemorykit/ui` (schémas, normalisation, SDK pur), `@openmemorykit/core` et domaines, en TDD.
 2. Page Vue dans l'aperçu navigateur, avec les scénarios de la whitelist et les captures.
 3. Client et serveur de `omk_ui` (entrées, focus, registre, journal, commandes), adaptateurs testés par faux globaux.
@@ -228,7 +222,7 @@ Scripts racine : `lint`, `typecheck`, `test`, `build`, `capture`, `check` (= lin
 
 **Choix** (→ D27) : `lib` suit le moteur qui exécute le code.
 - **Page** : CEF Chromium 103, qui couvre ES2022 et rien d'ES2023. `lib: ['ES2022', 'DOM']`.
-- **Script client** : le V8 du jeu, pas CEF. Le manuel JavaScript de FiveM annonce une bibliothèque standard ES2017, sans API de navigateur ni de Node ; le projet privé A tourne en jeu en ES2020. `lib: ['ES2020']`, et la sonde relève ce que ce V8 offre vraiment (`typeof [].at`, `Object.hasOwn`, `structuredClone`, `findLast`) (→ S9). Si elle trouve moins qu'ES2020, `lib` descend.
+- **Script client** : le V8 du jeu, pas CEF. Le manuel JavaScript de FiveM annonce une bibliothèque standard ES2017, sans API de navigateur ni de Node ; le projet privé A tourne en jeu en ES2020. `lib: ['ES2020']`. Relevé par la sonde (S9, build 3258) : `[].at`, `Object.hasOwn`, `[].findLast`, `Intl.PluralRules` et `setImmediate` présents ; `structuredClone`, `performance.now` et `queueMicrotask` absents (API de navigateur ou de Node, pas d'ES). Le V8 du client va au-delà d'ES2020 : `lib` reste ES2020, par prudence, et le code client n'utilise ni `structuredClone`, ni `performance.now`, ni `queueMicrotask`.
 - **Script serveur** : Node 16 par défaut, Node 22 avec `node_version '22'` (→ Q13). `lib: ['ES2020']` dans les deux cas : Node 16 l'exécute, et le code partagé passe d'un côté à l'autre sans surprise.
 - **Code pur et paquets** : ES2020, puisque `protocol`, `contract` et `sdk/core` sont compilés dans le client.
 
@@ -276,8 +270,8 @@ Une mise à jour de version est un commit à part, jamais mêlée à une fonctio
 
 - **Build du jeu :** aucun minimum propre au kit. Il n'utilise aucun contenu de DLC. Le kit ne pose pas de `sv_enforceGameBuild` ; il journalise au démarrage le build en cours (`GetGameBuildNumber` côté client, dans le compte rendu de configuration).
 - **CEF :** Chromium 103 (`cfx-m103`, toujours en 2026). Si FiveM monte de version, rien ne casse : la cible reste 103.
-- **Artifact serveur** (→ Q13, option A) : le minimum écrit dans le README est l'artifact sur lequel la sonde et les vérifications de 8.8 ont tourné (le « recommended » du jour). **Artifact minimal visé : 38435**, le recommended du 25/11, tant que la sonde n'a pas tourné : le serveur de dev monte en 38435 avant qu'elle tourne (section 10, jalon 0), et la valeur qu'elle relève (`omk_probe config`) remplace celle-ci. Le serveur lit la convar `version` au démarrage, extrait le numéro de build et journalise un avertissement en dessous ; la ressource reste démarrée. Le kit n'impose pas `node_version '22'` : Node 22 n'existe qu'à partir de l'artifact 12913 (ticket citizenfx/fivem #3188), et un ticket ouvert (#4415) signale des à-coups du thread serveur avec des ressources Node sur Windows à partir de 38220.
-- **Client :** la syntaxe `~!` de touche secondaire et `PAD_DIGITALBUTTON` sont côté client, toujours à jour chez les joueurs. La sonde les vérifie (→ S8).
+- **Artifact serveur** (→ Q13, option A) : le minimum écrit dans le README est l'artifact sur lequel la sonde et les vérifications de 8.8 ont tourné (le « recommended » du jour). **Artifact minimal : 38435**, testé : la sonde du jalon 0 y a tourné le 26/11 (ligne `config` : `FXServer-master v1.0.0.38435 linux`, build du jeu 3258). Les vérifications de 8.8 le confirment ou le relèvent. Le serveur lit la convar `version` au démarrage, extrait le numéro de build et journalise un avertissement en dessous ; la ressource reste démarrée. Le kit n'impose pas `node_version '22'` : Node 22 n'existe qu'à partir de l'artifact 12913 (ticket citizenfx/fivem #3188), et un ticket ouvert (#4415) signale des à-coups du thread serveur avec des ressources Node sur Windows à partir de 38220.
+- **Client :** la syntaxe `~!` de touche secondaire et `PAD_DIGITALBUTTON` sont côté client, toujours à jour chez les joueurs. Relevé (S8) : la touche secondaire `~!` ne se déclenche pas, et `PAD_DIGITALBUTTONANY` part sur d'autres boutons que celui nommé. Le remplacement est à trancher (8.7).
 
 ### 2.9 Docker
 
@@ -328,11 +322,11 @@ Répartition des responsabilités (→ D3) :
 
 | Module | Rôle |
 |---|---|
-| `open-gesture` | Machine à états du geste d'ouverture : `Idle → Pressed(start, modality, viewMode) → Held`. Clavier : ouverture à l'appui. Manette : ouverture au seuil de maintien (300 ms par défaut), appui court sous le seuil → `CycleCamera`. Rend une décision (`Open`, `CycleCamera`, `RestoreCamera`, `Ignore`) et dit si le contrôle 0 doit être bloqué cette frame. N'écoute `+`/`-` qu'en mode `Idle`, et revient à `Idle` à chaque changement de mode, sans attendre le `-` (→ S1). |
+| `open-gesture` | Machine à états du geste d'ouverture : `Idle → Pressed(start, modality) → Held`. Clavier : ouverture à l'appui. Manette : ouverture au seuil de maintien (300 ms par défaut), appui court sous le seuil → `CycleCamera`. Rend une décision (`Open`, `CycleCamera`, `Ignore`) et dit si le contrôle 0 doit être bloqué cette frame. N'écoute `+`/`-` qu'en mode `Idle`, et revient à `Idle` à chaque changement de mode, sans attendre le `-` (→ S1). |
 | `pad-snapshot` | Compare deux relevés de contrôles et produit des évènements `press`/`release` par intention, plus le vecteur du stick filtré (zone morte, seuil de changement, stick gauche utilisé comme croix avec hystérésis 0,6 / 0,4 quand le radial est fermé). Amorcé avec l'état courant à chaque ouverture : une touche déjà enfoncée ne produit pas de `press`. |
-| `focus-policy` | `(mode, modalité, pause) → { focus, cursor, keepInput, blocage }` (5.2). Garde la valeur `keepInput` trouvée à la prise du focus et celle que le kit a posée : la première n'est rendue que si la seconde est encore en place. |
-| `release-guard` | Après une fermeture, garde bloqués 199, 200, 322, 202 et 177, plus le contrôle 0 si la fermeture vient de View, jusqu'au relâchement du contrôle qui a fermé, 300 ms au plus (5.2) (→ D34). |
-| `camera-cycle` | Cycle des vues par contexte, passé en paramètre : à pied `0 → 1 → 2 → 4 → 0` (saute `CINEMATIC = 3`) ; en véhicule, le cycle relevé par la sonde (S5) pour chaque contexte (voiture, moto, avion, vue capot). Modes interdits en paramètre. Rend la vue suivante pour un appui court et la vue à rétablir si le jeu a changé de vue à l'appui (5.1). |
+| `focus-policy` | `(mode, modalité, pause) → { focus, cursor, keepInput, blocage }` (5.2). Ne mémorise pas de valeur `keepInput` d'avant : le réglage est propre à chaque ressource (S6), et le kit remet le sien à `false` au retour en `Idle`. |
+| `release-guard` | Après une fermeture, garde bloqués 199, 200, 322, 202 et 177, plus le contrôle 0 si la fermeture vient de View, jusqu'au relâchement du contrôle qui a fermé, 300 ms au plus (5.2) (→ D34). Règle à revoir après S4 (8.7). |
+| `camera-cycle` | Cycle des vues : `0 → 1 → 2 → 4 → 0` (saute `CINEMATIC = 3`), le même dans tous les contextes relevés par la sonde (S5 : à pied, voiture, moto, avion, vue capot). Modes interdits en paramètre. Rend la vue suivante pour un appui court (5.1). |
 | `owner-registry` | Entrées radiales, panneaux, invites et confirmations par ressource propriétaire ; espaces de noms `propriétaire/id` ; limites et quotas (4.2) ; ordre du radial trié par nom de ressource puis par identifiant d'entrée ; réconciliation avec la pile de la page (3.7) ; tout ce qui appartient à une ressource arrêtée. Immuable. Fait foi pour la propriété. |
 | `call-limits` | Débit par ressource : appels par famille d'export et octets de JSON par seconde, sur `shared/rate-limit` du kit (4.2). |
 | `hold-prompt` | Invite : `Shown → Holding(start) → Completed | Cancelled`, durée bornée. |
@@ -344,7 +338,7 @@ Répartition des responsabilités (→ D3) :
 | Cas d'usage | Déclencheur | Effet |
 |---|---|---|
 | `HandleContractCall` | un export | mesure la taille, normalise et valide (4.4), applique débit et quotas, vérifie propriété, occupation et blocages dans le registre, enregistre, transmet à la page ; rend un `CallResult` |
-| `HandleRadialGesture` | `+`/`-` de la commande, en mode `Idle` seulement | applique `open-gesture` et `camera-cycle`, ouvre, rétablit ou refait le changement de vue, journalise les refus |
+| `HandleRadialGesture` | `+`/`-` de la commande, en mode `Idle` seulement | applique `open-gesture` et `camera-cycle`, ouvre ou refait le changement de vue, journalise les refus |
 | `PumpInputs` | chaque frame tant que le mode n'est pas `Idle`, pendant le maintien du geste, pendant la garde au relâchement, ou tant qu'une invite est affichée | applique le blocage de `focus-policy` et de `release-guard` ; en modalité manette, relève la manette et envoie intentions et vecteur |
 | `ApplyPageEvent` | `FromPage.Event` | applique l'instantané de pile au registre, puis appelle l'export de réponse de chaque propriétaire, dans l'ordre, sur une copie figée de la liste (3.7) |
 | `ApplyFocus` | `FromPage.ModeChanged`, `FromPage.Paused`, changement de modalité | applique `focus-policy` ; pendant la pause, ne touche ni au focus ni à `keepInput` |
@@ -524,7 +518,7 @@ Règles de la pile (→ D3) :
 
 Autres règles :
 - **Avant `Ready`**, seules les notifications sont mises en file (20 au plus, les plus anciennes tombent avec une ligne de journal). Panneaux, confirmations, invites et entrées radiales sont dans le registre : `Boot` les reconstruit. Un `openPanel` acquitté `Done` avant `Ready` n'est donc jamais perdu.
-- **Jeton de session.** `Ready` est le seul callback sans jeton, puisqu'il le demande. **Chaque** `Ready` est accepté, 1 par seconde au plus : le client tire un jeton neuf, invalide l'ancien et renvoie `Boot`, reconstruit depuis le registre comme au démarrage. Une page rechargée (plantage de CEF, erreur fatale) reprend donc seule, et un `Ready` forgé ne coûte qu'un `Boot` de plus. Chaque `Ready` après le premier est journalisé. Tout autre callback joint le jeton ; sans le bon jeton, il est ignoré, avec une ligne de journal par minute au plus (→ S10). `RandomSource` est `Math.random` : le script client n'a pas d'API crypto, et le jeton ne sort jamais de la page du kit (`SendNuiMessage` ne vise qu'elle), ce qui suffit au modèle de 3.8.
+- **Jeton de session.** `Ready` est le seul callback sans jeton, puisqu'il le demande. **Chaque** `Ready` est accepté, 1 par seconde au plus : le client tire un jeton neuf, invalide l'ancien et renvoie `Boot`, reconstruit depuis le registre comme au démarrage. Une page rechargée (plantage de CEF, erreur fatale) reprend donc seule, et un `Ready` forgé ne coûte qu'un `Boot` de plus. Chaque `Ready` après le premier est journalisé. Tout autre callback joint le jeton ; sans le bon jeton, il est ignoré, avec une ligne de journal par minute au plus (S10 : le `fetch` d'une autre page vers un callback de la sonde arrive, statut 200 ; après un rechargement, un nouveau `Ready` arrive en 17 ms). `RandomSource` est `Math.random` : le script client n'a pas d'API crypto, et le jeton ne sort jamais de la page du kit (`SendNuiMessage` ne vise qu'elle), ce qui suffit au modèle de 3.8.
 - **Callbacks.** Le script client appelle `cb` tout de suite, avec une charge vide, pour chaque callback : sinon le `fetch` de la page reste en attente. Une erreur de traitement côté client est journalisée, jamais renvoyée à la page.
 - **Intentions numérotées.** Chaque `Intent` porte un `seq` ; la page répond par `Ack { lastIntentSeq }` au plus une fois par frame. `WatchPage` mesure le délai sur cet accusé (5.2).
 - **Pause.** La page envoie `Paused { paused }` à `blur` et à `focus` de sa fenêtre (5.7).
@@ -539,11 +533,11 @@ Ce que le kit garantit, entre ressources qui ne trichent pas :
 
 | Risque | Mesure |
 |---|---|
-| Une ressource lit les réponses d'une autre **par erreur** (elle écoute un nom d'évènement trop large) | les réponses sont livrées par un appel à l'export `omk_ui_reply` du propriétaire, pas par un évènement diffusé à toutes les ressources (→ D25). Ce n'est pas une barrière contre une ressource hostile : `exports[res][name]` se résout par l'évènement local `__cfx_export_<res>_<name>`, qu'une autre ressource peut écouter pour fournir sa propre fonction et recevoir les réponses à la place du propriétaire (→ S12). Une ressource hostile installée reste hors modèle, comme un script injecté. |
-| Une ressource forge une réponse | l'export de réponse du SDK ignore tout appel dont `GetInvokingResource()` n'est pas `omk_ui`, et le journalise ; idem pour l'évènement `omk_ui:ready` (→ S12) |
+| Une ressource lit les réponses d'une autre **par erreur** (elle écoute un nom d'évènement trop large) | les réponses sont livrées par un appel à l'export `omk_ui_reply` du propriétaire, pas par un évènement diffusé à toutes les ressources (→ D25). Ce n'est pas une barrière garantie contre une ressource hostile : `exports[res][name]` se résout par l'évènement local `__cfx_export_<res>_<name>`, qu'une autre ressource peut écouter pour fournir sa propre fonction. Relevé (S12) : une ressource qui écoute après le propriétaire ne détourne ni un appel déjà résolu ni un appel jamais résolu ; le cas d'une ressource qui écoute avant le propriétaire n'est pas testé. Une ressource hostile installée reste hors modèle, comme un script injecté. |
+| Une ressource forge une réponse | l'export de réponse du SDK ignore tout appel dont `GetInvokingResource()` n'est pas `omk_ui`, et le journalise ; idem pour l'évènement `omk_ui:ready` (S12 : dans un export enregistré à l'exécution, `GetInvokingResource()` vaut la ressource appelante) |
 | Le kit tourne sous un autre nom (dossier renommé) | vérification de `GetCurrentResourceName()` au démarrage et refus clair (2.4) : sinon tous les contrôles d'appelant échouent en silence |
-| Une ressource forge un `notify` serveur | le gestionnaire de `omk_ui:notify` ignore un déclenchement local (`GetInvokingResource()` non vide), puis revalide la charge (→ S11) |
-| Une autre page NUI poste vers les callbacks du kit | jeton de session ; un `Ready` forgé ne coûte qu'un `Boot`, 1 par seconde au plus (3.7) (→ S10) |
+| Une ressource forge un `notify` serveur | le gestionnaire de `omk_ui:notify` ignore un déclenchement local (`GetInvokingResource()` non vide), puis revalide la charge (S11 : depuis le serveur, invocateur `null` et `source` 65535 ; en local, nom de la ressource et `source` vide) |
+| Une autre page NUI poste vers les callbacks du kit | jeton de session ; un `Ready` forgé ne coûte qu'un `Boot`, 1 par seconde au plus (3.7) (S10 : un tel `fetch` arrive bien) |
 | Une ressource occupe l'écran ou noie le joueur | occupation, réservation pendant `Waiting`, délai après fermeture, quotas, débit en appels et en octets par ressource (4.5, 4.2) |
 | Déni de service par expression régulière (ReDoS) | aucune expression fournie par une ressource : formats fermés, expressions du kit linéaires et testées sur 10 000 caractères (→ D26) |
 | Fonction passée en donnée (référence qui fuit, appel inattendu) | toute valeur de type fonction est refusée, où qu'elle soit (4.4) |
@@ -988,15 +982,15 @@ Mesures du 25/11, sur un schéma `Panel` complet (7 types d'élément en union d
 |---|---|---|
 | Poids dans `dist/client.js` | **7 480 octets minifiés, 2 583 gzip**, schéma compris | non écrit ; estimé à 150 lignes environ, du même ordre de grandeur |
 | Inférence | `InferOutput` donne l'union discriminée ; avec `exactOptionalPropertyTypes`, `exactOptional` refuse un `undefined` explicite, et un `kind` inconnu est refusé à la compilation (vérifié par `tsc`, deux `@ts-expect-error` justes) | aucune : les interfaces de 4.2 sont écrites à part et le validateur est typé `Schema<Panel>`. Le compilateur vérifie le type de sortie, pas que chaque champ est contrôlé |
-| Temps pour un panneau de 1 000 lignes `Link` (73,8 Ko de JSON) | **0,73 à 0,79 ms** en moyenne sur 200 passes, en trois séries (V8 de Node 22 ; le V8 du script client est mesuré par la sonde, S9) | non mesuré |
+| Temps pour un panneau de 1 000 lignes `Link` (73,8 Ko de JSON) | **0,73 à 0,79 ms** en moyenne sur 200 passes, en trois séries (V8 de Node 22 ; dans le V8 du script client, la sonde n'a pas pu mesurer : son horloge `GetGameTimer` ne change pas dans une frame, S9) | non mesuré |
 | API postérieures à ES2020 dans le bundle | **aucune** (recherche de `.at(`, `Object.hasOwn`, `structuredClone`, `replaceAll`, `findLast`, `??=`, `WeakRef` : seul `hasOwnProperty` sort) | ce qu'on écrit |
 | Code maison restant | normalisation (40 lignes) et traduction des issues (40 lignes) | 150 lignes de primitives, plus la même normalisation |
 | Définitions par forme | une (le schéma) | deux (interface et validateur), à garder alignées |
 | Maintenance | dépendance d'exécution, version figée, mise à jour en commit à part | tout est à toi |
 
-Pourquoi valibot : la règle « une seule définition par forme » (m-code) ne tient qu'avec l'inférence. Les 2,6 Ko gzip vont dans le script client, pas dans la page (qui ne valide pas). Le validateur maison **avec** inférence de la version 1 de cette spec (300 lignes de types conditionnels) est écarté : c'est la partie la plus dure à écrire et à maintenir. La dépendance est approuvée (Q1). Le repli, le validateur maison sans inférence, ne reste écrit que pour le cas où la sonde trouverait `safeParse` trop coûteux dans le V8 du jeu (S9) : les interfaces de 4.2 deviendraient la source, et un test de type par forme vérifierait la sortie du validateur.
+Pourquoi valibot : la règle « une seule définition par forme » (m-code) ne tient qu'avec l'inférence. Les 2,6 Ko gzip vont dans le script client, pas dans la page (qui ne valide pas). Le validateur maison **avec** inférence de la version 1 de cette spec (300 lignes de types conditionnels) est écarté : c'est la partie la plus dure à écrire et à maintenir. La dépendance est approuvée (Q1). Le repli, le validateur maison sans inférence, ne reste écrit que pour le cas où `safeParse` serait trop coûteux dans le V8 du jeu (S9, mesure à trancher en 8.7) : les interfaces de 4.2 deviendraient la source, et un test de type par forme vérifierait la sortie du validateur.
 
-Une première mesure avait été faite avec esbuild 0.28.1 ; refaite le 25/11 avec la version figée, elle donne les mêmes octets et les mêmes temps à 8 % près. La sonde mesure `safeParse` dans le V8 du script client (S9) avant la tâche 1 : si le coût y est très supérieur, D24 revient à toi. Le script de mesure n'est pas gardé.
+Une première mesure avait été faite avec esbuild 0.28.1 ; refaite le 25/11 avec la version figée, elle donne les mêmes octets et les mêmes temps à 8 % près. La sonde devait mesurer `safeParse` dans le V8 du script client (S9) : son banc a rendu 0 ms pour 200 passes, parce que `GetGameTimer` ne change pas pendant un calcul synchrone. Le coût en jeu n'est donc pas établi, et la suite est à trancher (8.7). Au-dessus de 2 ms par passe (seuil du 25/11), D24 revient à toi. Le script de mesure n'est pas gardé.
 
 Pièges propres à Lua, couverts par des tests dans les deux sens (Lua → JS et JS → Lua, avec le faux de `core/testing`) :
 - une table Lua avec des trous (`nil` au milieu) arrive comme une table à clés entières, pas comme une liste → `SparseList`, avec le chemin ;
@@ -1038,7 +1032,7 @@ Règles de cohabitation :
 - **Arrêt d'une ressource.** Tout ce qu'elle possède disparaît (entrées radiales, panneaux, confirmations, invites). Si la pile devient vide, le focus est rendu au jeu.
 - **Redémarrage du kit.** Le kit émet l'évènement local `omk_ui:ready` quand la page est prête. Le SDK s'y abonne pour réenregistrer les entrées radiales. Une ressource doit déclarer `dependency 'omk_ui'` dans son manifeste.
 
-**Réponses** (→ D25) : chaque propriétaire reçoit ses réponses par **son propre export** `omk_ui_reply(reply)`, enregistré à l'exécution par le SDK (ou à la main, 4.7). Le kit l'appelle dans un `try` ; un échec (export absent, ressource arrêtée, erreur dans l'export) est journalisé (`ReplyUndelivered`). L'export ne fait que mettre la réponse en file et rend la main tout de suite ; le gestionnaire tourne plus tard, hors de l'appel (4.6). Aucune autre ressource ne reçoit ces réponses par erreur, mais une ressource hostile pourrait les détourner (3.8). L'export vérifie `GetInvokingResource() === 'omk_ui'` : aucune autre ressource ne les forge (→ S12).
+**Réponses** (→ D25) : chaque propriétaire reçoit ses réponses par **son propre export** `omk_ui_reply(reply)`, enregistré à l'exécution par le SDK (ou à la main, 4.7). Le kit l'appelle dans un `try` ; un échec (export absent, ressource arrêtée, erreur dans l'export) est journalisé (`ReplyUndelivered`). L'export ne fait que mettre la réponse en file et rend la main tout de suite ; le gestionnaire tourne plus tard, hors de l'appel (4.6). Aucune autre ressource ne reçoit ces réponses par erreur, mais une ressource hostile pourrait tenter de les détourner (3.8). L'export vérifie `GetInvokingResource() === 'omk_ui'` : aucune autre ressource ne les forge (S12 : un export enregistré à l'exécution est appelable et y voit la ressource appelante).
 
 **Export serveur** : `notify(target, notification)`, `target` = source d'un joueur ou `-1` pour tous. Rend un `CallResult`. Il passe par l'évènement réseau `omk_ui:notify` ; le gestionnaire client ignore un déclenchement local, puis revalide.
 
@@ -1118,7 +1112,7 @@ export function createUiClient(): UiClient
 `createUiClient` compose les deux : c'est le seul appel qu'une ressource TS écrit. Sous-chemins publiés par `exports` du paquet : `./contract`, `./validation`, `./sdk`, `./sdk/core`.
 
 Règles du SDK :
-- **Aucun gestionnaire ne tourne dans l'appel de l'export.** L'export `omk_ui_reply` met la réponse en file et rend la main ; la file se vide par `defer` (tâche différée `setImmediate` en JS, thread neuf `CreateThread` en Lua), une réponse après l'autre, dans l'ordre. `confirm` marche donc dans n'importe quel gestionnaire ; un gestionnaire qui rappelle le kit le fait après la fin d'`ApplyPageEvent` ; un gestionnaire lent ne bloque pas la frame du kit.
+- **Aucun gestionnaire ne tourne dans l'appel de l'export.** L'export `omk_ui_reply` met la réponse en file et rend la main ; la file se vide par `defer` (tâche différée `setImmediate` en JS, présent dans le V8 du client alors que `queueMicrotask` n'y existe pas, S9 ; thread neuf `CreateThread` en Lua), une réponse après l'autre, dans l'ordre. `confirm` marche donc dans n'importe quel gestionnaire ; un gestionnaire qui rappelle le kit le fait après la fin d'`ApplyPageEvent` ; un gestionnaire lent ne bloque pas la frame du kit.
 - `openForm` appelle `onSubmit`, attend la promesse puis appelle `resolveForm` avec le `submissionId` reçu. Une promesse rejetée devient un `Rejected` avec un message générique traduit, et une ligne de journal.
 - À l'arrêt du kit et à chaque `ready` : les `confirm` en attente se règlent à `false`, chaque `onClose` reçoit `KitStopped`, la table des gestionnaires est vidée, puis les entrées radiales sont réenregistrées (à `ready`).
 - Les réponses sont normalisées avant d'atteindre un gestionnaire : `childId` absent vaut `undefined`, jamais `null`.
@@ -1211,7 +1205,7 @@ exports('omk_ui_reply', function(reply)
 end)
 ```
 
-L'export brut ne bloque pas non plus : il rend la main tout de suite et traite la réponse dans un thread neuf. Sinon, un `Citizen.Wait` dans le gestionnaire s'exécuterait dans l'appel du kit, avec un effet non documenté (→ S14).
+L'export brut ne bloque pas non plus : il rend la main tout de suite et traite la réponse dans un thread neuf. Relevé (S14) : un export Lua qui fait `Citizen.Wait` ou `Citizen.Await`, appelé depuis JS, rend aussitôt une promesse à l'appelant, réglée plus tard avec la valeur de retour, et la suite du gestionnaire tourne ; un export qui lance `CreateThread` et rend la main rend sa valeur tout de suite. Le kit ne serait donc pas bloqué, mais le gestionnaire finirait après l'appel, hors de l'ordre de la file : la règle de 4.6 reste.
 
 ### 4.8 Listes longues : pagination par la ressource
 
@@ -1230,7 +1224,7 @@ Rien dans le kit n'est propre à la pagination : c'est un usage de `Link` et d'`
 
 Une commande à deux états, `+omk_ui_radial` / `-omk_ui_radial`, déclarée deux fois :
 - `RegisterKeyMapping('+omk_ui_radial', libellé, 'keyboard', 'F1')` : touche principale, réassignable par le joueur dans les réglages de touches de GTA ;
-- `RegisterKeyMapping('~!+omk_ui_radial', libellé, 'PAD_DIGITALBUTTON', 'SELECT_INDEX')` : touche secondaire, Back/View à la manette (→ S8). Si la sonde montre que `PAD_DIGITALBUTTON` ne se déclenche pas, l'alternative est `PAD_DIGITALBUTTONANY`, que vMenu utilise et que la doc dit sans différence connue.
+- `RegisterKeyMapping('~!+omk_ui_radial', libellé, 'PAD_DIGITALBUTTON', 'SELECT_INDEX')` : touche secondaire prévue pour Back/View à la manette. Relevé (S8) : elle ne se déclenche pas. L'alternative `PAD_DIGITALBUTTONANY` `SELECT_INDEX` ne part pas sur View, mais sur la croix droite et sur RB. La source du geste manette en `Idle` est à trancher (8.7).
 
 Le libellé vient de la traduction (`keybind.radial`). La touche par défaut ne s'applique qu'aux joueurs qui n'ont encore jamais eu cette commande : changer `F1` dans la config plus tard ne déplace pas la touche des joueurs existants (à écrire dans le README). Les suggestions de chat `/+omk_ui_radial` et `/-omk_ui_radial` sont retirées au démarrage, comme le fait ox_lib.
 
@@ -1241,50 +1235,59 @@ Le libellé vient de la traduction (`keybind.radial`). La touche par défaut ne 
 Au `+`, en mode `Idle` :
 - la modalité est lue tout de suite (`IsUsingKeyboard(2)`) ;
 - **clavier** : le radial s'ouvre à l'appui ;
-- **manette** : le mode de vue courant est mémorisé (`GetFollowPedCamViewMode` à pied, `GetFollowVehicleCamViewMode` en véhicule), puis `FrameLoop` démarre et bloque `DisableControlAction(0, 0, true)` (INPUT_NEXT_CAMERA) à chaque frame ; le radial s'ouvre quand le maintien atteint le seuil (300 ms par défaut, réglable de 200 à 800 ms).
+- **manette** : `FrameLoop` démarre et bloque `DisableControlAction(0, 0, true)` (INPUT_NEXT_CAMERA) à chaque frame ; le radial s'ouvre quand le maintien atteint le seuil (300 ms par défaut, réglable de 200 à 800 ms).
 
-Caméra, à la manette (→ S5) :
-- **appui long** : à l'ouverture du radial, si la vue courante diffère de la vue mémorisée (le jeu a changé de vue à l'enfoncement, une frame avant le blocage), le kit **rétablit** la vue mémorisée (`cameraRestored` dans le journal) ; un éclair d'une frame de l'autre vue peut rester visible, toléré, et mesuré par la sonde ;
-- **appui court** (`-` avant le seuil) : si la vue a déjà changé à l'enfoncement, rien à refaire ; sinon le kit pose la vue suivante donnée par `camera-cycle` (à pied, ordre `0 → 1 → 2 → 4 → 0`, sans `CINEMATIC = 3` ; en véhicule, le cycle relevé par la sonde pour le contexte ; sans les modes de `input.cameraSkippedModes`, par exemple la première personne interdite par le serveur), puis relit la vue obtenue et journalise `cameraReplayed` (avant, attendue, obtenue) ;
+Caméra, à la manette (S5, relevé à pied, en voiture, à moto, en avion et en vue capot) :
+- le jeu change de vue **au relâchement** d'un appui court sur View (à la frame qui suit), jamais à l'enfoncement ; un appui long ne change rien (aucun changement à partir de 288 ms dans le relevé, changement jusqu'à 161 ms). Bloquer le contrôle 0 du `+` au `-` suffit dans tous les contextes : avec ce blocage, aucun changement de vue n'est relevé ;
+- **appui long** : rien à rétablir, la vue n'a pas bougé ;
+- **appui court** (`-` avant le seuil) : le blocage a empêché le changement ; le kit pose la vue suivante donnée par `camera-cycle` (`0 → 1 → 2 → 4 → 0` dans tous les contextes relevés, sans `CINEMATIC = 3` ; sans les modes de `input.cameraSkippedModes`, par exemple la première personne interdite par le serveur), puis relit la vue obtenue et journalise `cameraReplayed` (avant, attendue, obtenue). Le seuil du jeu (entre 161 et 288 ms) est plus court que celui du kit (300 ms par défaut) : un appui entre les deux change la vue avec le kit, alors que le jeu seul ne l'aurait pas changée ;
 - `open-gesture` revient à `Idle` à chaque changement de mode : le `-` peut ne jamais arriver une fois le focus NUI pris.
-- **fermeture par View** : quand le radial se ferme par un appui sur View, la garde au relâchement bloque aussi le contrôle 0 jusqu'au relâchement. Sinon, si le jeu change de vue au relâchement (S5), la vue changerait à la fermeture.
+- **fermeture par View** : quand le radial se ferme par un appui sur View, la garde au relâchement bloque aussi le contrôle 0 jusqu'au relâchement. Sinon, comme le jeu change de vue au relâchement (S5), la vue changerait à la fermeture.
 
 Le contrôle 244 (INPUT_INTERACTION_MENU, M / Back) n'est jamais lu ni bloqué : si un serveur a déjà un menu sur l'appui long de Back, il change `input.padHoldGesture` en `false` et ses joueurs manette passent par une autre touche liée à la main (`rbind`). La réassignation manette n'est pas garantie par FiveM : la config serveur est le recours.
 
-Libellé de la touche liée (→ S7) :
-- lu par `GetControlInstructionalButton(0, GetHashKey('+omk_ui_radial') | 0x80000000, true)` (en JS, `GetHashKey` : `joaat` n'existe qu'en Lua) ;
-- le résultat a un préfixe de deux caractères. `t_F1` désigne une touche texte, affichée « F1 » et reconnue par la page en modalité clavier-souris. Un préfixe `b_` suivi d'un code désigne probablement une touche sans texte (souris, flèches) : il est affiché par une table de codes, avec un libellé de repli (« touche liée »). La page ne reconnaît pas une touche `b_` : le radial se ferme alors par `back`, et le journal le dit ;
-- relu à chaque ouverture, pas seulement au démarrage : le joueur peut réassigner la touche en cours de session ;
+Libellé de la touche liée (S7, relevé le 26/11) :
+- lu par `GetControlInstructionalButton(0, GetHashKey('+omk_ui_radial') | 0x80000000, true)` (en JS, `GetHashKey` : `joaat` n'existe qu'en Lua). La forme signée et la forme non signée (`>>> 0`) rendent la même chose : pas de `>>> 0` ;
+- le résultat a un préfixe de deux caractères : `t_` suivi du texte pour une lettre (`t_G`, `t_E`, `t_N` relevés), `b_` suivi d'un code pour les autres touches, F1 compris. Codes relevés :
+
+| Forme | Touche |
+|---|---|
+| `b_170` | F1 (touche par défaut du radial) |
+| `b_194` | Flèche haut |
+| `b_102` | clic molette |
+
+- une forme `t_` s'affiche telle quelle ; une forme `b_` s'affiche par cette table, avec un libellé de repli (« touche liée ») pour un code absent. La page reconnaît en modalité clavier-souris une touche `t_` et une touche `b_` de la table. Pour un code absent de la table, le radial se ferme par `back`, et le journal le dit ;
+- relu à chaque ouverture, pas seulement au démarrage : la forme suit une réassignation faite en cours de session (relevé) ;
 - seule la liaison principale se lit ainsi. La touche secondaire (View) est une constante dans la légende et dans `debug`.
 
 ### 5.2 Focus NUI
 
 | Mode de la page | Modalité | `SetNuiFocus(focus, cursor)` | `SetNuiFocusKeepInput` | Contrôles du jeu, à chaque frame |
 |---|---|---|---|---|
-| `Idle` (notifications, invites) | toutes | `false, false` | valeur lue à la prise de focus, rendue **seulement si** `IsNuiFocusKeepingInput()` vaut encore celle que le kit a posée | libres ; seule la touche d'interaction d'une invite est lue (5.8) |
+| `Idle` (notifications, invites) | toutes | `false, false` | `false` : le réglage du kit, propre à la ressource (S6) | libres ; seule la touche d'interaction d'une invite est lue (5.8) |
 | `Radial`, `Waiting`, `Panels` | clavier-souris | `true, true` (`false` en `Waiting`) | **`false`** | `DisableAllControlActions(0)` ; 199, 200 et 322 bloqués aussi sur l'instance 2 |
 | `Radial`, `Waiting`, `Panels` | manette | `true, false` | **`true`** | idem, plus `EnableControlAction(0, 249, true)` (push-to-talk du jeu) et lecture des contrôles bloqués (5.3) |
 | pause (une autre ressource a pris le focus) | toutes | rendu au jeu | **non touché** : il appartient à la ressource qui a le focus | aucun blocage |
 | garde au relâchement (≤ 300 ms après une fermeture) | toutes | `false, false` | même règle qu'en `Idle` | 199, 200, 322, 202 et 177, plus 0 si la fermeture vient de View, bloqués jusqu'au relâchement du contrôle qui a fermé |
 
-**Choix** (→ D5, ancienne Q8, tranché par la sonde S1 et S2) : `keepInput` à `true` **seulement en modalité manette**.
-- La manette doit atteindre le script client pendant que la page a le focus : c'est la raison d'être de `keepInput`.
-- Au clavier, c'est l'inverse : avec `keepInput` à `true`, le clavier atteint le jeu **et les commandes liées de toutes les ressources se déclenchent**, même avec `DisableAllControlActions` (F2 ouvrirait un téléphone pendant la saisie). Or la page lit le clavier elle-même (5.4). Donc `false`.
-- Risque restant en modalité manette : la première touche du clavier touchée atteint le jeu, et peut déclencher une commande liée, pendant la frame où la modalité bascule. La sonde le mesure (S1) ; s'il gêne, la parade est de passer `keepInput` à `false` dès un évènement clavier reçu par la page, sans attendre le client. La touche liée au push-to-talk est exclue de cette bascule (« Voix », ci-dessous).
-- Si la sonde montre que la manette atteint le script **sans** `keepInput`, `keepInput` reste à `false` partout : un seul chemin.
+**Choix** (→ D5, ancienne Q8) : `keepInput` à `true` **seulement en modalité manette**. **Rouvert par la sonde (S2), à trancher (8.7)** : la manette atteint le script même avec `keepInput` à `false`.
+- La manette devait atteindre le script client pendant que la page a le focus : c'était la raison d'être de `keepInput`. Relevé (S2) : avec `keepInput` à `false`, les 12 contrôles de 5.3 arrivent quand même au script (`d0` et `d2`), axes compris.
+- Au clavier, c'est l'inverse : avec `keepInput` à `true`, le clavier atteint le jeu **et les commandes liées de toutes les ressources se déclenchent**, même avec `DisableAllControlActions` (F2 ouvrirait un téléphone pendant la saisie). Or la page lit le clavier elle-même (5.4). Donc `false`. Relevé (S1) : avec `keepInput` à `true`, F1 et la touche liée par `omk_probe_b` déclenchent leurs commandes et le personnage reçoit les touches de mouvement ; à `false`, la page reçoit tout et aucune commande ne part.
+- Risque en modalité manette avec `keepInput` à `true` (relevé, S1) : la première touche du clavier atteint le jeu et déclenche la commande liée. La parade, passer `keepInput` à `false` dès un évènement clavier reçu par la page, l'empêche dès le 2e appui (même frame que l'évènement de la page). La touche liée au push-to-talk est exclue de cette bascule (« Voix », ci-dessous).
+- Le cas prévu par D5, « la manette atteint le script sans `keepInput` », est relevé (S2). Son effet écrit, `keepInput` à `false` partout et parade retirée, touche aussi la voix en modalité manette (« Voix », S13) : il est à trancher (8.7).
 
-À la prise de focus, le client lit et mémorise `IsNuiFocusKeepingInput()`, puis retient la valeur qu'il pose lui-même. Au retour en `Idle`, il rend la valeur mémorisée **seulement si** `IsNuiFocusKeepingInput()` vaut encore la sienne ; sinon, une autre ressource l'a changée entre-temps, et il n'y touche pas. En pause, il n'y touche jamais : un téléphone qui prend le focus pose son propre `keepInput` (souvent `true`, pour marcher en téléphonant), et le kit ne voit la pause qu'une frame ou plus après lui. À la reprise (geste `+` après la pause), il relit et mémorise de nouveau.
+Le réglage `keepInput` est propre à chaque ressource, et sa lecture combine celui de toutes (S6 : le `false` posé par une autre ressource ne change pas ce que lit la sonde, qui garde son `true` ; cette autre ressource lit `1` juste après avoir posé `false`). Le kit ne mémorise donc pas de valeur d'avant : au retour en `Idle`, il remet son propre réglage à `false`, sans effet sur celui d'une autre ressource. Un téléphone qui prend le focus pose son propre `keepInput` (souvent `true`, pour marcher en téléphonant), que le kit ne peut pas écraser. En pause, le kit ne touche pas à `keepInput` (5.7).
 
-**Menu pause** (→ S3) : `DisableAllControlActions(0)` ne vise que l'instance 0, et rien ne prouve que le menu pause la lise. Le kit bloque donc explicitement 199 (P / Start), 200 (Échap) et 322 sur les instances 0 et 2, et appelle `SetPauseMenuActive(false)` à chaque frame en secours. Si la sonde montre que Start ouvre encore la pause, `submit` passe de Start à RT (`INPUT_FRONTEND_RT`) (→ D35).
+**Menu pause** (S3, relevé) : avec le focus et `DisableAllControlActions(0)` seul, ni Échap (`keepInput` à `false` comme à `true`) ni Start n'ouvrent la pause, et le jeu ne reçoit aucune arête de 199, 200 ou 322 (instances 0 et 2). `DisableAllControlActions(0)` suffit. Le kit garde en secours le blocage explicite de 199 (P / Start), 200 (Échap) et 322 sur les instances 0 et 2, et `SetPauseMenuActive(false)` à chaque frame. Start reste le `submit` du clavier virtuel (→ D35).
 
 **Voix** :
-- en modalité manette, le push-to-talk du jeu (`INPUT_PUSH_TO_TALK`, 249) est réactivé après le blocage ;
-- en modalité clavier-souris, `keepInput` est à `false` : le jeu ne reçoit aucune touche, donc réactiver 249 n'aurait pas d'effet, et une commande liée de push-to-talk (pma-voice) ne se déclenche probablement pas. La sonde le vérifie (S13) ; si c'est confirmé, c'est la question Q6 ;
-- un joueur en modalité manette qui parle avec une touche du clavier ferait basculer la modalité, donc `keepInput`, et sa voix se couperait au milieu de la phrase. Le client lit la touche liée à 249 (`GetControlInstructionalButton(0, 249, true)`) et l'envoie à la page dans `Boot` ; la page l'ignore : ni intention, ni bascule de modalité.
+- en modalité manette, le push-to-talk du jeu (`INPUT_PUSH_TO_TALK`, 249) est réactivé après le blocage (relevé, S13 : avec `keepInput` à `true`, la touche N atteint le jeu et la voix passe) ;
+- en modalité clavier-souris, `keepInput` est à `false` : relevé (S13), la voix ne passe pas et la commande liée de voix (Alt gauche, à la place de pma-voice) ne se déclenche pas. C'est la limite acceptée en Q6. Le jeu voit pourtant l'appui (`d0:249`) : réactiver 249 dans cette modalité n'a pas été essayé (8.7) ;
+- un joueur en modalité manette qui parle avec une touche du clavier fait basculer la modalité (relevé, S13 : `IsUsingKeyboard(2)` passe à vrai à l'appui de N), donc `keepInput`, et sa voix se couperait au milieu de la phrase. Le client lit la touche liée à 249 (`GetControlInstructionalButton(0, 249, true)`, `t_N` relevé) et l'envoie à la page dans `Boot` ; la page l'ignore : ni intention, ni bascule de modalité. Côté client, la bascule est ignorée tant que 249 est tenu (5.6).
 
 **Véhicule** (→ Q8) : l'ouverture est refusée quand le joueur **conduit** (`GetPedInVehicleSeat(véhicule, -1)` est son personnage) au-delà de `input.vehicleSpeedLimit` (10 km/h par défaut) (`OpenBlocker.VehicleMoving`). `GetEntitySpeed` rend des m/s : la conversion passe par une constante nommée (`METERS_PER_SECOND_TO_KMH`, 3,6). Un passager n'est pas bloqué, puisqu'il ne conduit pas. Le joueur ne se déplace pas avec un panneau ouvert en v1. La suite est décidée (Q8, option D, « après les tests ») : après la sonde et la v1, la marche à pied panneau ouvert, avec la croix seule pour naviguer, un blocage sélectif des contrôles à la place de `DisableAllControlActions` et une légende adaptée. Rien n'est préparé pour ce mode en v1 ; les modules `focus-policy` et `pad-snapshot` restent des fonctions pures, ce qui permet d'y ajouter ce mode sans toucher au reste.
 
-**Garde au relâchement** (→ D34) : Échap à la racine ferme la colonne **à l'appui**, et le focus est rendu aussitôt. Le relâchement d'Échap, encore tenu, arriverait au jeu débloqué et pourrait ouvrir le menu pause (même risque avec B et Start). `release-guard` garde 199, 200, 322, 202 et 177 bloqués, plus le contrôle 0 si la fermeture vient de View, jusqu'au relâchement du contrôle qui a fermé, 300 ms au plus (→ S4).
+**Garde au relâchement** (→ D34) : Échap à la racine ferme la colonne **à l'appui**, et le focus est rendu aussitôt. Le relâchement d'Échap, encore tenu, arriverait au jeu débloqué et pourrait ouvrir le menu pause (même risque avec B et Start). `release-guard` garde 199, 200, 322, 202 et 177 bloqués, plus le contrôle 0 si la fermeture vient de View, jusqu'au relâchement du contrôle qui a fermé, 300 ms au plus. Relevé (S4) : avec Start, la pause s'ouvre au relâchement sans garde, pas avec la garde ; B n'ouvre jamais la pause, mais son relâchement atteint le jeu sans garde ou après le plafond. Au clavier, la page prend l'appui d'Échap : le jeu ne le voit pas, et la garde « jusqu'au relâchement » s'arrête à la frame de la fermeture ; un Échap tenu au-delà du délai de répétition du clavier (490 ms relevés) arrive alors au jeu et ouvre la pause au relâchement. Un Échap bref n'ouvre pas la pause. La règle est à revoir (8.7).
 
 Le curseur suit la modalité : à chaque changement de modalité, `ApplyFocus` rappelle `SetNuiFocus(true, curseur)` et `SetNuiFocusKeepInput`. Toucher la souris fait apparaître le curseur, reprendre la manette le cache.
 
@@ -1296,7 +1299,7 @@ Garde-fous :
 
 ### 5.3 Lecture de la manette
 
-Hors `Idle`, et seulement si la modalité est manette (`IsUsingKeyboard(2)` faux), `PumpInputs` relève à chaque frame les contrôles de la manette, par leur nom (indices pris dans docs.fivem.net/docs/game-references/controls, figés dans un vocabulaire testé) (→ S2) :
+Hors `Idle`, et seulement si la modalité est manette (`IsUsingKeyboard(2)` faux), `PumpInputs` relève à chaque frame les contrôles de la manette, par leur nom (indices pris dans docs.fivem.net/docs/game-references/controls, figés dans un vocabulaire testé) (S2 : les 12 contrôles relevés en `d0` et `d2` à la manette Xbox, axes 195 et 196 de -1 à 1 ; la page ne voit pas la manette par l'API Gamepad) :
 
 | Bouton (Xbox / PS) | Contrôle | Intention |
 |---|---|---|
@@ -1306,7 +1309,7 @@ Hors `Idle`, et seulement si la modalité est manette (`IsUsingKeyboard(2)` faux
 | LB / L1, RB / R1 | `INPUT_FRONTEND_LB`, `INPUT_FRONTEND_RB` (205, 206) | `tabPrev`, `tabNext` |
 | X / Carré | `INPUT_FRONTEND_X` (203) | `erase` (clavier virtuel) |
 | Y / Triangle | `INPUT_FRONTEND_Y` (204) | `space` (clavier virtuel) |
-| Menu / Options | `INPUT_FRONTEND_PAUSE` (199) | `submit` (clavier virtuel) ; RT si la sonde l'exige (5.2) |
+| Menu / Options | `INPUT_FRONTEND_PAUSE` (199) | `submit` (clavier virtuel) ; Start n'ouvre pas la pause pendant le blocage (S3, 5.2) |
 | Back / View | `INPUT_NEXT_CAMERA` (0, lu bloqué) | `radial` : seule source de `radial` hors `Idle` en modalité manette |
 | Stick gauche | `INPUT_FRONTEND_AXIS_X/Y` (195, 196) | vecteur de visée (radial ouvert) ou directions (panneaux) |
 
@@ -1403,6 +1406,7 @@ export type Modality = ValueOf<typeof Modality>
 ```
 
 - Le script client la lit à chaque frame où la boucle tourne (`IsUsingKeyboard(2)`) et envoie `Modality` seulement au changement. Il applique aussitôt `focus-policy` (curseur, `keepInput`).
+- Il ignore la bascule vers clavier-souris tant que 249 est tenu (`IsDisabledControlPressed(0, 249)`) : en modalité manette, parler avec la touche de voix du clavier fait passer `IsUsingKeyboard(2)` à vrai (S13).
 - La page passe d'elle-même en clavier-souris dès un évènement clavier ou souris du DOM, sans attendre le client.
 - Effets : curseur affiché ou caché (5.2), `keepInput` (5.2), survol actif seulement en clavier-souris, légende qui met en avant les glyphes de la modalité active (clavier et jeu de glyphes manette restent affichés, comme sur la maquette).
 
@@ -1410,19 +1414,20 @@ export type Modality = ValueOf<typeof Modality>
 
 | Situation | Comportement |
 |---|---|
-| Une autre ressource a déjà le focus NUI à l'ouverture (`IsNuiFocused()` vrai alors que le kit ne l'a pas) | ouverture refusée, `OtherNuiFocus` dans le journal. La portée de `IsNuiFocused` (globale ou par ressource) n'est pas documentée (→ S6) : si elle est par ressource, cette ligne ne se déclenche jamais et le cas est couvert par la pause ci-dessous. |
-| Une autre ressource prend le focus pendant que le kit est ouvert | la page reçoit `blur` et envoie `Paused { paused: true }`, relâche les intentions maintenues et garde son état (rien n'est fermé). Le client rend le focus au jeu, arrête de bloquer, ne touche pas à `keepInput` et ne reprend pas le focus. Le geste `+` est de nouveau écouté pendant la pause et rouvre la pile là où elle était. |
+| Une autre ressource a déjà le focus NUI à l'ouverture (`IsNuiFocused()` vrai alors que le kit ne l'a pas) | ouverture refusée, `OtherNuiFocus` dans le journal. `IsNuiFocused` est global (S6) : cette ligne se déclenche. |
+| Une autre ressource prend le focus pendant que le kit est ouvert | la page reçoit `blur` (S6 : `blur` quand l'autre ressource prend le focus, `focus` quand elle le rend) et envoie `Paused { paused: true }`, relâche les intentions maintenues et garde son état (rien n'est fermé). Le client rend le focus au jeu, arrête de bloquer, ne touche pas à `keepInput` et ne reprend pas le focus. Le geste `+` est de nouveau écouté pendant la pause et rouvre la pile là où elle était. |
 | Menu pause ou carte ouverts | ouverture refusée (`PauseMenu`) |
 | Écran en fondu (chargement, mort) | ouverture refusée (`ScreenFaded`) |
 | Joueur au volant au-delà de `input.vehicleSpeedLimit` | ouverture refusée (`VehicleMoving`) ; un passager n'est pas bloqué |
 | F1 déjà utilisé par une autre ressource | les deux commandes se déclenchent : le joueur réassigne l'une des deux, ou le serveur change la touche par défaut (pour les nouveaux joueurs seulement). Le README le dit. |
 | Un serveur a un menu sur l'appui long de Back | `input.padHoldGesture = false` |
+| Une autre ressource a une liaison manette (`PAD_DIGITALBUTTONANY`) | elle se déclenche malgré le focus et le blocage, même avec `keepInput` à `false` (S2). Le README le dit, comme pour F1. |
 | Chat ou console F8 ouverts | la page n'a pas le focus clavier ; les intentions du client continuent à la manette seulement |
 
 ### 5.8 Invite « Maintenir [E] »
 
 L'invite vit en mode `Idle`, sans focus NUI : le joueur doit pouvoir bouger.
-- Une commande à deux états `+omk_ui_interact` / `-omk_ui_interact`, touche E au clavier et, en secondaire, `PAD_DIGITALBUTTON` `LRIGHT_INDEX` : la croix droite, celle d'`INPUT_CONTEXT` (51, E / croix droite), convention de GTA pour les actions de contexte (→ Q11). Suggestions de chat retirées comme en 5.1.
+- Une commande à deux états `+omk_ui_interact` / `-omk_ui_interact`, touche E au clavier et, en secondaire, `PAD_DIGITALBUTTON` `LRIGHT_INDEX` : la croix droite, celle d'`INPUT_CONTEXT` (51, E / croix droite), convention de GTA pour les actions de contexte (→ Q11). Relevé (S8) : cette liaison secondaire ne se déclenche pas, et `PAD_DIGITALBUTTONANY` `LRIGHT_INDEX` part aussi sur LB et RB ; la façon de lire la croix droite est à trancher avec View (8.7). Suggestions de chat retirées comme en 5.1.
 - Le script client fait avancer `hold-prompt` avec son horloge. Il envoie à la page seulement `PromptProgress { promptId, state, holdMs }` au début, à l'annulation et à la fin. La page anime l'anneau par une transition CSS de `holdMs` : aucun message par frame.
 - Relâcher avant la fin annule (l'anneau se vide en 80 ms). Arriver au bout envoie `PromptCompleted` au propriétaire, puis l'anneau passe au ton succès 300 ms.
 - Une seule invite visible à la fois : la dernière montrée gagne, les autres attendent dans une pile (4 par ressource au plus).
@@ -1710,7 +1715,7 @@ Contenu :
 - **compte rendu client à l'activation** : build du jeu, résolution, échelle calculée, modalité, jeu de glyphes, touches réellement liées (radial, interaction), config effective côté client ;
 - **transitions** : mode (`Idle → Radial → Waiting → Panels`), pause, pile (push, pop, replace, refus `Discarded`, avec panneau et propriétaire), sous-panneaux, focus NUI, curseur et `keepInput`, modalité, enregistrements et retraits d'entrées radiales, invites (montrée, maintien, annulée, finie) ;
 - **raisons d'attente** : ouverture refusée et pourquoi, `pushPanel` refusé, lien en attente de `pushPanel` au-delà de 1 s, `Waiting` sans `openPanel` au-delà de 1 s, formulaire en attente, garde au relâchement active, écrites au changement de raison, pas à chaque frame ;
-- **comptes rendus de ce que les natives ont fait** : `SetNuiFocus` et `SetNuiFocusKeepInput` appliqués (et valeur `keepInput` mémorisée), contrôle 0 bloqué depuis la frame N, vue rétablie ou rejouée (avant, attendue, obtenue), libellé de touche lu, durée de peinture d'un panneau.
+- **comptes rendus de ce que les natives ont fait** : `SetNuiFocus` et `SetNuiFocusKeepInput` appliqués, contrôle 0 bloqué depuis la frame N, vue rejouée (avant, attendue, obtenue), libellé de touche lu, durée de peinture d'un panneau.
 
 ### 7.3 Commandes console
 
@@ -1736,12 +1741,12 @@ Les scénarios de démonstration sont les mêmes données que ceux de l'aperçu 
 
 ```
 [omk_ui] joueur 2 · kit 1.0.0 · contrat 1 · fr · 1920×1080 · échelle 1,00
-mode panels · pause non · modalité manette · focus NUI oui · curseur non · keepInput oui (avant : non)
+mode panels · pause non · modalité manette · focus NUI oui · curseur non · keepInput oui
 pile (2, commande 14 appliquée) : whitelist/list [focus enabled] → whitelist/add [focus identifier] · sous-panneau keyboard (abc, 12/64)
 formulaire whitelist/add : editing · soumission 3 · erreurs 0
 radial : 2 entrées (garage/main, whitelist/main) · dernière position 0
 invite : aucune · notifications : 1 visible, 0 en attente
-touches liées : radial t_F1 + View · interaction t_E + croix droite · glyphes xbox
+touches liées : radial b_170 (F1) + View · interaction t_E + croix droite · glyphes xbox
 intentions maintenues : aucune · dernière intention down/pad #212 il y a 1,2 s · accusé #212
 ```
 
@@ -1757,7 +1762,6 @@ export const ReportKind = {
   FocusApplied: 'focusApplied',
   ModalityChanged: 'modalityChanged',
   BindingRead: 'bindingRead',
-  CameraRestored: 'cameraRestored',
   CameraReplayed: 'cameraReplayed',
   ReleaseGuard: 'releaseGuard',
   OpenRefused: 'openRefused',
@@ -1794,9 +1798,9 @@ Suites prévues :
 - **formats** : chaque `TextFormat` accepte et refuse ses exemples ; `Hex` et `PlayerIdentifier` rendus en minuscules ; chaque expression refuse une entrée de 10 000 caractères en moins d'une milliseconde ;
 - **open-gesture** : clavier immédiat ; manette sous le seuil → `CycleCamera` ; au seuil → `Open` ; contrôle 0 bloqué de l'appui au relâchement ; `padHoldGesture = false` ; `+`/`-` ignorés hors `Idle` ; retour à `Idle` à un changement de mode sans `-` ;
 - **pad-snapshot** : transitions seulement ; zone morte ; seuil de changement du vecteur ; hystérésis du stick utilisé comme croix ; aucune intention en modalité clavier ; amorçage : Back tenu à l'ouverture ne produit pas de `press` ;
-- **focus-policy** : table de 5.2, ligne par ligne ; `keepInput` mémorisé à la prise, rendu s'il vaut encore la valeur posée par le kit, laissé si une autre ressource l'a changé, jamais touché en pause, relu à la reprise ;
+- **focus-policy** : table de 5.2, ligne par ligne ; le `keepInput` du kit remis à `false` au retour en `Idle`, sans valeur d'avant mémorisée (S6), jamais touché en pause ;
 - **release-guard** : blocage jusqu'au relâchement, arrêt à 300 ms, contrôle qui a fermé, contrôle 0 ajouté quand View a fermé ;
-- **camera-cycle** : ordre à pied `0 → 1 → 2 → 4 → 0`, saut de 3, cycle véhicule passé en paramètre, modes interdits, vue rétablie si le jeu l'a changée à l'appui, rien à rejouer dans ce cas ;
+- **camera-cycle** : ordre `0 → 1 → 2 → 4 → 0` dans tous les contextes (S5), saut de 3, modes interdits ;
 - **owner-registry** : espaces de noms ; limites et quotas ; ordre du radial identique quel que soit l'ordre d'enregistrement ; nettoyage complet à l'arrêt ; réconciliation (instantané + rejeu des commandes au-delà d'`appliedCommandSeq`) ; `closePanel` sur un panneau fermé par le joueur ;
 - **rate-limit** (`shared/rate-limit` du kit) : rafale, recharge, budget en octets, horloge manuelle ;
 - **open-blockers** : chaque raison, ordre de priorité ; délai de 2 s levé par l'ouverture du radial ; conducteur bloqué et passager libre, conversion des m/s en km/h ; réservation pendant `Waiting` ;
@@ -1819,7 +1823,7 @@ Suites prévues :
 ### 8.2 Adaptateurs
 
 Testés par faux globaux, comme `test/entity-natives.test.js` du projet privé B : le test installe des natives factices sur `globalThis` et vérifie les appels et leur ordre. Par exemple :
-- `SetNuiFocus` puis `SetNuiFocusKeepInput`, avec la valeur lue par `IsNuiFocusKeepingInput` rendue au retour ;
+- `SetNuiFocus` puis `SetNuiFocusKeepInput`, et `SetNuiFocusKeepInput(false)` au retour en `Idle` ;
 - `clearTick` à l'arrêt ;
 - notifications en file vidées au `Ready`, état reconstruit dans `Boot` ; un second `Ready` donne un jeton neuf et invalide l'ancien ; au-delà d'1 par seconde, ignoré ;
 - `GetCurrentResourceName()` différent de `omk_ui` : refus au démarrage, rien d'enregistré ;
@@ -1904,7 +1908,7 @@ Forme :
 - plan d'exécution : le plan du jalon 0 (document de travail, non publié) ;
 - chaque résultat est une ligne de compte rendu (m-fivem-autonome) : affichée en F8 et envoyée à la console du serveur, que je lis ;
 - journal actif d'office : la sonde ne vit que le temps des mesures ;
-- elle tourne sur l'artifact minimal visé, 38435 (2.8).
+- elle a tourné sur l'artifact 38435 (2.8), le 26/11.
 
 Questions :
 
@@ -1929,6 +1933,56 @@ Actions qui te reviennent : brancher une manette ; appuyer sur Back, court puis 
 
 Sortie : les réponses sont reportées dans cette spec, aux endroits marqués « sonde », avant la tâche 1. Une réponse qui contredit la spec la modifie, et la modification passe par toi.
 
+#### Résultats du jalon 0 (26/11/2026)
+
+Session en jeu du 26/11, manette Xbox. Relevés bruts, réponses des témoins et verdicts (une section par question, avec la ligne du journal) : `probe/omk_probe/results/` du dépôt, `verdicts.md`.
+
+**Artifact et build relevés :** `FXServer-master v1.0.0.38435 linux` (ligne `config` de la sonde) et build du jeu 3258 (S9). C'est l'artifact minimal de 2.8.
+
+| # | Verdict | Sections touchées |
+|---|---|---|
+| S1 | Avec `keepInput` à `false`, la page reçoit tout et aucune commande liée ne part ; à `true`, F1 et la touche de `omk_probe_b` déclenchent leurs commandes. En modalité manette, la 1re touche du clavier déclenche sa commande ; la parade l'empêche dès la 2e. | 5.2 |
+| S2 | La manette atteint le script avec **et sans** `keepInput` (12 contrôles en `d0` et `d2`, axes) ; la page ne voit pas l'API Gamepad ; les liaisons `PAD_DIGITALBUTTONANY` partent malgré le focus. Effet prévu (`keepInput` à `false` partout) à trancher, point 1. | 5.2, 5.3, 5.7, D5 |
+| S3 | La pause ne s'ouvre pas, ni par Échap ni par Start, dès `DisableAllControlActions(0)` seul ; instance 2 et `SetPauseMenuActive(false)` gardés en secours ; Start reste `submit`. | 5.2, 5.3, 8.8 point 12 |
+| S4 | Start ouvre la pause au relâchement sans garde, pas avec garde ; B jamais ; Échap bref non plus. Échap tenu plus de ~0,5 s ouvre la pause : le jeu n'a pas vu l'appui (pris par la page), la garde s'arrête aussitôt. À trancher, point 2. | 5.2, 3.2 (`release-guard`), D34 |
+| S5 | La vue change au relâchement d'un appui court, jamais à l'enfoncement, jamais sur un appui long ; bloquer 0 suffit ; rétablissement et `cameraRestored` retirés ; cycle `0, 1, 2, 4` dans les quatre contextes ; la vue capot n'ajoute pas de mode. | 5.1, 3.2 (`camera-cycle`, `open-gesture`), 8.8 point 4 |
+| S6 | `IsNuiFocused` est global ; `SetNuiFocusKeepInput` est propre à chaque ressource et sa lecture combine toutes les ressources ; `blur` et `focus` arrivent. La restitution de `keepInput` est simplifiée. | 5.2, 5.7, 3.2 (`focus-policy`) |
+| S7 | Lettres en `t_` ; F1 `b_170`, Flèche haut `b_194`, clic molette `b_102` ; signé = non signé ; la forme suit une réassignation en cours de session. | 5.1, 8.8 point 3 |
+| S8 | `~!` sur `PAD_DIGITALBUTTON` ne se déclenche jamais ; `PAD_DIGITALBUTTONANY` part, mais pas sur le bouton nommé (`SELECT_INDEX` : croix droite et RB, rien sur View). À trancher, point 3. | 2.8, 5.1, 5.8, 8.8 point 24 |
+| S9 | Au-delà d'ES2020 présent (`at`, `hasOwn`, `findLast`, `PluralRules`), `setImmediate` présent ; `structuredClone`, `performance.now`, `queueMicrotask` absents ; `lib` reste ES2020. Coût de `safeParse` non mesuré (horloge figée dans la frame). À trancher, point 4. | 2.6, 4.4, 4.6 |
+| S10 | Le `fetch` d'une autre page arrive (200) ; un `Ready` arrive après rechargement (17 ms). Jeton et reprise confirmés. | 3.7, 3.8 |
+| S11 | Invocateur `omk_probe_b` depuis la voisine, `null` (et `source` 65535) depuis le serveur : garde de `notify` confirmée. | 3.8 |
+| S12 | Un export enregistré à l'exécution est appelable et voit l'appelant ; aucun détournement observé (tierce à l'écoute après le propriétaire). Phrase de 3.8 adoucie. | 3.8, 4.5 |
+| S13 | Voix et commande liée passent sans focus ; au clavier avec le focus, ni voix ni commande (Q6 confirmée) ; en modalité manette, voix transmise et `IsUsingKeyboard(2)` bascule sur N, d'où la règle de 5.6. Le jeu voit `d0:249` même avec `keepInput` à `false`. | 5.2, 5.6 |
+| S14 | Un export Lua qui cède rend aussitôt une promesse à l'appelant JS, réglée avec la valeur ; la suite tourne. Règle de 4.6 confirmée. | 4.6, 4.7 |
+
+**Sauté, partiel ou rejoué :**
+- phase D sautée : pas de manette PlayStation. Les indices de 5.3 et le cycle de caméra ne sont relevés qu'à la manette Xbox ;
+- vue capot jouée, pas sautée ;
+- voix : `talking` n'a pas bougé au premier passage de S13 ; rejouée une fois comme prévu, la voix a bougé ;
+- S3 et S4 rejouées (joueur absent ou pas prêt) ; `s4.esc.none` n'a jamais reçu d'Échap, mais `s4.esc.untilRelease` en tient lieu (garde arrêtée à la frame de la fermeture) ; Start maintenu n'est pas mesuré (pas d'étape) ;
+- S5 : les témoins ont répondu « oui » à l'éclair, à pied et en voiture, alors qu'aucun changement de vue n'est relevé et que rien n'a été rétabli. La réponse n'est pas retenue ; elle est sans objet, puisque le rétablissement est retiré ;
+- la commande `omk_probe vehicle` n'a pas servi : les véhicules ont été posés à la main.
+
+**À trancher par toi** (le jalon 1 ne démarre pas avant ; voie recommandée en premier) :
+1. **`keepInput` (D5 ; S2, avec S1, S6, S13).** La manette atteint le script sans `keepInput`.
+   - A. `keepInput` à `false` partout, parade retirée, et un essai court en jeu de 249 réactivé avec `keepInput` à `false` (S13 a vu `d0:249`). Si la voix du jeu passe, la limite de Q6 ne touche plus que les voix par commande liée (pma-voice) ; sinon, elle s'étend à la modalité manette (point 16 de 8.8 change). Un seul chemin, aucune fuite de touche.
+   - B. Garder D5 : `true` en modalité manette, parade confirmée (S1), règle de 249 en 5.6. Voix du jeu au clavier gardée en modalité manette, deux chemins à tester, première touche du clavier qui atteint le jeu.
+   - C. `false` partout sans essai : Q6 étendue à la modalité manette sans vérifier.
+2. **Garde au relâchement (D34 ; S4).**
+   - A. Échap au clavier : la page ferme à l'appui, mais le client ne rend le focus qu'à la fin de l'appui vue par la page (avec un plafond de secours et `blur`) ; le jeu ne voit jamais la touche. Start, B et View à la manette : garde jusqu'au relâchement, plafond de secours relevé (2 s par exemple) à la place des 300 ms.
+   - B. Garde jusqu'au relâchement vu par le jeu, avec une durée minimale d'environ 1 s pour couvrir la répétition du clavier : un seul mécanisme, mais Échap, Start et B restent bloqués au moins 1 s après chaque fermeture, et le délai de répétition dépend du réglage du système.
+   - C. Accepter la pause après un Échap maintenu (README), garde de 300 ms gardée pour la manette.
+3. **Liaisons manette de View et de la croix droite (S8 ; 5.1, 5.8, point 24 de 8.8, Q11).**
+   - A. Lire le contrôle 0 (View) dans un tick léger en `Idle`, et le contrôle 51 (croix droite) dans le tick qui tourne déjà quand une invite est affichée ; retirer les liaisons `~!`. Le coût au repos se mesure au point 24 de 8.8 (≤ 0,01 ms) ; plus de réassignation manette par les raccourcis de FiveM.
+   - B. Avant de choisir, une passe de sonde : balayer les indices de `PAD_DIGITALBUTTONANY` et regarder dans les raccourcis de FiveM si la liaison `~!` y figure (une liaison déjà enregistrée chez le joueur pourrait l'avoir masquée). Si un indice répond à View seul, pas de tick.
+   - C. Pas de geste manette par défaut en v1 : F1 seule, le joueur manette lie lui-même une touche ; la croix droite de l'invite est lue dans le tick de l'invite.
+4. **Coût de `safeParse` (D24 ; S9).**
+   - A. Corriger l'horloge du banc (`Date.now`, qui avance pendant le calcul) et rejouer S9, automatique, avant le jalon 1.
+   - B. Garder D24 sur la mesure de Node et mesurer en jeu au jalon 5 : s'il dépasse 2 ms, le validateur est refait après les jalons 1 à 3.
+
+**Décisions contredites, laissées telles quelles :** D5 (S2 ; restitution « seulement si personne ne l'a changée », S6), D34 (S4), D24 (en attente, S9), D25 (« un export se détourne » : non observé, S12), Q6 (confirmée au clavier ; à revoir selon le point 1), Q11 (la croix droite reste, seule sa lecture change selon le point 3).
+
 ### 8.8 Vérifications en jeu
 
 À faire après la mise en place du journal (`omk_ui trace on <id>`). Pendant chaque point, je lis la console du serveur. Chaque point a son résultat attendu.
@@ -1937,8 +1991,8 @@ Sortie : les réponses sont reportées dans cette spec, aux endroits marqués «
 |---|---|---|---|
 | 1 | `ensure omk_ui` | démarrage propre | résumés de config serveur et client, vérif d'artifact |
 | 2 | Appuyer sur F1 | radial ouvert, curseur visible, la souris vise | `modeChanged radial`, `focusApplied` focus oui, curseur oui, `keepInput` non |
-| 3 | Réassigner la touche du radial à F2 dans les réglages de FiveM, puis F2, sans redémarrer | le radial s'ouvre ; la légende affiche F2 | `bindingRead t_F2` |
-| 4 | Manette : maintenir Back | radial ouvert après 300 ms et qui reste ouvert ; la vue finale n'a pas changé (un éclair d'une frame est toléré) | contrôle 0 bloqué depuis l'appui, `cameraRestored` si le jeu avait changé de vue, `modeChanged radial`, `keepInput` oui |
+| 3 | Réassigner la touche du radial à F2 dans les réglages de FiveM, puis F2, sans redémarrer | le radial s'ouvre ; la légende affiche F2 | `bindingRead` avec la forme `b_` de F2 (F1 rend `b_170`, S7) |
+| 4 | Manette : maintenir Back | radial ouvert après 300 ms et qui reste ouvert ; la vue n'a pas changé | contrôle 0 bloqué depuis l'appui jusqu'au relâchement (le jeu change de vue au relâchement, S5), `modeChanged radial`, `keepInput` selon l'arbitrage de 8.7 |
 | 5 | Manette : appui court sur Back, plusieurs fois, à pied et en véhicule | la vue change une fois par appui, jamais en cinématique | `cameraReplayed` avec la vue avant, attendue et obtenue |
 | 6 | Stick gauche dans le radial, puis A | l'aiguille suit, le sous-anneau s'ouvre, la feuille ouvre son panneau | vecteurs, `stackChanged` (`radialSelection`), `radialSelected`, `modeChanged waiting` puis `panels` |
 | 7 | Panneau ouvert, croix et stick | une ligne par appui, répétition régulière, aucun emballement | intentions `pad` press/release appariées, accusés de réception |
@@ -1946,7 +2000,7 @@ Sortie : les réponses sont reportées dans cette spec, aux endroits marqués «
 | 9 | Clavier : Échap à la racine, relâché lentement ; puis manette : Start à la racine | aucun menu pause | `releaseGuard`, aucune ligne de pause (`IsPauseMenuActive` faux) |
 | 10 | Clavier : une flèche | une seule ligne de déplacement (pas de double intention) | une intention `keyboard` |
 | 11 | Clavier, dans un champ : une touche liée par une autre ressource | rien ne se passe hors de la page | aucune ligne de la commande de l'autre ressource |
-| 12 | Clavier virtuel à la manette : accents, X, Y, LB/RB, Start (ou RT), limite | caractères justes, limite tenue | aucune |
+| 12 | Clavier virtuel à la manette : accents, X, Y, LB/RB, Start, limite | caractères justes, limite tenue | aucune |
 | 13 | Saisie physique : ^ puis e, et Retour arrière | « ê » ; Retour arrière efface sans fermer | aucune intention `back` |
 | 14 | Taper Z Q S D dans un champ | le personnage ne bouge pas | aucune |
 | 15 | Toucher la souris, puis la manette | curseur affiché, puis caché | `modalityChanged`, `focusApplied` avec `keepInput` non puis oui |
@@ -2010,7 +2064,7 @@ Total : **28 décisions** (16 anciennes questions et 12 décisions issues des re
 
 ## 10. Décisions du mainteneur (25/11)
 
-Tranchées le 25/11 sur la page de choix « Spec du kit NUI » : option A pour les 13 questions. Le contexte, les options écartées et leurs conséquences sont gardés dans `2026-11-25-kit-nui-design-v3.md` (section 10 de cette version). Les renvois « → Qn » du texte pointent ici.
+Tranchées le 25/11 sur la page de choix « Spec du kit NUI » : option A pour les 13 questions. Le contexte, les options écartées et leurs conséquences sont gardés dans la version de travail v3 (section 10), non publiée. Les renvois « → Qn » du texte pointent ici.
 
 | Question | Option retenue | Commentaire du mainteneur et suite donnée |
 |---|---|---|
@@ -2045,6 +2099,13 @@ Tranchées sur la page de décision du jalon 0 (réponses lues le 26/11), sans c
 Les choix par défaut du plan du jalon 0 s'appliquent sans changement : installation par npm 11.21.3 lancé par `npx` dans l'image de 2.9, dépôt local sans remote, copie neutre de cette spec, nom `omk_probe`, Alt gauche à la place de pma-voice, vue capot sautable, commandes par la console du serveur, valibot gardé en 1.4.2.
 
 Les quatre ajouts venus du plan du jalon 0 sont **acceptés** et restent dans cette spec : la forme de la sonde (8.7), S6 élargie à `IsNuiFocusKeepingInput()` et aux évènements `blur` et `focus` de la page, S9 élargie à `setImmediate` et `queueMicrotask` (le `defer` du SDK, 4.6), et le repli du validateur limité au cas d'un `safeParse` trop coûteux en jeu (4.4).
+
+
+### Page de suite du jalon 0 (26/11)
+
+| Question | Option retenue | Effet |
+|---|---|---|
+| Langue des demandes en jeu et des vérifications | tutoiement, à la place du vouvoiement de m-fivem-autonome | conventions de lecture (début du document) ; consignes et messages de la sonde (8.7) |
 
 ---
 
