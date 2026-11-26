@@ -27,7 +27,7 @@ const sides = ['page', 'client', 'server']
 const sideDomain = (side) => `resources/ui/src/${side}/domain/**/*.ts`
 const pureLayers = ['resources/ui/src/{protocol,shared}/**/*.ts', 'packages/ui/src/{contract,validation}/**/*.ts', 'packages/core/src/shared/**/*.ts']
 const pageCode = ['resources/ui/src/{page,protocol,shared}/**/*.ts', 'packages/ui/src/{contract,validation}/**/*.ts', 'packages/core/src/shared/**/*.ts']
-const projects = ['pure', 'test'].map((name) => `./tsconfig.${name}.json`).concat(['pure', 'client', 'server', 'page', 'test'].map((side) => `./${probe}/tsconfig.${side}.json`)).filter((file) => existsSync(new URL(file, import.meta.url)))
+const projects = ['pure', 'client', 'server', 'test', 'test.client', 'test.server'].map((name) => `./tsconfig.${name}.json`).concat(['pure', 'client', 'server', 'page', 'test'].map((side) => `./${probe}/tsconfig.${side}.json`)).filter((file) => existsSync(new URL(file, import.meta.url)))
 const nativeFiles = [`${probe}/src/client/infrastructure/**/*.ts`, `${probe}/src/client/checks/**/*.ts`, `${probe}/src/client/main.ts`, `${probe}/src/server/infrastructure/**/*.ts`, `${probe}/src/server/main.ts`, `${probe}/src/peer/**/*.ts`]
 
 export default defineConfig(
