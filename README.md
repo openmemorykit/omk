@@ -4,12 +4,12 @@ OMK is an open source FiveM suite written in TypeScript.
 
 ## Status
 
-Milestone 1: contract, validation, pure SDK and domains. Nothing is usable in game yet.
+Milestone 1: UI contract, validation, pure SDK and UI domains, on top of typed events, convars, commands and players. Nothing is usable in game yet.
 
 ## Layout
 
-- `packages/core`: contract, validation, pure SDK and domains
-- `packages/ui`: shared UI code
+- `packages/core`: typed network events, convars, commands, players, payload shape guard and test fakes
+- `packages/ui`: UI contract, validation, pure SDK and domains
 - `resources/ui`: UI resource
 - `probe/`: probe resource used to measure runtime behavior
 - `tools/`: build and typecheck scripts
@@ -37,12 +37,12 @@ OMK est une suite FiveM open source écrite en TypeScript.
 
 ## État
 
-Jalon 1 : contrat, validation, SDK pur et domaines. Rien n'est encore utilisable en jeu.
+Jalon 1 : contrat d'interface, validation, SDK pur et domaines d'interface, sur des évènements typés, convars, commandes et joueurs. Rien n'est encore utilisable en jeu.
 
 ## Arborescence
 
-- `packages/core` : contrat, validation, SDK pur et domaines
-- `packages/ui` : code d'interface partagé
+- `packages/core` : évènements réseau typés, convars, commandes, joueurs, garde de forme des données et faux de test
+- `packages/ui` : contrat d'interface, validation, SDK pur et domaines
 - `resources/ui` : ressource d'interface
 - `probe/` : ressource sonde servant à mesurer le comportement à l'exécution
 - `tools/` : scripts de construction et de vérification des types
