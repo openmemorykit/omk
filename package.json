@@ -7,7 +7,7 @@
   "scripts": {
     "lint": "eslint .",
     "typecheck": "node tools/typecheck.mjs",
-    "test": "vitest run",
+    "test": "vitest run --coverage",
     "check": "npm run lint && npm run typecheck && npm test && npm run check --workspaces --if-present"
   },
   "devDependencies": {
