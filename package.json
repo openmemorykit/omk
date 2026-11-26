@@ -8,13 +8,14 @@
   "scripts": {
     "lint": "eslint .",
     "typecheck": "node tools/typecheck.mjs",
-    "test": "vitest run",
+    "test": "vitest run --coverage",
     "check": "npm run lint && npm run typecheck && npm test && npm run check --workspaces --if-present"
   },
   "devDependencies": {
     "@citizenfx/client": "2.0.38781-1",
     "@citizenfx/server": "2.0.38781-1",
     "@eslint/js": "10.0.1",
+    "@vitest/coverage-v8": "5.1.1",
     "esbuild": "0.28.2",
     "eslint": "10.15.0",
     "eslint-plugin-compat": "7.0.2",

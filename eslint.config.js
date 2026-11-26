@@ -31,7 +31,7 @@ const projects = ['pure', 'client', 'server', 'test', 'test.client', 'test.serve
 const nativeFiles = [`${probe}/src/client/infrastructure/**/*.ts`, `${probe}/src/client/checks/**/*.ts`, `${probe}/src/client/main.ts`, `${probe}/src/server/infrastructure/**/*.ts`, `${probe}/src/server/main.ts`, `${probe}/src/peer/**/*.ts`]
 
 export default defineConfig(
-  { ignores: ['**/node_modules/', `${probe}/omk_probe*/`, '**/tools/', 'eslint.config.js', '**/vitest.config.ts', '**/test/guards/fixtures/**'] },
+  { ignores: ['**/node_modules/', '**/coverage/', `${probe}/omk_probe*/`, '**/tools/', 'eslint.config.js', '**/vitest.config.ts', '**/test/guards/fixtures/**'] },
   js.configs.recommended,
   ...tseslint.configs.recommendedTypeChecked,
   {
