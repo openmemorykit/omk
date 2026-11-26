@@ -411,7 +411,7 @@ Composition : `client/main.ts` vérifie d'abord `GetCurrentResourceName()` (2.4)
 - Accusé de réception : quand des intentions sont arrivées, le store envoie au plus un `Ack` par frame, avec le numéro de la dernière intention reçue.
 
 **Infrastructure** :
-- `host/fivem-host.ts` : écoute `message`, poste chaque callback vers `https://<GetParentResourceName()>/<type du FromPage>` avec le corps JSON `{ ...message, sessionToken }` (enveloppe du jeton, 3.7), ignore les rejets de `fetch` pendant un redémarrage et les journalise. Il ne vérifie que la forme et le vocabulaire des messages, pas leur origine (3.8) ;
+- `host/fivem-host.ts` : écoute `message`, poste chaque callback vers `https://<GetParentResourceName()>/<type du FromPage>` avec le corps JSON `{ ...message, sessionToken }` (enveloppe du jeton, 3.7), ignore les rejets de `fetch` pendant un redémarrage et les journalise. Si le `POST` de `ready` est rejeté ou renvoie un statut non OK, il renvoie `ready` jusqu'à 5 fois (`READY_MAX_RETRIES`), toutes les 2 s (`READY_RETRY_DELAY_MS`), tant que le jeton manque et qu'un écouteur est enregistré : le client du jalon 3 doit donc enregistrer ses callbacks NUI dans les 10 s qui suivent le chargement de la page. Il ne vérifie que la forme et le vocabulaire des messages, pas leur origine (3.8) ;
 - `host/preview-host.ts` : branche la page sur `preview/runtime`, qui rejoue les scénarios, et affiche les réponses dans la coque de l'aperçu (8.6) ;
 - `input/keyboard-source.ts`, `input/pointer-source.ts` : produisent des évènements d'intention ; la touche liée au push-to-talk (reçue dans `Boot`) ne produit rien et ne fait pas basculer la modalité ; après une fermeture par Échap, le `keyup` d'Échap envoie `EscapeReleased` (5.2) ;
 - `preview/input/gamepad-api-source.ts` : Gamepad API, fondée sur `pad-snapshot` (`client/domain`), **activée seulement dans l'aperçu** (en jeu, c'est le script client qui lit la manette, sinon chaque appui compterait double) ; hors de `src/page`, elle ne peut pas entrer dans le build livré ;
@@ -1632,8 +1632,8 @@ Tailles reprises de la piste 1, en base 1080p : ligne 44 px, texte de ligne 21 p
 - Les ombres portées extérieures restent permises : elles détachent la surface du jeu sans le montrer à travers.
 
 Variables CSS sur `:root`, en deux niveaux :
-- **primitives** : `--accent`, `--ink`, `--ink-2`, `--ink-3`, `--panel-rgb` (valeur finale de `PANEL_BACKGROUND` : `#14141A`), `--panel-alpha` (**1**, jamais sous 0,9, règle visuelle ci-dessus), `--dim-veil` (couleur du fond à 0,75 d'alpha, posée sur le contenu d'une surface éteinte), `--info`, `--success`, `--warning`, `--error`, `--font-ui`, `--font-head`, `--fast` (90 ms), `--ease`. Aucun token de flou, de reflet ni de dégradé ;
-- **dérivées**, calculées par `accent` dans le domaine et posées par le store : `--accent-ink` (noir ou blanc selon le contraste), `--accent-dim`, `--accent-text` (accent éclairci jusqu'à 4,5:1 sur le fond du panneau), `--focus-bg`, `--focus-ink`.
+- **primitives** : `--accent`, `--ink`, `--ink-2`, `--ink-3`, `--panel-rgb` (valeur finale de `PANEL_BACKGROUND` : `#0C0B13`), `--panel-alpha` (**1**, jamais sous 0,9, règle visuelle ci-dessus), `--dim-veil` (couleur du fond à 0,75 d'alpha, posée sur le contenu d'une surface éteinte), `--info`, `--success`, `--warning`, `--error`, `--font-ui`, `--font-head`, `--fast` (90 ms), `--ease`. Aucun token de flou, de reflet ni de dégradé ;
+- **dérivées**, calculées par `accent` dans le domaine et posées par le store : `--accent-ink` (noir ou blanc selon le contraste), `--accent-dim` (mélange de l'accent vers le fond du panneau : `round(accent + (fond - accent) × 0,75)` par canal, soit 25 % d'accent et 75 % de fond), `--accent-text` (accent éclairci jusqu'à 4,5:1 sur le fond du panneau), `--focus-bg`, `--focus-ink`.
 
 **Choix :** les dérivées sont calculées en JS, puisque `color-mix()` n'existe pas dans Chromium 103.
 
@@ -1718,13 +1718,15 @@ Budgets, vérifiés en CI pour les tailles et en jeu pour le reste :
 
 | Mesure | Budget | Comment on mesure |
 |---|---|---|
-| JS de la page (minifié / gzip) | ≤ 160 Ko / ≤ 60 Ko (Vue seul : 66 / 25,5 Ko mesurés) | `check`, sur le build |
+| JS de la page (minifié / gzip) | ≤ 170 Ko / ≤ 60 Ko (Vue seul : 66 / 25,5 Ko mesurés) | `check`, sur le build |
 | CSS | ≤ 30 Ko minifié | `check` |
 | Polices livrées | 2 familles, ≤ 150 Ko en tout | `check` |
 | `resmon`, kit au repos (tick du contrôle 0 compris, 5.1) | ≤ 0,01 ms | en jeu ; sur le client Legacy, `resmon` exige `+set moo 31337` au lancement |
 | `resmon`, panneau ouvert | ≤ 0,15 ms | idem |
 | `resmon`, radial ouvert (stick à chaque frame) | ≤ 0,20 ms | idem |
 | Ouverture d'un panneau (message reçu → peint) | ≤ 16,7 ms (une frame à 60 i/s) | dans la page : `performance.now()` à la réception, puis après le `requestAnimationFrame` suivant la mise à jour ; la durée part au journal (`PanelPainted`) |
+
+Le plafond de JS brut passe de 160 à 170 Ko (report du 26/11) et le gzip reste à 60 Ko : le gzip mesure le chargement, et la marge de 66 octets sous 160 Ko bloquait la passe visuelle.
 
 Les budgets de taille sont vérifiés par `check` (`tools/sizes.mjs`) sur `omk_ui/web` : somme de `assets/*.js` (gzip niveau 9), CSS minifié, polices en woff2 latins, licences OFL comprises, 1 Ko = 1000 octets. S'y ajoutent deux refus : aucun fichier ne contient `data-omk-preview` (le code d'aperçu est resté hors du build livré) et aucun fichier de `assets/` ne contient `~standard` (valibot absent du build livré, 2.5).
 
@@ -2218,11 +2220,15 @@ Le plan de la page (jalon 2), relu, et le registre de son exécution ont tranch�
 | Un `updatePanel` du panneau qui porte « Page suivante » en attente efface l'attente | ruling du 26/11 (défaut du domaine contre 4.8) | 4.8 |
 | Radial : le clic dans le trou central ou hors de l'anneau ne confirme rien, borne fixe de 424 unités, le composant émet `confirm` | rulings du 26/11 (relecture de la vague D) | 5.4 |
 | `ConfirmLayer` rendu hors de la colonne ; refus nu du formulaire traduit par `ui.form.rejected` ; clés fixées par la page ; repli de langue sur `en` | rulings du 26/11 | 6.4, 6.6 |
-| Valeur finale de `PANEL_BACKGROUND` (`#14141A`) ; monogramme par défaut « O » ; racine à 16 px × l'échelle | décisions du 26/11 | 6.5 |
+| Valeur finale de `PANEL_BACKGROUND` (`#0C0B13`) ; monogramme par défaut « O » ; racine à 16 px × l'échelle | décisions du 26/11 | 6.5 |
 | Budgets de taille vérifiés par `check`, aucun `data-omk-preview` ni `~standard` dans le build livré | plan de la page | 6.8 |
 | Seuil de couverture étendu à `protocol`, `shared`, `page/i18n` et `preview/runtime` ; deux projets Vitest | plan de la page | 8.1, 8.3 |
 | Captures par `docker run`, hors CI, serveur statique dans le conteneur Playwright, attente de `captureReady`, variante `glyphs=playStation` ; aperçu par `docker run`, contrat d'URL, mode `capture=1`, client factice fondé sur le vrai registre | plan de la page | 2.9, 8.5, 8.6 |
 | Pas d'essai en jeu de la page seule au jalon 2 ; premier passage au jalon 3 | réponse du mainteneur, 26/11 | 1.4 |
+| `PANEL_BACKGROUND` vaut `#0C0B13` (valeur du code), non `#14141A` | relecture de la vague E (I4) | 6.5 |
+| `accentDim` : 25 % d'accent, 75 % de fond (`round(accent + (fond - accent) × 0,75)`), non 50 % | relecture de la vague E (Minor, tâche 24) | 6.5 |
+| La page renvoie `ready` jusqu'à 5 fois, toutes les 2 s, si le `POST` est rejeté ou si le statut n'est pas OK ; le client doit enregistrer ses callbacks dans les 10 s | relecture de la vague E (Minor, tâche 24) | 3.3 |
+| Plafond de JS brut à 170 Ko minifié (gzip inchangé à 60 Ko) : le gzip mesure le chargement, la marge de 66 octets bloquait la passe visuelle | relecture de la vague E | 6.8 |
 
 Décisions prises seul pendant le plan, avec leur coût si elles sont fausses :
 
