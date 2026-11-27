@@ -1489,7 +1489,7 @@ L'invite vit en mode `Idle`, sans focus NUI : le joueur doit pouvoir bouger.
 - Au clavier, une commande à deux états `+omk_ui_interact` / `-omk_ui_interact`, touche E. Suggestions de chat retirées comme en 5.1.
 - À la manette, la croix droite, celle d'`INPUT_CONTEXT` (51, E / croix droite), convention de GTA pour les actions de contexte (→ Q11), est lue directement (décision 3-A du 26/11) : tant qu'une invite est affichée, `PumpInputs` tourne déjà et relève le contrôle 51, seulement en modalité manette (au clavier, 51 est aussi E, que la commande couvre). La lecture de `d0:51` est relevée à la manette Xbox seulement (S8). La liaison secondaire `~!` sur `PAD_DIGITALBUTTON` `LRIGHT_INDEX` est retirée : relevé (S8), elle ne s'est pas déclenchée (même réserve qu'en 5.1 sur une liaison déjà enregistrée), et `PAD_DIGITALBUTTONANY` `LRIGHT_INDEX` part aussi sur LB et RB.
 - Le script client fait avancer `hold-prompt` avec son horloge. Il envoie à la page seulement `PromptProgress { promptId, state, holdMs }` au début, à l'annulation et à la fin. La page anime l'anneau par une transition CSS de `holdMs` : aucun message par frame.
-- Relâcher avant la fin annule (l'anneau se vide en 80 ms). Arriver au bout envoie `PromptCompleted` au propriétaire, puis l'anneau passe au ton succès 300 ms.
+- Relâcher avant la fin annule (l'anneau se vide d'un coup, sans recul animé ; le recul animé est renvoyé au jalon 3). Arriver au bout envoie `PromptCompleted` au propriétaire, puis l'anneau passe au ton succès 300 ms.
 - Une seule invite visible à la fois : la dernière montrée gagne, les autres attendent dans une pile (4 par ressource au plus).
 - La touche liée au clavier est lue comme en 5.1 pour la légende ; la croix droite y est une constante.
 
@@ -1611,13 +1611,13 @@ Formulaire :
 | `ToggleSwitch` | marche, arrêt, focalisé dans les deux cas |
 | `TextValue` | vide (texte d'exemple en italique), rempli (tronqué avec points de suspension), focalisé |
 | `SectionHeader` | normal |
-| `VirtualKeyboard` | couches lettres / accents et chiffres / symboles, majuscule active, touche focalisée, compteur « 12 / 40 » qui passe en avertissement à la limite, aperçu avec curseur |
-| `ConfirmLayer` | normal, danger, choix focalisé ; rendu hors de la colonne, pour rester visible quand la confirmation est seule |
+| `VirtualKeyboard` | couches lettres / accents et chiffres / symboles, majuscule active, touche focalisée, compteur « 12 / 40 » qui passe en avertissement à la limite, aperçu avec curseur ; Majuscule, Effacer et le changement de couche sont des icônes (Lucide) |
+| `ConfirmLayer` | normal, danger, choix focalisé ; rendu dans le calque de la colonne quand un panneau existe, hors de la colonne seulement quand la confirmation est seule, pour rester visible |
 | `FormSubmitRow` | prêt, « N champs à corriger », en attente, refusé avec message (à défaut de message, le texte traduit `ui.form.rejected`) |
 | `KeyLegend` | entrées selon le contexte, glyphes clavier + Xbox, clavier + PlayStation, modalité active mise en avant |
 | `Glyph` | touche clavier (libellé lu en jeu, repli si `b_`), boutons de façade Xbox (A B X Y) et PlayStation (formes dessinées en SVG), gâchettes, croix, sticks, View/Create, Menu/Options. Dessinés en CSS/SVG, aucune image de marque. |
-| `ToastStack` | 4 tons, entrée (90 ms), sortie (80 ms), pile pleine, file en attente |
-| `HoldPrompt` | appui simple, maintien en cours (anneau), annulé (anneau qui se vide), terminé |
+| `ToastStack` | 4 tons, entrée animée (90 ms), sortie sans animation (`TransitionGroup` retiré pour le budget de JS), pile pleine, file en attente |
+| `HoldPrompt` | appui simple, maintien en cours (anneau), annulé (anneau qui se vide d'un coup, sans recul animé), terminé |
 
 Durée des notifications par ton (→ D23) : 5 s pour info et succès, 8 s pour avertissement et erreur, réglable de 2 à 15 s par notification.
 
@@ -1734,7 +1734,7 @@ Règles :
 - règle visuelle de 6.5 (Q10) : aucun `backdrop-filter` ni `filter: blur()`, aucun dégradé sur une surface, fonds à `--panel-alpha` (1, jamais sous 0,9) ;
 - animations sur `opacity` et `transform` seulement, toutes sous 120 ms ;
 - page au repos : rien de visible → racine en `display: none`, aucun minuteur ni `requestAnimationFrame` actif ;
-- panneau à hauteur fixe (10 lignes de 44 px × échelle) ; `contain: layout paint` sur la colonne, le radial et la pile de notifications ;
+- colonne rétractée à la taille de son calque (clavier, confirmation), non à une hauteur fixe (choix du mainteneur au contrôle visuel 2) ; `contain: layout paint` sur la colonne et le radial, `contain: layout` seul sur la pile de notifications (ombres non coupées) ;
 - longues listes (jusqu'à 1 000 éléments) : seules les lignes de la fenêtre visible, plus 10 de part et d'autre, sont dans le DOM ;
 - `v-for` par identifiant d'élément ; descripteurs en `shallowRef` ;
 - vecteur du stick : au plus un message par frame, seulement au changement (5.3) ;
@@ -2219,7 +2219,7 @@ Le plan de la page (jalon 2), relu, et le registre de son exécution ont tranch�
 | L'hôte de la page ne vérifie pas l'origine des messages | décision prise seule (coût : injection depuis une fenêtre de la même page) | 3.8 |
 | Un `updatePanel` du panneau qui porte « Page suivante » en attente efface l'attente | ruling du 26/11 (défaut du domaine contre 4.8) | 4.8 |
 | Radial : le clic dans le trou central ou hors de l'anneau ne confirme rien, borne fixe de 424 unités, le composant émet `confirm` | rulings du 26/11 (relecture de la vague D) | 5.4 |
-| `ConfirmLayer` rendu hors de la colonne ; refus nu du formulaire traduit par `ui.form.rejected` ; clés fixées par la page ; repli de langue sur `en` | rulings du 26/11 | 6.4, 6.6 |
+| `ConfirmLayer` rendu hors de la colonne seulement quand elle est seule, dans le calque de la colonne sinon ; refus nu du formulaire traduit par `ui.form.rejected` ; clés fixées par la page ; repli de langue sur `en` | rulings du 26/11 | 6.4, 6.6 |
 | Valeur finale de `PANEL_BACKGROUND` (`#0C0B13`) ; monogramme par défaut « O » ; racine à 16 px × l'échelle | décisions du 26/11 | 6.5 |
 | Budgets de taille vérifiés par `check`, aucun `data-omk-preview` ni `~standard` dans le build livré | plan de la page | 6.8 |
 | Seuil de couverture étendu à `protocol`, `shared`, `page/i18n` et `preview/runtime` ; deux projets Vitest | plan de la page | 8.1, 8.3 |
@@ -2229,6 +2229,11 @@ Le plan de la page (jalon 2), relu, et le registre de son exécution ont tranch�
 | `accentDim` : 25 % d'accent, 75 % de fond (`round(accent + (fond - accent) × 0,75)`), non 50 % | relecture de la vague E (Minor, tâche 24) | 6.5 |
 | La page renvoie `ready` jusqu'à 5 fois, toutes les 2 s, si le `POST` est rejeté ou si le statut n'est pas OK ; le client doit enregistrer ses callbacks dans les 10 s | relecture de la vague E (Minor, tâche 24) | 3.3 |
 | Plafond de JS brut à 170 Ko minifié (gzip inchangé à 60 Ko) : le gzip mesure le chargement, la marge de 66 octets bloquait la passe visuelle | relecture de la vague E | 6.8 |
+| `ToastStack` : sortie non animée (`TransitionGroup` retiré pour le budget de JS), entrée toujours animée | tâche 25 de la page, relecture finale (M3) | 6.4 |
+| Anneau annulé de `HoldPrompt` : il se vide d'un coup, recul animé renvoyé au jalon 3 | tâche 25 de la page, relecture finale (M3) | 5.8, 6.4 |
+| Colonne rétractée à la taille du calque (clavier, confirmation) au lieu d'une hauteur fixe ; `contain: layout` seul sur la pile de notifications | choix du mainteneur au contrôle visuel 2 | 6.8 |
+| `ConfirmLayer` rendue dans le calque de la colonne quand un panneau existe, hors colonne seulement quand elle est seule | tâche 25 de la page, relecture finale (M3) | 6.4 |
+| Clavier virtuel : Majuscule, Effacer et changement de couche en icônes (Lucide) | choix du mainteneur au contrôle visuel 2 | 6.4 |
 
 Décisions prises seul pendant le plan, avec leur coût si elles sont fausses :
 
