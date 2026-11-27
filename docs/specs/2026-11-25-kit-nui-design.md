@@ -1619,6 +1619,8 @@ Formulaire :
 | `ToastStack` | 4 tons, entrée animée (90 ms), sortie sans animation (`TransitionGroup` retiré pour le budget de JS), pile pleine, file en attente |
 | `HoldPrompt` | appui simple, maintien en cours (anneau), annulé (anneau qui se vide d'un coup, sans recul animé), terminé |
 
+**Radial pendant une confirmation seule.** Si le radial s'ouvre pendant qu'une confirmation est seule (sans panneau), seul le radial est dessiné. La confirmation ne se montre pas tant que le radial est ouvert et revient à sa fermeture. Ni l'ouverture ni la fermeture du radial n'envoient de réponse : la confirmation reste en attente. Elle ne reçoit son `ConfirmAnswered(false)` qu'à sa destruction (règle « Confirmation détruite » des réponses).
+
 Durée des notifications par ton (→ D23) : 5 s pour info et succès, 8 s pour avertissement et erreur, réglable de 2 à 15 s par notification.
 
 Tailles reprises de la piste 1, en base 1080p : ligne 44 px, texte de ligne 21 px, texte secondaire 18 px, **plus petit texte 18 px** (légende, compteurs, badges ; 16 px sur la maquette) (→ Q5) ; colonne 480 px à 72 px du bord ; radial de la piste 2 (trou 132, anneau 140 à 318, sous-anneau 330 à 424), mais avec les durées de la piste 1 : la piste 2 utilisait des ressorts de 200 à 240 ms et un plancher de texte à 15 px, ramenés ici à moins de 120 ms et 18 px.
@@ -1653,7 +1655,7 @@ Config serveur (`config.lua`, validée au démarrage des deux côtés par `share
 | `input.cameraSkippedModes` | liste parmi 0, 1, 2, 4 | vide |
 | `trace.onStart` | `true`, `false` | `false` |
 
-Le logo est rendu par `<img>`, où un SVG n'exécute aucun script ; la v1 n'accepte que png et webp pour ne pas avoir à le garantir ailleurs.
+Le logo est rendu par `<img>`, où un SVG n'exécute aucun script ; la v1 n'accepte que png et webp pour ne pas avoir à le garantir ailleurs. La page charge le logo depuis `../branding/<fichier>` : le dossier `branding/` est celui du dossier livré, exposé par `fxmanifest.lua` (2.4). Le schéma de `theme.logo` n'accepte qu'un nom de fichier nu, sans sous-dossier.
 
 **Échelle** (→ Q5). La règle « échelle jamais sous 0,8 » s'applique au **produit final**, et le plus petit texte fait au moins 16 px en 1080p :
 
@@ -2234,6 +2236,8 @@ Le plan de la page (jalon 2), relu, et le registre de son exécution ont tranch�
 | Colonne rétractée à la taille du calque (clavier, confirmation) au lieu d'une hauteur fixe ; `contain: layout` seul sur la pile de notifications | choix du mainteneur au contrôle visuel 2 | 6.8 |
 | `ConfirmLayer` rendue dans le calque de la colonne quand un panneau existe, hors colonne seulement quand elle est seule | tâche 25 de la page, relecture finale (M3) | 6.4 |
 | Clavier virtuel : Majuscule, Effacer et changement de couche en icônes (Lucide) | choix du mainteneur au contrôle visuel 2 | 6.4 |
+| Logo chargé depuis `../branding/<fichier>` (nom de fichier nu, dossier livré `branding/`, exposé par `fxmanifest.lua`) | relecture finale | 6.5 |
+| Radial ouvert pendant une confirmation seule : seul le radial est dessiné, la confirmation revient à sa fermeture sans réponse, `ConfirmAnswered(false)` seulement à sa destruction | relecture finale | 6.4 |
 
 Décisions prises seul pendant le plan, avec leur coût si elles sont fausses :
 
