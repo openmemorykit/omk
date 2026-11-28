@@ -1,6 +1,6 @@
 # Kit d'interface NUI : spécification de conception
 
-Date : 25/11/2026. Statut : **validée par le mainteneur le 25/11**, sur la page de choix « Spec du kit NUI » : les 8 sections « ok » sans commentaire, les 13 questions tranchées (option A partout, section 10), aucune des 28 décisions de la section 9 contestée. Les commentaires de Q8 et de Q10 sont intégrés (1.3, 1.4, 5.2, 6.3, 6.5, 6.8, 8.1, 8.4, 8.5). La forme de la sonde et les questions S6 et S9 sont précisées par le plan du jalon 0 (8.7) ; ces ajouts et les décisions du jalon 0 sont acceptés le 25/11 (section 10). Le tutoiement des demandes en jeu est décidé le 26/11 (section 10, « Page de suite du jalon 0 »). Les versions de travail antérieures (v2 et v3) ne sont pas publiées. Le kit n'est pas codé ; le jalon 0 a son plan (document de travail, non publié). La sonde a tourné en jeu le 26/11 : ses résultats sont reportés dans les sections touchées et résumés en 8.7 (« Résultats du jalon 0 »). Les quatre points qu'elle laissait à trancher l'ont été le 26/11 (section 10, « Fin du jalon 0 ») ; la session complémentaire de la sonde (26/11) a conclu la mesure du coût de `safeParse` dans le V8 du jeu (4.4, D24) et rendu un verdict partiel sur l'essai de 249 avec `keepInput` à `false` (5.2) : la touche N arrive au jeu en modalité clavier, pas en modalité manette (le 249 n'est passé que lorsque le clavier était la dernière entrée et venait de N), et la transmission de la voix n'a pas pu être jugée. Ce point reste un écart ouvert, à vérifier avec le chat vocal actif (8.7). La page Vue du jalon 2 (26/11) a tranché des écarts avec cette spec : ils sont reportés dans les sections touchées et résumés en section 10 (« Plan du jalon 2 : reports »).
+Date : 25/11/2026. Statut : **validée par le mainteneur le 25/11**, sur la page de choix « Spec du kit NUI » : les 8 sections « ok » sans commentaire, les 13 questions tranchées (option A partout, section 10), aucune des 28 décisions de la section 9 contestée. Les commentaires de Q8 et de Q10 sont intégrés (1.3, 1.4, 5.2, 6.3, 6.5, 6.8, 8.1, 8.4, 8.5). La forme de la sonde et les questions S6 et S9 sont précisées par le plan du jalon 0 (8.7) ; ces ajouts et les décisions du jalon 0 sont acceptés le 25/11 (section 10). Le tutoiement des demandes en jeu est décidé le 26/11 (section 10, « Page de suite du jalon 0 »). Les versions de travail antérieures (v2 et v3) ne sont pas publiées. Le jalon 3 (script client et script serveur de `omk_ui`, adaptateurs testés par faux globaux) est codé et la ressource a passé sa première session en jeu le 28/11 (8.8, « Résultats de la session du 28/11 ») : ses écarts avec cette spec sont reportés dans les sections touchées et résumés en section 10 (« Plan du jalon 3 : reports ») ; le jalon 0 a son plan (document de travail, non publié). La sonde a tourné en jeu le 26/11 : ses résultats sont reportés dans les sections touchées et résumés en 8.7 (« Résultats du jalon 0 »). Les quatre points qu'elle laissait à trancher l'ont été le 26/11 (section 10, « Fin du jalon 0 ») ; la session complémentaire de la sonde (26/11) a conclu la mesure du coût de `safeParse` dans le V8 du jeu (4.4, D24) et rendu un verdict partiel sur l'essai de 249 avec `keepInput` à `false` (5.2) : la touche N arrive au jeu en modalité clavier, pas en modalité manette (le 249 n'est passé que lorsque le clavier était la dernière entrée et venait de N), et la transmission de la voix n'a pas pu être jugée. Ce point reste un écart ouvert, à vérifier avec le chat vocal actif (8.7). La page Vue du jalon 2 (26/11) a tranché des écarts avec cette spec : ils sont reportés dans les sections touchées et résumés en section 10 (« Plan du jalon 2 : reports »).
 Nom choisi le 25/11 : OMK (Open Memory Kit), soit `omk` partout (ressource `omk_ui`, paquets `@openmemorykit/core` et `@openmemorykit/ui`).
 
 Sources des décisions déjà prises (non rediscutées ici) :
@@ -78,13 +78,15 @@ Hors v1 depuis le départ :
 0. **Ressource sonde** jetable (8.7) : elle établit les faits FiveM dont dépend le domaine (focus et `keepInput`, manette avec le focus, menu pause, caméra au relâchement de Back, portée de `IsNuiFocused`, niveau ES et coût de validation dans le V8 client, appels entre ressources, rechargement de la page, gestionnaire Lua qui cède la main). Ses réponses sont reportées dans cette spec avant la première ligne du kit (→ D30) : fait le 26/11 (8.7, « Résultats du jalon 0 »). Les quatre points à trancher l'ont été le 26/11 (section 10) ; la session complémentaire du 26/11 a conclu la mesure de `safeParse` ; l'essai de la voix reste un écart ouvert (8.7).
 1. Dépôt, outillage, `@openmemorykit/ui` (schémas, normalisation, SDK pur), `@openmemorykit/core` et domaines, en TDD.
 2. Page Vue dans l'aperçu navigateur, avec les scénarios de la whitelist et les captures.
-3. Client et serveur de `omk_ui` (entrées, focus, registre, journal, commandes), adaptateurs testés par faux globaux.
+3. Client et serveur de `omk_ui` (entrées, focus, registre, journal, commandes), adaptateurs testés par faux globaux. Fait côté code le 27/11 et vérifié en jeu le 28/11 sur le serveur de dev, avec les démos de 7.3 (8.8, « Résultats de la session du 28/11 ») : 22 points validés, la voix non jugée ; les écarts restants sont renvoyés au jalon 5 (section 10, « Plan du jalon 3 : reports »).
 4. Adaptateur FiveM du SDK TS, SDK Lua.
-5. Vérifications en jeu (8.8), puis branchement de la whitelist.
+5. Vérifications en jeu (8.8), puis branchement de la whitelist. La part de 8.8 qui n'exige ni ressource consommatrice ni second joueur est faite au jalon 3 ; le reste (consommateur, voix, résolutions, `resmon`, minuteurs d'expiration, journal d'un second joueur) est au jalon 5.
 
 Précision du 26/11 (plan du jalon 1) : les domaines purs du client, du serveur et de la page (`client/domain`, `server/domain`, `page/domain`, avec `protocol` et `shared`) font partie du jalon 1 ; le jalon 3 ne fait plus que les adaptateurs et le câblage (application, infrastructure, `main.ts`).
 
 Précision du 26/11 (plan du jalon 2) : le découpage en un dépôt par paquet et par ressource précède la page ; la page n'est pas essayée en jeu au jalon 2, faute de script client pour lui envoyer un `Boot` : son premier passage en jeu est au jalon 3.
+
+Précision du 28/11 (plan du jalon 3) : la session en jeu a lieu au jalon 3, avec les démos de 7.3 rejouées par le vrai script client, sans ressource consommatrice. Les points de 8.8 qui demandent une ressource consommatrice ou un second joueur restent au jalon 5.
 
 Après la v1 : la marche à pied avec un panneau ouvert (Q8, option D : A plus la marche, la croix seule pour naviguer, blocage sélectif des contrôles, légende adaptée), une fois la sonde et les vérifications de 8.8 passées.
 
@@ -190,7 +192,7 @@ omk_ui/
 ├─ locales/{fr,en}.json
 ├─ locales/overrides/         surcharges du serveur, conservées aux mises à jour (6.6)
 ├─ branding/                  logo du serveur
-├─ dist/{client.js,server.js} produits par esbuild
+├─ dist/{client.js,server.js} produits par esbuild, non versionnés
 └─ web/                       produit par Vite, non versionné (index.html, assets/, fonts/ avec les licences OFL)
 ```
 
@@ -200,11 +202,13 @@ Manifeste, dans l'ordre :
 - `client_scripts { 'client/config_export.lua', 'dist/client.js' }` ;
 - `server_scripts { 'server/config_export.lua', 'dist/server.js' }` ;
 - `ui_page 'web/index.html'` ;
-- `files { 'web/index.html', 'web/assets/*', 'web/fonts/*', 'locales/*.json', 'locales/overrides/*.json', 'branding/*', 'lib/client.lua' }`.
+- `files { 'web/index.html', 'web/assets/*', 'web/fonts/*', 'locales/*.json', 'locales/overrides/*.json', 'branding/*', 'lib/client.lua' }`. `lib/client.lua` n'y entre qu'avec le SDK Lua (jalon 4) : le manifeste de 0.3.0 ne le liste pas.
 
 Rappel (relecture décision 2) : chaque fichier de `files` est téléchargé par chaque joueur, mis en cache, puis lu localement. Toute police ou image ajoutée pèse sur tous les joueurs du serveur.
 
 `web/` n'est pas versionné : il est produit par `build`, et la ressource se livre par l'archive `omk_ui-<version>.zip` (dossier `omk_ui/` plus `LICENSE` et `THIRD_PARTY.md`, 2.5). Un serveur qui clone le dépôt doit lancer le build ; le README le dit. Les licences OFL des polices sont livrées dans `web/fonts/`.
+
+`dist/` n'est pas versionné non plus (report du jalon 3) : `build` produit `dist/client.js` et `dist/server.js` (2.5), l'archive les livre et `omk_ui/dist/` est ignoré par git. Un serveur qui clone le dépôt lance le build. `release` refuse une archive sans `dist/client.js`, sans `dist/server.js`, sans `config.lua` ou sans l'un des deux `config_export.lua`.
 
 Au démarrage, le script client et le script serveur vérifient `GetCurrentResourceName() === 'omk_ui'`. Sinon, ils journalisent un refus clair et n'enregistrent rien : sous un autre nom de dossier, tous les contrôles d'appelant (`GetInvokingResource() === 'omk_ui'`) échoueraient en silence (3.8).
 
@@ -213,19 +217,21 @@ Au démarrage, le script client et le script serveur vérifient `GetCurrentResou
 | Cible | Outil | Réglages |
 |---|---|---|
 | Script client (jalon 3) | esbuild | entrée `src/client/main.ts`, `format: 'iife'`, `platform: 'neutral'`, `target: 'es2020'`, sortie `omk_ui/dist/client.js` ; valibot y est inclus (2,6 Ko gzip mesurés, 4.4) |
-| Script serveur (jalon 3) | esbuild | entrée `src/server/main.ts`, `format: 'cjs'`, `platform: 'node'`, `target: 'es2020'`, sortie `omk_ui/dist/server.js` |
+| Script serveur (jalon 3) | esbuild | entrée `src/server/main.ts`, `format: 'iife'`, `platform: 'node'`, `target: 'es2020'`, sortie `omk_ui/dist/server.js`. Le plan retenait `cjs` ; le premier déploiement l'a démenti (8.8, « Résultats de la session du 28/11 ») : un bundle `cjs` déclare ses noms minifiés au niveau global, ils entrent en collision avec ceux des natives JS de FiveM et la ressource ne démarre pas (`Identifier '_s' has already been declared`). Le serveur est construit en `iife` comme le client |
 | Page | Vite 8 + `@vitejs/plugin-vue` | `build.target: 'chrome103'`, `base: './'` (la page est servie en `https://cfx-nui-omk_ui/web/index.html`), `outDir: 'omk_ui/web'`, `assetsDir: 'assets'`, noms hachés (le manifeste prend `web/assets/*`), `build.cssTarget` non posé (il suit `target`), `emptyOutDir: true`, `publicDir: '.public'`. Vite 8 : `build.rolldownOptions`, pas `rollupOptions` |
-| Vue et arbre secoué | `define`, `treeshake` | `define` : `__VUE_OPTIONS_API__`, `__VUE_PROD_DEVTOOLS__` et `__VUE_PROD_HYDRATION_MISMATCH_DETAILS__` à `false`. `build.rolldownOptions.treeshake.moduleSideEffects` à `false` pour `@openmemorykit/*` et `src/shared/**` : les paquets du contrat construisent des schémas valibot au niveau du module sans déclarer `sideEffects: false`, et valibot doit rester hors du build livré (la page ne valide pas). Poser `sideEffects: false` dans `omk-core` et `omk-ui-sdk` est prévu à leur prochaine étiquette (jalon 3) |
+| Vue et arbre secoué | `define`, `treeshake` | `define` : `__VUE_OPTIONS_API__`, `__VUE_PROD_DEVTOOLS__` et `__VUE_PROD_HYDRATION_MISMATCH_DETAILS__` à `false`. `build.rolldownOptions.treeshake.moduleSideEffects` à `false` pour `@openmemorykit/*` et `src/shared/**` : les paquets du contrat construisent des schémas valibot au niveau du module sans déclarer `sideEffects: false`, et valibot doit rester hors du build livré (la page ne valide pas). `sideEffects: false` est posé dans `omk-core` et `omk-ui-sdk` depuis leur étiquette `v0.2.0` (jalon 3) |
 | Polices | `tools/fonts.mjs` | copie les `woff2` latins des 2 `@fontsource/*` retenus, avec leurs licences OFL, dans `.public/fonts/` (le `publicDir` de Vite) ; lancé avant `build`, `build:preview` et `dev:preview` ; le build les met dans `web/fonts/` |
 | Aperçu | Vite, mode `preview` | `outDir: '.preview-dist'`, constante `__OMK_PREVIEW__` à `true` (à `false` sinon) : le code d'aperçu n'entre jamais dans `omk_ui/web` ; `npm run build:preview` et `npm run dev:preview` |
-| Version | `tools/version.mjs` | `--write` copie la version de `package.json` dans `fxmanifest.lua` ; sans option, l'outil vérifie qu'elles sont égales (dans `check`). L'écriture dans le bundle client, pour `omk_ui version`, vient avec les scripts esbuild (jalon 3) |
-| Livraison | `tools/release.mjs`, `tools/zip.mjs` | archive `release/omk_ui-<version>.zip` du dossier livré, avec `LICENSE` et `THIRD_PARTY.md`, après `check` ; écrivain zip sans dépendance (deflate et crc32 de Node 22), que le test relit avec `unzip` |
+| Version | `tools/version.mjs` | `--write` copie la version de `package.json` dans `fxmanifest.lua` ; sans option, l'outil vérifie qu'elles sont égales (dans `check`). La version entre dans les deux scripts, pour `omk_ui version`, par `define` : `__OMK_VERSION__`, lue dans `package.json` au build par `tools/scripts.mjs` et jamais écrite ailleurs ; seuls les `main.ts` la lisent et la passent à la couche application |
+| Livraison | `tools/release.mjs`, `tools/zip.mjs` | archive `release/omk_ui-<version>.zip` du dossier livré (`fxmanifest.lua`, `config.lua`, les deux `config_export.lua`, `dist/`, `web/`, `locales/`, `branding/`), avec `LICENSE` et `THIRD_PARTY.md`, après `check` ; la liste des entrées est fermée et une archive sans les scripts de `dist/` est refusée ; écrivain zip sans dépendance (deflate et crc32 de Node 22), que le test relit avec `unzip` |
 
 esbuild ne transforme que la syntaxe : il ne remplace aucune API absente. C'est `lib` (2.6) qui protège des API trop récentes.
 
-Scripts de `omk_ui` : `lint`, `typecheck`, `test`, `build`, `build:preview`, `dev:preview`, `sizes`, `css-guard`, `release`, `check` (= lint + typecheck + test + build + `tools/sizes.mjs` pour les budgets de 6.8 + `tools/css-guard.mjs` pour 8.4 + `tools/version.mjs`). Les captures (8.5) se lancent à part, par `docker run`, hors `check` et hors CI.
+**Build des scripts (jalon 3).** `tools/scripts.mjs` construit les deux scripts avec `bundle` et `minify`. Tout avertissement d'esbuild fait échouer le build (notamment `commonjs-variable-in-esm`). `define` pose `__OMK_VERSION__` et `__OMK_PREVIEW__` (à `false`), déclarés pour `tsc` dans `src/build-globals.d.ts`. Les adaptateurs atteignent `exports` par `globalThis` typé, jamais par l'identifiant nu, qu'esbuild peut réécrire. Aucun plafond de taille n'est posé sur `dist/client.js` et `dist/server.js` en 0.3.0 : les tailles sont mesurées, et le plafond est posé au jalon 5 avec le coût au repos (8.8, point 24).
 
-`omk_ui/web/`, `.public/`, `.preview-dist/`, `test/captures/` et `release/` sont ignorés par git.
+Scripts de `omk_ui` : `lint`, `typecheck`, `test`, `build` (la page, puis `build:scripts`), `build:scripts` (`dist/`), `build:preview`, `dev:preview`, `sizes`, `css-guard`, `release`, `export-build <destination>` (copie le dossier livré), `check` (= lint + typecheck + test + build + `tools/sizes.mjs` pour les budgets de 6.8 + `tools/css-guard.mjs` pour 8.4 + `tools/version.mjs`). Les captures (8.5) se lancent à part, par `docker run`, hors `check` et hors CI.
+
+`omk_ui/web/`, `omk_ui/dist/`, `.public/`, `.preview-dist/`, `test/captures/` et `release/` sont ignorés par git.
 
 ### 2.6 `tsconfig` par côté et par couche
 
@@ -240,15 +246,17 @@ Scripts de `omk_ui` : `lint`, `typecheck`, `test`, `build`, `build:preview`, `de
 | Fichier | Inclut | Types | Lib |
 |---|---|---|---|
 | `tsconfig.pure.json` | `client/domain`, `client/application`, `server/domain`, `server/application`, `page/domain`, `page/application`, `page/i18n` (avec `resolveJsonModule` pour les types de `fr.json`), `protocol`, `shared/config`, `shared/rate-limit`, `preview/scenarios`, `preview/runtime` ; les scénarios sont compilés dans le client au jalon 3 (7.3) | aucun (`@citizenfx` exclu) | ES2020 sans DOM |
-| `tsconfig.client.json`, `tsconfig.server.json` (jalon 3) | `client/**` ou `server/**`, avec `protocol`, `shared/config`, `shared/rate-limit` | `@citizenfx/client` ou `/server` | ES2020 |
+| `tsconfig.client.json`, `tsconfig.server.json` | `client` ou `server`, avec `protocol` et `shared` ; côté client aussi `preview/scenarios` et `preview/runtime` (les démos de 7.3) ; `src/build-globals.d.ts` des deux côtés | `@citizenfx/client` ou `/server` | ES2020 |
 | `tsconfig.page.json` | `src/**/*.vue`, `src/page/**`, `src/protocol/**`, `src/shared/**`, `preview/**`, `src/env.d.ts` ; vérifié par `vue-tsc` | `vite/client` | ES2022 + DOM |
-| `tsconfig.test.json` | tests du code pur ; exclut `test/page/{components,infrastructure,composition}/**` et `test/preview/shell/**` (tsc) | aucun | ES2022 + DOM |
+| `tsconfig.test.json` | tests du code pur ; exclut `test/{client,server}/{infrastructure,composition}/**`, `test/page/{components,infrastructure,composition}/**` et `test/preview/shell/**` (tsc) | aucun | ES2022 + DOM |
 | `tsconfig.test.page.json` | tests de composants, d'infrastructure, de composition et de la coque de l'aperçu (`vue-tsc`) | aucun | ES2022 + DOM |
-| `tsconfig.test.client.json`, `tsconfig.test.server.json` (jalon 3) | tests des adaptateurs d'un côté (8.2) | `@citizenfx` de ce côté | ES2020 |
+| `tsconfig.test.client.json`, `tsconfig.test.server.json` | tests d'infrastructure et de composition d'un côté, `test/{client,server}/{infrastructure,composition}` (8.2) | `@citizenfx` de ce côté | ES2020 |
 
 `src/env.d.ts` déclare les modules `*.vue`. Le programme du SDK FiveM (`sdk/fivem`, `@citizenfx/client`) et ses tests sont dans `omk-ui-sdk`, ceux de `core` dans `omk-core`, chacun avec ses propres `tsconfig`.
 
 `tools/typecheck.mjs` lance `tsc` sur chaque programme sauf la page et ses tests, et `vue-tsc` sur `tsconfig.page.json` et `tsconfig.test.page.json`. Les deux paquets `@citizenfx` déclarent les mêmes globales : jamais dans le même programme.
+
+Depuis le jalon 3, `tools/typecheck.mjs` lance huit programmes (`pure`, `test`, `client`, `server`, `test.client`, `test.server`, `page`, `test.page`). C'est `tsc` sur le programme pur, où `application` n'a aucun type `@citizenfx`, qui refuse un appel de native dans la couche application : ESLint ne le voit pas. Dans le code compilé dans le client (`client`, `protocol`, `shared`, `preview/scenarios`, `preview/runtime`), ESLint refuse `structuredClone`, `queueMicrotask` et `performance.now` ; `Date.now` est refusé dans `domain` et `application` des deux côtés, l'horloge étant `GetGameTimer` par le port `Clock` ; `Object.hasOwn` n'étant pas dans `lib` ES2020, ce code lit `hasOwnKey` de `@openmemorykit/core/shared`.
 
 Un import vers `infrastructure` depuis le domaine serait suivi par `tsc` et compilerait si le fichier n'utilise aucune native. Les règles ESLint `no-restricted-imports` (natives d'ESLint, sans greffon) ferment ce trou :
 - `*/domain/**` n'importe que `domain`, `@openmemorykit/ui/contract` et `@openmemorykit/core/shared` ;
@@ -366,19 +374,23 @@ Répartition des responsabilités (→ D3) :
 | `ChangeGlyphSet` | commande joueur `omk_glyphs` | écrit le KVP, prévient la page |
 | `Snapshot` | demande du serveur | assemble l'état client et celui de la page, le renvoie |
 
-Ports : `NuiPort` (envoyer, écouter, focus, `keepInput` courant), `ControlsPort` (relever la manette, bloquer, réactiver un contrôle, modalité, libellé de la touche liée), `CameraPort` (lire et poser la vue), `GameStatePort` (menu pause, fondu, focus NUI global, vitesse du véhicule), `OwnerReplyPort` (appeler l'export de réponse d'un propriétaire), `FrameLoop` (démarrer, arrêter), `GlyphStore` (KVP), `ConfigSource`, `LocaleSource`, `TracePort`, `ServerChannel`, `Clock`, `RandomSource`.
+Ports (`src/client/application/ports.ts`, un port par ligne) : `NuiPort` (envoyer à la page, `sendBoot` qui joint le jeton, focus, `keepInput` posé et lu), `ControlsPort` (relever la manette, modalité, appui vu par le jeu et appui lu sur un contrôle bloqué, bloquer et réactiver un contrôle, retenir le menu pause, libellés de la touche liée et du push-to-talk), `CameraPort` (contexte, lire et poser la vue), `GameStatePort` (menu pause, fondu, focus NUI global, vitesse du véhicule conduit, build, résolution), `OwnerReplyPort` (appeler l'export de réponse d'un propriétaire ; `false` vaut `ReplyUndelivered`), `LoopPort` en deux instances (`pump`, la boucle de `PumpInputs`, et `idle`, le tick de repos), `GlyphStore` (KVP), `ConfigSource`, `LocaleSource`, `ConvarSource` (de `@openmemorykit/core/shared`, relue à chaque usage : `omk_ui_locale` et `omk_ui_ptt`, posées par `setr`, donc répliquées aux clients), `ConsolePort` (la console F8, toujours visible, 7.1), `ServerChannel` (envoyer un compte rendu au serveur), `LocalEvents` (`omk_ui:ready`, 4.5), `Clock` (`GetGameTimer`, monotone) et `RandomSource` (`Math.random`).
+
+Le `TracePort` d'une version antérieure de cette spec n'existe plus : le journal n'est pas un port. Une ligne de journal passe par `traceLine` ; elle va dans l'anneau des 100 dernières lignes, qui vit dans l'état `trace` de la session (`TraceState`, `active` et `buffer`), et part au serveur par `ServerChannel` seulement si le journal est actif. `traceLimited` dédoublonne par clé et par intervalle (`ForgedCall` : une ligne par minute). Ce qui doit rester visible journal coupé (7.1) s'écrit sur `ConsolePort`.
+
+L'état du client est un seul objet immuable, `ClientSession` (registre, barrière d'ouverture, mode, pause, modalité, geste, garde au relâchement, relevé de la manette, lien avec la page, invite, saisie texte, journal), lu et remplacé par chaque cas d'usage à travers un `SessionStore`.
 
 **Infrastructure** : un adaptateur par port, seul endroit qui touche aux natives.
 - `exports.ts` : enregistrement des exports.
 - `key-mapping.ts` : `RegisterKeyMapping`, commandes `+`/`-`, retrait des suggestions de chat `/+…` et `/-…` (comme ox_lib).
 - `frame-loop.ts` : `setTick` démarré et arrêté à la demande, `clearTick` à l'arrêt ; tick de repos du contrôle 0 (5.1).
-- `nui.ts` : `SendNuiMessage`, `RegisterNuiCallback` (le client appelle `cb` tout de suite, jeton vérifié), `SetNuiFocus`, `SetNuiFocusKeepInput`, `IsNuiFocusKeepingInput`, file des notifications avant `Ready`.
+- `nui.ts` : `SendNuiMessage`, `RegisterNuiCallback` (le client appelle `cb` tout de suite, jeton vérifié), `SetNuiFocus`, `SetNuiFocusKeepInput`, `IsNuiFocusKeepingInput`, file des notifications avant `Ready`. Vérifié en jeu le 28/11 : la page rejoint le client par `RegisterNuiCallback`, le repli par `RegisterNuiCallbackType` n'a pas servi.
 - `controls.ts` (dont le libellé de la touche liée au push-to-talk, 249, envoyé à la page dans `Boot`, 5.2), `camera.ts`, `kvp.ts`.
 - `config.ts` : appel de l'export Lua `getConfig`, puis validation par `shared/config`.
 - `locales.ts` : `LoadResourceFile`.
 - `replies.ts` : `exports[owner]['omk_ui_reply'](reply)` dans un `try`, échec journalisé (`ReplyUndelivered`) ; l'appel rend la main tout de suite, puisque le SDK ne fait que mettre en file (4.6).
 
-Composition : `client/main.ts` vérifie d'abord `GetCurrentResourceName()` (2.4), puis construit les adaptateurs, les injecte dans les cas d'usage, branche les évènements. Aucune autre partie du code n'appelle de constructeur d'adaptateur.
+Composition : `client/main.ts` vérifie d'abord `GetCurrentResourceName()` (2.4), puis construit les adaptateurs, les injecte dans les cas d'usage, branche les évènements. Aucune autre partie du code n'appelle de constructeur d'adaptateur. Les callbacks NUI sont enregistrés juste après cette vérification, avant toute construction d'adaptateur : la page envoie `ready` dès son chargement et n'a que 5 essais en 10 s (3.3). Les messages de la page arrivés avant la fin de la composition sont gardés (16 au plus), puis rejoués quand les points d'entrée sont connectés.
 
 **Boucle de frame.** **Choix :** `FrameLoop` tourne seulement dans les cas listés pour `PumpInputs`. Au repos (`Idle`, sans invite), seul tourne un tick léger, si `input.padHoldGesture` est vrai : il lit le contrôle 0 (View) pour le geste manette, et rien d'autre (décision 3-A du 26/11, 5.1). Son coût entre dans le budget du repos (6.8, ≤ 0,01 ms), vérifié au point 24 de 8.8.
 
@@ -441,7 +453,20 @@ Les trois couches, comme les deux autres côtés.
 - `ConfigSummary` : résumé de la config validée par `shared/config` ;
 - `ArtifactCheck`.
 
-**Infrastructure** : `RegisterCommand`, évènements réseau (`omk_ui:trace` vers un client pour activer ou couper ses comptes rendus, `omk_ui:report` depuis les clients, `omk_ui:notify` vers les clients), sortie console (`print` avec préfixe), permissions ACE, export Lua `getConfig` de `server/config_export.lua`.
+**Ports** (`src/server/application/ports.ts`) : `ServerConsole` (écrire une ligne), `ClientChannel` (envoyer une commande à un joueur, `-1` pour tous), `PlayerPort` (le joueur existe, liste des joueurs), `Clock` (`GetGameTimer`), `ConvarSource`, `ConfigSource`, `LocaleSource`.
+
+**Infrastructure** : `RegisterCommand`, évènements réseau (ci-dessous), sortie console (`print` avec préfixe), permissions ACE, export `notify`, évènement `playerDropped`, minuteur d'expiration d'une demande d'instantané (3 s, 7.4), export Lua `getConfig` de `server/config_export.lua`.
+
+**Évènements réseau** (quatre depuis le jalon 3 ; `src/shared/net/net-events.ts`) :
+
+| Évènement | Sens | Charge |
+|---|---|---|
+| `omk_ui:trace` | serveur → client | `{ kind: 'trace', active }` : active ou coupe les comptes rendus du client (7.2) |
+| `omk_ui:notify` | serveur → client | `{ kind: 'notify', notification }` : notification relayée par l'export `notify` ou par `omk_ui notify` |
+| `omk_ui:command` | serveur → client | une des commandes de la console de 7.3 qui ne sont ni un changement de journal ni une notification : `snapshot { requestId }`, `demo { demo }`, `intent { intent, count }` (`count` de 1 à 50), `close`, `ask { askId, text }` |
+| `omk_ui:report` | client → serveur | enveloppe de compte rendu (7.5), enregistrée avec `v.unknown()` : `ReportIntake` admet par joueur d'abord, puis lit la charge |
+
+Le plan du jalon 3 a ajouté `omk_ui:command` : le fondre dans `omk_ui:trace` aurait mêlé le journal et les commandes de console. Chaque charge serveur → client est validée par un schéma strict et refusée si elle porte une clé réservée (`__proto__` et semblables) ; un déclenchement local de ces trois évènements est ignoré par le transport client de `@openmemorykit/core` (3.8).
 
 ### 3.5 Côté Lua
 
@@ -488,6 +513,7 @@ export const ToPage = {
   PromptProgress: 'promptProgress',
   HidePrompt: 'hidePrompt',
   DropOwner: 'dropOwner',
+  CloseAll: 'closeAll',
   GlyphSet: 'glyphSet',
   SnapshotRequest: 'snapshotRequest',
 } as const
@@ -531,7 +557,7 @@ export interface PageEvent {
 ```
 
 Règles de la pile (→ D3) :
-1. Chaque commande de pile du client (`OpenPanel`, `PushPanel`, `ClosePanel`, `DropOwner`, `ShowConfirm` sans panneau ouvert) porte un `commandSeq` croissant.
+1. Chaque commande de pile du client (`OpenPanel`, `PushPanel`, `ClosePanel`, `DropOwner`, `CloseAll`, `ShowConfirm` sans panneau ouvert) porte un `commandSeq` croissant.
 2. La page applique ces commandes dans l'ordre. Un `PushPanel` dont le parent n'est plus au sommet (le joueur est revenu en arrière entre-temps) est refusé par la page, qui répond `PanelClosed` avec la raison `Discarded` au propriétaire.
 3. Tout changement de pile part dans **un seul** `Event`, avec la pile complète, le dernier `commandSeq` appliqué et les réponses qui l'accompagnent. Une sélection radiale donne par exemple un `Event` avec une pile vide, un `PanelClosed(RadialSelection)` par panneau retiré, puis `RadialSelected`.
 4. Le client recalcule la pile du registre : instantané de la page, puis ses propres commandes dont le numéro dépasse `appliedCommandSeq`, rejouées. Il appelle ensuite l'export de réponse de chaque propriétaire, dans l'ordre, sur une copie figée de la liste. Chaque appel ne fait que mettre la réponse en file chez le propriétaire et rend la main : aucun gestionnaire ne tourne pendant que le kit parcourt la liste (4.6).
@@ -542,6 +568,8 @@ Autres règles :
 - **Avant `Ready`**, seules les notifications sont mises en file (20 au plus, les plus anciennes tombent avec une ligne de journal). Panneaux, confirmations, invites et entrées radiales sont dans le registre : `Boot` les reconstruit. Un `openPanel` acquitté `Done` avant `Ready` n'est donc jamais perdu.
 - **Jeton de session.** `Ready` est le seul callback sans jeton, puisqu'il le demande. **Chaque** `Ready` est accepté, 1 par seconde au plus : le client tire un jeton neuf, invalide l'ancien et renvoie `Boot`, reconstruit depuis le registre comme au démarrage. Une page rechargée (plantage de CEF, erreur fatale) reprend donc seule, et un `Ready` forgé ne coûte qu'un `Boot` de plus. Chaque `Ready` après le premier est journalisé. Tout autre callback joint le jeton ; sans le bon jeton, il est ignoré, avec une ligne de journal par minute au plus (S10 : le `fetch` d'une autre page vers un callback de la sonde arrive, statut 200 ; après un rechargement, un nouveau `Ready` arrive en 17 ms). `RandomSource` est `Math.random` : le script client n'a pas d'API crypto, et le jeton ne sort jamais de la page du kit (`SendNuiMessage` ne vise qu'elle), ce qui suffit au modèle de 3.8.
   **Enveloppe du jeton** (contrat avec le client, report du 26/11) : le client enregistre ses callbacks NUI avant le chargement de la page ; `Ready` part sans jeton ; le message `boot` reçu porte en plus un champ propre `sessionToken` (chaîne de 1 à 128 caractères), lu et retiré par l'hôte de la page avant le store ; les 9 autres callbacks partent en `POST https://<GetParentResourceName()>/<type du FromPage>`, avec le corps JSON `{ ...message, sessionToken }`.
+- **`Boot` d'une page déjà prête.** Un `Boot` envoyé à une page déjà prête (`Ready` répété, `Ready` forgé) porte `commandSeq + 1` ; le premier `Boot` porte le `commandSeq` du registre. Sans cela, le `PanelClosed` d'un `Event` parti avant le `Boot` arriverait en plus du `ClosedByOwner` que le client a déjà livré, et le propriétaire recevrait deux réponses pour une ouverture : avec `+ 1`, cet `Event` est antérieur au `Boot` et il est ignoré.
+- **`CloseAll`** (report du jalon 3 ; commande de pile numérotée, sans charge, envoyée par `omk_ui close <id>`, 7.3). La page ferme tout, y compris le radial, et revient en `Idle`, comme un maintien de `back` de 600 ms. Le client retire en plus les propriétaires de démo (`omk_ui_demo_*`), pour que F1 retombe sur `NoRadialEntry`. Le maintien de `back` simulé par le client aurait dépendu d'un minuteur de 600 ms et de l'état de la page.
 - **Callbacks.** Le script client appelle `cb` tout de suite, avec une charge vide, pour chaque callback : sinon le `fetch` de la page reste en attente. Une erreur de traitement côté client est journalisée, jamais renvoyée à la page.
 - **Intentions numérotées.** Chaque `Intent` porte un `seq` ; la page répond par `Ack { lastIntentSeq }` au plus une fois par frame. `WatchPage` mesure le délai sur cet accusé (5.2).
 - **Pause.** La page envoie `Paused { paused }` à `blur` et à `focus` de sa fenêtre (5.7).
@@ -561,9 +589,9 @@ Ce que le kit garantit, entre ressources qui ne trichent pas :
 | Une ressource lit les réponses d'une autre **par erreur** (elle écoute un nom d'évènement trop large) | les réponses sont livrées par un appel à l'export `omk_ui_reply` du propriétaire, pas par un évènement diffusé à toutes les ressources (→ D25). Ce n'est pas une barrière garantie contre une ressource hostile : `exports[res][name]` se résout par l'évènement local `__cfx_export_<res>_<name>`, qu'une autre ressource peut écouter pour fournir sa propre fonction. Relevé (S12) : une ressource qui écoute après le propriétaire ne détourne ni un appel déjà résolu ni un appel jamais résolu ; le cas d'une ressource qui écoute avant le propriétaire n'est pas testé. Une ressource hostile installée reste hors modèle, comme un script injecté. |
 | Une ressource forge une réponse | l'export de réponse du SDK ignore tout appel dont `GetInvokingResource()` n'est pas `omk_ui`, et le journalise ; idem pour l'évènement `omk_ui:ready` (S12 : dans un export enregistré à l'exécution, `GetInvokingResource()` vaut la ressource appelante) |
 | Le kit tourne sous un autre nom (dossier renommé) | vérification de `GetCurrentResourceName()` au démarrage et refus clair (2.4) : sinon tous les contrôles d'appelant échouent en silence |
-| Une ressource forge un `notify` serveur | le gestionnaire de `omk_ui:notify` ignore un déclenchement local (`GetInvokingResource()` non vide), puis revalide la charge (S11 : depuis le serveur, invocateur `null` et `source` 65535 ; en local, nom de la ressource et `source` vide) |
+| Une ressource forge un `notify`, un `trace` ou une commande de console | la garde est côté client, dans le transport de `@openmemorykit/core` (v0.2.0) : tout déclenchement local (`GetInvokingResource()` non vide) d'un évènement serveur → client est ignoré et signalé comme rejet de source, distinct du rejet de forme ; `omk_ui` l'écrit en `ForgedCall`, une ligne par minute et par évènement, puis revalide la charge par un schéma strict (S11 : depuis le serveur, invocateur `null` et `source` 65535 ; en local, nom de la ressource et `source` vide). L'export `notify` du serveur ne refuse jamais selon l'appelant : il journalise la ressource appelante |
 | Une autre page NUI poste vers les callbacks du kit | jeton de session ; un `Ready` forgé ne coûte qu'un `Boot`, 1 par seconde au plus (3.7) (S10 : un tel `fetch` arrive bien) |
-| Une autre fenêtre de la même page poste un message à la page | l'hôte de la page ne vérifie que la forme et le vocabulaire du message, pas son origine : un `postMessage` venu d'une fenêtre de la même page pourrait injecter des commandes. Accepté au jalon 2 : les autres pages NUI n'ont pas de référence vers la nôtre. À revoir au jalon 3 |
+| Une autre fenêtre de la même page poste un message à la page | l'hôte de la page ne vérifie que la forme et le vocabulaire du message, pas son origine : un `postMessage` venu d'une fenêtre de la même page pourrait injecter des commandes. Accepté au jalon 2 : les autres pages NUI n'ont pas de référence vers la nôtre. Revu au jalon 3 : aucun filtre, mais l'origine de chaque message reçu est journalisée (`message origin <origine>, source <self\|parent\|none\|other>`, 8 lignes distinctes au plus par chargement de page, arrivées au serveur comme des `PageError` à pile vide) ; un filtre ne se posera que si les relevés montrent une origine stable |
 | Une ressource occupe l'écran ou noie le joueur | occupation, réservation pendant `Waiting`, délai après fermeture, quotas, débit en appels et en octets par ressource (4.5, 4.2) |
 | Déni de service par expression régulière (ReDoS) | aucune expression fournie par une ressource : formats fermés, expressions du kit linéaires et testées sur 10 000 caractères (→ D26) |
 | Fonction passée en donnée (référence qui fuit, appel inattendu) | toute valeur de type fonction est refusée, où qu'elle soit (4.4) |
@@ -1064,7 +1092,7 @@ Règles de cohabitation :
 
 **Réponses** (→ D25) : chaque propriétaire reçoit ses réponses par **son propre export** `omk_ui_reply(reply)`, enregistré à l'exécution par le SDK (ou à la main, 4.7). Le kit l'appelle dans un `try` ; un échec (export absent, ressource arrêtée, erreur dans l'export) est journalisé (`ReplyUndelivered`). L'export ne fait que mettre la réponse en file et rend la main tout de suite ; le gestionnaire tourne plus tard, hors de l'appel (4.6). Aucune autre ressource ne reçoit ces réponses par erreur, mais une ressource hostile pourrait tenter de les détourner (3.8). L'export vérifie `GetInvokingResource() === 'omk_ui'` : aucune autre ressource ne les forge (S12 : un export enregistré à l'exécution est appelable et y voit la ressource appelante).
 
-**Export serveur** : `notify(target, notification)`, `target` = source d'un joueur ou `-1` pour tous. Rend un `CallResult`. Il passe par l'évènement réseau `omk_ui:notify` ; le gestionnaire client ignore un déclenchement local, puis revalide.
+**Export serveur** : `notify(target, notification)`, `target` = source d'un joueur ou `-1` pour tous. Rend un `CallResult`. Il passe par l'évènement réseau `omk_ui:notify` ; le transport client ignore un déclenchement local, puis la charge est revalidée (3.8). L'export rend `Done`, ou `Refused` pour une cible inconnue ou une notification invalide ; il journalise la ressource appelante et ne la refuse jamais.
 
 **Évènement** : `omk_ui:ready` (local, client, sans charge) ; le SDK ignore un `ready` dont `GetInvokingResource()` n'est pas `omk_ui`.
 
@@ -1278,7 +1306,7 @@ Au clavier, une commande à deux états, `+omk_ui_radial` / `-omk_ui_radial`, d�
 - en `Idle`, un tick léger lit `IsControlJustPressed(0, 0)` à chaque frame, et ne retient l'appui que si la modalité est manette (`IsUsingKeyboard(2)` faux) : au clavier, le contrôle 0 est V, qui ne doit rien ouvrir. La lecture de `d0:0` est relevée à la manette Xbox seulement (S8). Avec `input.padHoldGesture = false`, ce tick ne tourne pas. Pendant la pause du kit (une autre ressource a le focus, 5.7), il tourne aussi et l'appui y vaut le `+`. Si l'ouverture est refusée à l'enfoncement (raison de `open-blockers` : menu pause du jeu, focus pris par une autre ressource, écran en fondu, véhicule), l'appui est journalisé (`openRefused` avec sa raison `OpenBlocker`), le contrôle 0 n'est pas bloqué et la vue change comme sans le kit ;
 - la liaison secondaire `~!+omk_ui_radial` sur `PAD_DIGITALBUTTON` `SELECT_INDEX` est retirée. Relevé (S8) : elle ne s'est pas déclenchée (une liaison déjà enregistrée chez le joueur par un déploiement précédent a pu masquer la valeur par défaut, non vérifié), et `PAD_DIGITALBUTTONANY` `SELECT_INDEX` ne part pas sur View, mais sur la croix droite et sur RB.
 
-Le libellé vient de la traduction (`keybind.radial`). La touche par défaut ne s'applique qu'aux joueurs qui n'ont encore jamais eu cette commande : changer `F1` dans la config plus tard ne déplace pas la touche des joueurs existants (à écrire dans le README). Les suggestions de chat `/+omk_ui_radial` et `/-omk_ui_radial` sont retirées au démarrage, comme le fait ox_lib.
+Le libellé vient de la traduction (`keybind.radial`). La touche par défaut ne s'applique qu'aux joueurs qui n'ont encore jamais eu cette commande : changer le défaut plus tard ne déplace pas la touche des joueurs existants (écrit dans le README). En 0.3.0 la touche par défaut n'est pas réglable par la config : `F1` est une constante du script client (`DEFAULT_RADIAL_KEY`) et `config.lua` n'a aucune clé pour elle ; le joueur la réassigne dans les réglages de touches de FiveM. Les suggestions de chat `/+omk_ui_radial` et `/-omk_ui_radial` sont retirées au démarrage, comme le fait ox_lib.
 
 **Une seule source par mode** (→ D5) :
 - en mode `Idle`, seuls comptent les commandes `+`/`-` (clavier) et le contrôle 0 lu par le tick de repos (manette) ;
@@ -1288,6 +1316,10 @@ Au `+`, ou à l'enfoncement du contrôle 0 relevé par le tick de repos, en mode
 - la modalité est lue tout de suite (`IsUsingKeyboard(2)`) ;
 - **clavier** : le radial s'ouvre à l'appui ;
 - **manette** : `FrameLoop` démarre et bloque `DisableControlAction(0, 0, true)` (INPUT_NEXT_CAMERA) à chaque frame ; le radial s'ouvre quand le maintien atteint le seuil (300 ms par défaut, réglable de 200 à 800 ms). Le relâchement du contrôle 0, lu bloqué (`IsDisabledControlPressed(0, 0)` faux), tient lieu de `-`.
+
+**Écart du jalon 3 (la commande `+` est la source clavier).** La commande `+omk_ui_radial` est toujours traitée comme un geste en modalité clavier-souris : elle ouvre à l'appui, quelle que soit la modalité lue. Aucune liaison manette n'étant enregistrée (les liaisons `~!` sont retirées), seul un `rbind` du joueur la déclenche à la manette, et le radial s'ouvre alors à l'appui, sans maintien. Le maintien de 300 ms et le contrôle 0 sont propres au tick de repos : la ligne « manette : `FrameLoop` démarre » ci-dessus décrit ce tick, pas la commande. La modalité lue à l'appui (`IsUsingKeyboard(2)`) sert à l'état de la session, au message `Modality` et au focus, pas au geste.
+
+**Limite connue (session du 28/11, écart A).** `IsUsingKeyboard(2)` peut rester vrai une frame après la dernière touche du clavier : V au clavier est aussi le contrôle 0. Un appui sur View à la manette juste après une conduite au clavier est lu en modalité clavier : le tick de repos l'ignore (pas de radial sur l'appui long) et le jeu change la vue. Reporté au jalon 5.
 
 Caméra, à la manette (S5, relevé à pied, en voiture, à moto, en avion et en vue capot) :
 - le jeu change de vue **au relâchement** d'un appui court sur View (à la frame qui suit), jamais à l'enfoncement ; un appui long ne change rien (aucun changement à partir de 288 ms dans le relevé, changement jusqu'à 161 ms). Bloquer le contrôle 0 de l'appui au relâchement suffit à pied et en voiture : avec ce blocage, aucun changement de vue n'est relevé (dans le relevé, le blocage partait du `+` de la commande ; le tick de repos le pose dès la frame de l'enfoncement, avant le relâchement où le jeu change de vue). À moto, en avion et en vue capot, seul le jeu sans blocage est relevé ; la vue y change aussi au relâchement, et le blocage y est attendu suffisant, sans mesure ;
@@ -1339,6 +1371,8 @@ Le réglage `keepInput` est propre à chaque ressource, et sa lecture combine ce
   - **la voix du jeu passe** : 249 est réactivé dans toutes les modalités, sauf pendant la saisie dans un champ texte : la page envoie `TextEntry { active }` au `focus` et au `blur` d'un champ (3.7), et le client bloque de nouveau 249 tant que `active` est vrai. Sans cela, taper la lettre de la touche de voix (N par défaut) dans un champ transmettrait la voix pendant la frappe : `keyboard-source` ignore cette touche comme intention (3.3), ce qui ne protège pas la saisie native du navigateur. La limite de Q6 ne vise plus que les voix par commande liée (pma-voice et semblables), qui ne partent pas sans `keepInput`, et la saisie texte garde la voix coupée. Repli, si `TextEntry` n'arrive pas à temps (la lettre part avant que 249 soit rebloqué, vu au point 16 de 8.8) : 249 réactivé en modalité manette seulement (pas de champ texte physique, clavier virtuel), et la limite de Q6 reste entière au clavier. Ce repli n'a encore aucun relevé favorable : en S13b, le 249 n'a pas atteint le jeu en modalité manette ;
   - **la voix ne passe pas** : 249 n'est pas réactivé. La limite de Q6 s'étend à la modalité manette : aucune voix, ni du jeu ni par commande liée, tant que le kit a le focus. Le README le dit, et le point 16 de 8.8 change ;
 - un joueur en modalité manette qui parle avec une touche du clavier fait basculer la modalité (relevé, S13 : `IsUsingKeyboard(2)` passe à vrai à l'appui de N) : le curseur apparaîtrait et la lecture de la manette s'arrêterait (5.3), au milieu de la phrase. Le client lit la touche liée à 249 (`GetControlInstructionalButton(0, 249, true)`, `t_N` relevé) et l'envoie à la page dans `Boot` ; la page l'ignore : ni intention, ni bascule de modalité. Côté client, la bascule est ignorée tant que 249 est tenu (5.6).
+
+**Décision du jalon 3 : la convar `omk_ui_ptt`** (Q3 du plan, 27/11). L'essai de 249 se fait avec `omk_ui` lui-même. `omk_ui_ptt` vaut `blocked` (par défaut) ou `reenabled` ; elle se pose par `setr` dans la console (donc répliquée aux clients, sans redémarrage) et le client la relit à chaque application du focus. `blocked` : 249 reste bloqué comme le reste des contrôles pendant que le kit a le focus, et la limite de Q6 vaut dans toutes les modalités. `reenabled` : 249 est réactivé en `Radial`, `Waiting` et `Panels`, sauf pendant la saisie dans un champ texte (`TextEntry`, 3.7). **Verdict : la voix n'a pas été jugée à la session du 28/11**, faute d'un second joueur pour l'entendre ; l'écart reste ouvert (8.7) et le verdict passe au jalon 5. Le kit sort en 0.3.0 avec `blocked` et la limite gardée, écrite au README. La convar est un outil de développement.
 
 **Véhicule** (→ Q8) : l'ouverture est refusée quand le joueur **conduit** (`GetPedInVehicleSeat(véhicule, -1)` est son personnage) au-delà de `input.vehicleSpeedLimit` (10 km/h par défaut) (`OpenBlocker.VehicleMoving`). `GetEntitySpeed` rend des m/s : la conversion passe par une constante nommée (`METERS_PER_SECOND_TO_KMH`, 3,6). Un passager n'est pas bloqué, puisqu'il ne conduit pas. Le joueur ne se déplace pas avec un panneau ouvert en v1. La suite est décidée (Q8, option D, « après les tests ») : après la sonde et la v1, la marche à pied panneau ouvert, avec la croix seule pour naviguer, un blocage sélectif des contrôles à la place de `DisableAllControlActions` et une légende adaptée. Rien n'est préparé pour ce mode en v1 ; les modules `focus-policy` et `pad-snapshot` restent des fonctions pures, ce qui permet d'y ajouter ce mode sans toucher au reste.
 
@@ -1478,7 +1512,7 @@ export type Modality = ValueOf<typeof Modality>
 | Menu pause ou carte ouverts | ouverture refusée (`PauseMenu`) |
 | Écran en fondu (chargement, mort) | ouverture refusée (`ScreenFaded`) |
 | Joueur au volant au-delà de `input.vehicleSpeedLimit` | ouverture refusée (`VehicleMoving`) ; un passager n'est pas bloqué |
-| F1 déjà utilisé par une autre ressource | les deux commandes se déclenchent : le joueur réassigne l'une des deux, ou le serveur change la touche par défaut (pour les nouveaux joueurs seulement). Le README le dit. |
+| F1 déjà utilisé par une autre ressource | les deux commandes se déclenchent : le joueur réassigne l'une des deux. En 0.3.0 le serveur ne peut pas changer la touche par défaut (5.1). Le README le dit. |
 | Un serveur a un menu sur l'appui long de Back | `input.padHoldGesture = false` |
 | Une autre ressource a une liaison manette (`PAD_DIGITALBUTTONANY`) | elle se déclenche malgré le focus et le blocage, même avec `keepInput` à `false` (S2). Le README le dit, comme pour F1. |
 | Chat ou console F8 ouverts | la page n'a pas le focus clavier ; les intentions du client continuent à la manette seulement |
@@ -1489,7 +1523,7 @@ L'invite vit en mode `Idle`, sans focus NUI : le joueur doit pouvoir bouger.
 - Au clavier, une commande à deux états `+omk_ui_interact` / `-omk_ui_interact`, touche E. Suggestions de chat retirées comme en 5.1.
 - À la manette, la croix droite, celle d'`INPUT_CONTEXT` (51, E / croix droite), convention de GTA pour les actions de contexte (→ Q11), est lue directement (décision 3-A du 26/11) : tant qu'une invite est affichée, `PumpInputs` tourne déjà et relève le contrôle 51, seulement en modalité manette (au clavier, 51 est aussi E, que la commande couvre). La lecture de `d0:51` est relevée à la manette Xbox seulement (S8). La liaison secondaire `~!` sur `PAD_DIGITALBUTTON` `LRIGHT_INDEX` est retirée : relevé (S8), elle ne s'est pas déclenchée (même réserve qu'en 5.1 sur une liaison déjà enregistrée), et `PAD_DIGITALBUTTONANY` `LRIGHT_INDEX` part aussi sur LB et RB.
 - Le script client fait avancer `hold-prompt` avec son horloge. Il envoie à la page seulement `PromptProgress { promptId, state, holdMs }` au début, à l'annulation et à la fin. La page anime l'anneau par une transition CSS de `holdMs` : aucun message par frame.
-- Relâcher avant la fin annule (l'anneau se vide d'un coup, sans recul animé ; le recul animé est renvoyé au jalon 3). Arriver au bout envoie `PromptCompleted` au propriétaire, puis l'anneau passe au ton succès 300 ms.
+- Relâcher avant la fin annule : l'anneau recule de la fraction tenue jusqu'au vide en 80 ms. La page mesure cette fraction avec sa propre horloge, entre `holding` et `cancelled` ; le protocole ne change pas. Arriver au bout envoie `PromptCompleted` au propriétaire, puis l'anneau passe au ton succès 300 ms.
 - Une seule invite visible à la fois : la dernière montrée gagne, les autres attendent dans une pile (4 par ressource au plus).
 - La touche liée au clavier est lue comme en 5.1 pour la légende ; la croix droite y est une constante.
 
@@ -1617,7 +1651,7 @@ Formulaire :
 | `KeyLegend` | entrées selon le contexte, glyphes clavier + Xbox, clavier + PlayStation, modalité active mise en avant |
 | `Glyph` | touche clavier (libellé lu en jeu, repli si `b_`), boutons de façade Xbox (A B X Y) et PlayStation (formes dessinées en SVG), gâchettes, croix, sticks, View/Create, Menu/Options. Dessinés en CSS/SVG, aucune image de marque. |
 | `ToastStack` | 4 tons, entrée animée (90 ms), sortie sans animation (`TransitionGroup` retiré pour le budget de JS), pile pleine, file en attente |
-| `HoldPrompt` | appui simple, maintien en cours (anneau), annulé (anneau qui se vide d'un coup, sans recul animé), terminé |
+| `HoldPrompt` | appui simple, maintien en cours (anneau), annulé (anneau qui recule de la fraction tenue jusqu'au vide, 80 ms), terminé |
 
 **Radial pendant une confirmation seule.** Si le radial s'ouvre pendant qu'une confirmation est seule (sans panneau), seul le radial est dessiné. La confirmation ne se montre pas tant que le radial est ouvert et revient à sa fermeture. Ni l'ouverture ni la fermeture du radial n'envoient de réponse : la confirmation reste en attente. Elle ne reçoit son `ConfirmAnswered(false)` qu'à sa destruction (règle « Confirmation détruite » des réponses).
 
@@ -1770,7 +1804,7 @@ Le but, selon la convention d'autonomie de débogage du mainteneur : la console 
 ### 7.2 Journal activable
 
 - Coupé par défaut : aucun changement de comportement, aucun trafic client.
-- Activé par `omk_ui trace on [id|all]` (console serveur, ou en jeu avec l'ACE `omk_ui.admin`), ou au démarrage par `trace.onStart = true`.
+- Activé par `omk_ui trace on [id|all]` (console serveur, ou en jeu avec l'ACE `omk_ui.admin`), ou au démarrage par `trace.onStart = true`. En 0.3.0, `trace.onStart` n'atteint aucun client : l'activation part au démarrage de la ressource, avant le chargement du script client. `trace on all` ne vise que les joueurs connectés à ce moment ; un joueur qui arrive ensuite n'est pas couvert (il faudrait un message client → serveur et un `ReportKind` de plus). Utiliser `omk_ui trace on <id>`.
 - Le serveur garde dans `TraceSessions` qui a le journal actif, et prévient le client par l'évènement réseau `omk_ui:trace`. Le client commence alors à envoyer ses comptes rendus et vide d'abord son anneau des 100 dernières lignes : on voit donc aussi ce qui s'est passé juste avant l'activation. Le serveur n'accepte un compte rendu que si `TraceSessions` le permet ; aucun state bag n'intervient.
 - Les erreurs de la page survenues journal coupé restent dans l'anneau et dans la console F8, puis partent au serveur à l'activation (→ D22).
 - Un redémarrage coupe le journal : il se réactive dans la même étape que la vérification du redémarrage (convention d'autonomie de débogage).
@@ -1779,7 +1813,7 @@ Le but, selon la convention d'autonomie de débogage du mainteneur : la console 
 
 Contenu :
 - **résumé de config** au démarrage (serveur, lu par `server/config_export.lua` et validé par `shared/config`) et à chaque `omk_ui config` : version du kit et du contrat, artifact, langue, tokens, touches par défaut, seuils ;
-- **compte rendu client à l'activation** : build du jeu, résolution, échelle calculée, modalité, jeu de glyphes, touches réellement liées (radial, interaction), config effective côté client ;
+- **compte rendu client à l'activation** : non émis en 0.3.0 (`ConfigApplied` est dans le vocabulaire de 7.5, rien ne l'envoie). L'activation vide seulement l'anneau des 100 dernières lignes, dans la limite de la rafale du limiteur (40) ; build du jeu, résolution, échelle, modalité, jeu de glyphes et config effective côté client se lisent par `omk_ui debug <id>` (7.4), et les touches liées par `bindingRead`, émis à chaque ouverture ;
 - **transitions** : mode (`Idle → Radial → Waiting → Panels`), pause, pile (push, pop, replace, refus `Discarded`, avec panneau et propriétaire), sous-panneaux, focus NUI, curseur et `keepInput`, modalité, enregistrements et retraits d'entrées radiales, invites (montrée, maintien, annulée, finie) ;
 - **raisons d'attente** : ouverture refusée et pourquoi, `pushPanel` refusé, lien en attente de `pushPanel` au-delà de 1 s, `Waiting` sans `openPanel` au-delà de 1 s, formulaire en attente, garde au relâchement active, attente de la fin d'Échap, écrites au changement de raison, pas à chaque frame ;
 - **comptes rendus de ce que les natives ont fait** : `SetNuiFocus` et `SetNuiFocusKeepInput` appliqués, contrôle 0 bloqué depuis la frame N, vue rejouée (avant, attendue, obtenue), libellé de touche lu, durée de peinture d'un panneau.
@@ -1796,15 +1830,16 @@ Une commande serveur `omk_ui`, utilisable depuis la console sans restriction et 
 | `omk_ui debug <id>` | état complet du client et de la page de ce joueur (7.4) |
 | `omk_ui owners <id>` | entrées radiales, panneaux, invites et confirmations par ressource, avec quotas consommés |
 | `omk_ui demo <id> <scénario>` | ouvre un scénario de démonstration chez le joueur : `radial`, `list`, `long-list`, `form`, `confirm`, `keyboard`, `toasts`, `prompt` |
-| `omk_ui intent <id> <intention> [n]` | injecte une intention, `n` fois (source `console`) |
+| `omk_ui intent <id> <intention> [n]` | injecte une intention, `n` fois, de 1 à 50 (1 par défaut ; source `console`) |
 | `omk_ui notify <id\|all> <ton> <texte>` | notification de test |
-| `omk_ui close <id>` | `CloseAll` chez le joueur |
+| `omk_ui close <id>` | `CloseAll` chez le joueur : ferme aussi le radial et retire les entrées de démo (3.7) |
+| `omk_ui ask <id> <question>` | pose une confirmation au joueur (propriétaire de démo `omk_ui_demo_ask`) ; la réponse (`confirmed`, `declined` ou `refused` avec sa raison) part au journal, qui doit donc être actif pour ce joueur. Sert aux questions témoins d'une session en jeu |
 
-Les scénarios de démonstration sont les mêmes données que ceux de l'aperçu navigateur (8.6) : un seul jeu de données, dans `preview/scenarios/`, compilé dans le client.
+Les scénarios de démonstration sont les mêmes données que ceux de l'aperçu navigateur (8.6) : un seul jeu de données, dans `preview/scenarios/`, compilé dans le client. Le client les rejoue par son vrai chemin d'export, avec des propriétaires virtuels `omk_ui_demo_*` (quotas et refus gardés), en ignorant les étapes `client` ; les réponses des propriétaires de démo ne sont livrées à personne : elles vont au journal (`ReportKind.DemoReply`, 7.5), et la sélection d'une entrée radiale de démo ouvre le panneau du scénario rattaché. `demo <id> radial` enregistre les entrées de démo : sans elles, F1 est refusé (`NoRadialEntry`). Les démos `keyboard` et `form` ne répondent jamais aux envois : le formulaire reste en attente (`Formulaire sans réponse` au journal) jusqu'à sa fermeture.
 
 ### 7.4 État lisible depuis le serveur
 
-`omk_ui debug <id>` demande un instantané au client, qui le complète avec celui de la page (`SnapshotRequest` → `Snapshot`), réponse sous 3 s ou « pas de réponse ». Sortie :
+`omk_ui debug <id>` demande un instantané au client, qui le complète avec celui de la page (`SnapshotRequest` → `Snapshot`), réponse sous 3 s ou « pas de réponse » (un minuteur de la composition, armé à chaque demande). L'instantané porte aussi les propriétaires et les quotas consommés, que lit `omk_ui owners <id>`. Sortie :
 
 ```
 [omk_ui] joueur 2 · kit 1.0.0 · contrat 1 · fr · 1920×1080 · échelle 1,00
@@ -1844,9 +1879,15 @@ export const ReportKind = {
   PageError: 'pageError',
   PageUnresponsive: 'pageUnresponsive',
   Snapshot: 'snapshot',
+  ConfirmAsked: 'confirmAsked',
+  DemoReply: 'demoReply',
 } as const
 export type ReportKind = ValueOf<typeof ReportKind>
 ```
+
+Les deux derniers genres sont ceux du jalon 3, et ne servent qu'à `omk_ui` : `ConfirmAsked { askId, outcome, reason? }` (réponse de `omk_ui ask`, `outcome` parmi `confirmed`, `declined`, `refused`, `reason` pour un refus) et `DemoReply { owner, reply }` (réponse détournée d'un propriétaire de démo, 7.3). Le vocabulaire compte alors 25 genres.
+
+Genres du vocabulaire que 0.3.0 n'émet pas, ou n'émet pas là où 7.1 et 7.2 les attendent : `ConfigApplied` n'est envoyé nulle part ; une commande `+` ou `-` ignorée hors `Idle` (5.1), une étape de frame qui lève, une file de notifications pleine, un évènement, des réponses, un message, une erreur ou un compte rendu de la page illisibles, un évènement serveur illisible s'écrivent seulement sur la console F8, une ligne par minute au plus (une par seconde pour la file pleine), sans `ReportKind`. Les intentions du clavier et de la manette ne passent pas par le journal : seul `omk_ui debug <id>` montre la dernière.
 
 Côté serveur (`ReportIntake`, règles dans `server/domain`) :
 - accepté seulement si `TraceSessions` dit le journal actif pour ce joueur, sauf `Snapshot` qui répond à une demande en cours ;
@@ -2053,13 +2094,13 @@ Session en jeu du 26/11, manette Xbox. Relevés bruts, réponses des témoins et
 
 **Décisions révisées le 26/11 :** D5 (`keepInput` à `false` partout, point 1 ; restitution simplifiée, S6), D34 (garde réécrite, point 2).
 
-**En attente :** Q6 (selon l'essai de 249 avec le chat vocal actif, point 1).
+**En attente :** Q6 (selon l'essai de 249 avec le chat vocal actif, point 1). Jalon 3 (28/11) : la voix n'a pas été jugée à la session en jeu, faute d'un second joueur pour l'entendre ; l'essai se refera avec `omk_ui` lui-même (convar `omk_ui_ptt`, 5.2), au jalon 5.
 
 **Décision précisée :** D25 (« un export peut se détourner », non observé, S12, comme en 3.8 ; la décision ne change pas).
 
 ### 8.8 Vérifications en jeu
 
-À faire après la mise en place du journal (`omk_ui trace on <id>`). Pendant chaque point, je lis la console du serveur. Chaque point a son résultat attendu. Les points 2, 4, 5, 8, 9, 15, 19 et 24 suivent les décisions du 26/11 (8.7) ; le point 16 attend la suite de l'essai de 249 (écart ouvert, 8.7).
+À faire après la mise en place du journal (`omk_ui trace on <id>`). Pendant chaque point, je lis la console du serveur. Chaque point a son résultat attendu. Les points 2, 4, 5, 8, 9, 15, 19 et 24 suivent les décisions du 26/11 (8.7) ; le point 16 attend la suite de l'essai de 249 (écart ouvert, 8.7 ; non jugé à la session du 28/11, voir ci-dessous).
 
 | # | Action | Attendu | Ce que je lis dans la console |
 |---|---|---|---|
@@ -2091,6 +2132,34 @@ Session en jeu du 26/11, manette Xbox. Relevés bruts, réponses des témoins et
 | 26 | `omk_ui demo <id> long-list` (1 000 lignes) | défilement fluide | `panelPainted` ≤ 16,7 ms |
 
 Toute action au clavier ou à la manette demande la main du mainteneur ; la console tranche le résultat, sauf pour les points 5 (une seule vue visible), 16 (voix entendue), 22 (rien de bloqué à l'écran) et 23 (lisibilité), qui demandent ses yeux ou ses oreilles. Les points 1, 18, 20, 21 et 26 se pilotent entièrement par les commandes `demo`, `notify`, `intent` et `debug`.
+
+#### Résultats de la session du 28/11
+
+Première session en jeu de la page et de `omk_ui` : serveur de dev, artifact 38435, un joueur, 1600×900, manette Xbox, environ 1 h 15. Elle se pilote par la console, avec les démos de 7.3 (aucune ressource consommatrice) : `demo <id> radial` ouvre la session, `notify` donne les consignes, `ask` pose les questions témoins, les téléports et les véhicules passent par la console du serveur. **22 points validés**, et **aucune erreur d'`omk_ui` en console** sur toute la session (ni exception de script, ni échec de démarrage, ni évènement serveur illisible, ni `ForgedCall`).
+
+| Point | Résultat |
+|---|---|
+| 1 : démarrage, `version`, `config` | validé : résumés de config, artifact 38435 atteint, aucun avertissement |
+| la page rejoint le client | validé : `RegisterNuiCallback` marche en jeu, le repli par `RegisterNuiCallbackType` n'a pas servi (3.2) |
+| 2, 3, 15 : F1, réassignation sur F2 sans redémarrer, souris puis manette | validés : radial ouvert avec curseur, légende et touche suivent la réassignation, curseur caché à la manette |
+| 4, 5 : maintien et appui court sur Back à la manette, à pied et au volant | validés : le radial s'ouvre au maintien, la vue change une fois par appui court ; un éclair a été vu à l'appui long (cause inconnue, cosmétique), et l'écart A (5.1) |
+| 6 (en partie) : entrée radiale de démo, panneau rattaché | validé : la sélection ouvre le panneau du scénario ; pas celui d'une vraie ressource (jalon 5) |
+| 8, 9 : maintien de B, Échap à la racine, Start à la racine, Échap sur un formulaire | validés : tout se ferme, garde jusqu'au relâchement (B, Start) ou fin d'Échap, aucun menu pause |
+| 10 à 14 : flèche, clavier virtuel à la manette, saisie physique, Z Q S D dans un champ, touche d'une autre ressource dans un champ | validés (témoin) ; les intentions ne sont pas dans le journal, seul `debug` montre la dernière (7.5) |
+| 17 : au volant au-delà de 10 km/h, puis passager | validé : refus `vehicleMoving`, puis ouverture en passager |
+| 18, 19, 25, 26 : `notify`, invite maintenue au clavier et à la manette, F1 avec le menu pause, liste de 1 000 lignes | validés : panneau peint en 5 ms (seuil 16,7 ms) ; un relâché tôt de l'invite n'a pas été relevé |
+| 20 (côté kit), 22 (en partie) : redémarrage panneau ouvert ; autre interface NUI qui prend le focus | validés : focus rendu et jeu jouable après `restart omk_ui` ; avec la touche d'une ressource d'inventaire, le kit se met en pause puis reprend |
+| `ask`, `owners`, `trace`, langue, ACE, départ de joueur | validés : réponse lue au bouton, quotas par propriétaire en moins de 3 s, `setr omk_ui_locale` suivie, joueur sans `omk_ui.admin` refusé, départ sans erreur |
+| 16 : voix | **non jugée**, faute d'un second joueur ; verdict reporté au jalon 5, limite gardée (5.2) |
+
+**Corrigé pendant la session.** Le premier déploiement a échoué : `dist/server.js` en `cjs` déclarait des noms minifiés globaux qui entrent en collision avec les natives JS de FiveM (`Identifier '_s' has already been declared`) ; le retour arrière automatique de la CI a joué. Le serveur est construit en `iife` comme le client (2.5), le déploiement suivant a démarré proprement.
+
+**Écarts reportés au jalon 5.**
+- Écart A : Back à la manette juste après une conduite au clavier est ignoré (`IsUsingKeyboard` en retard d'une frame, 5.1).
+- Écart B : les notifications de 5 s sont trop courtes pour lire des consignes en jouant.
+- Éclair de l'autre vue à l'appui long de Back (point 4), cause inconnue, cosmétique.
+- Points non passés : 23 (lisibilité en 1280×720, 1920×1080 et 2560×1440 ; seul 1600×900 a été vu, lisible), 24 (`resmon`, avec le plafond de taille des scripts, 2.5), minuteurs d'expiration (page gelée) et `intent <id>` sur un panneau, `trace.onStart` et `trace on all` avec un second joueur qui arrive, points 20 et 21 côté consommateur (avec la whitelist), voix (16).
+- Minor relevés : un refus de notification pour un titre trop long n'écrit ni la limite ni la longueur reçue ; un refus d'ACE n'apparaît pas dans la console du serveur ; un refus d'ouverture identique et répété n'est écrit qu'une fois (`cooldown`) ; la démo de formulaire ne répond jamais aux envois (7.3).
 
 ---
 
@@ -2147,7 +2216,7 @@ Tranchées le 25/11 sur la page de choix « Spec du kit NUI » : option A pour l
 | Q3. Une ressource veut l'écran alors qu'une autre l'a | A : refus (`Occupied`), la ressource se rabat sur une notification | aucun |
 | Q4. CI et déploiement | A : GitHub Actions sur le dépôt public, déploiement par un miroir GitLab, dans un plan à part | aucun |
 | Q5. Échelle et plus petit texte | A : plus petit texte à 18 px, `theme.scale` de 0,9 à 1,1 | aucun |
-| Q6. Voix au clavier pendant un panneau | A : limite acceptée en v1, écrite dans le README | aucun. Portée revue le 26/11 (décision 1-A, `keepInput` à `false` partout) : selon l'essai de 249 de la session complémentaire, **verdict partiel (écart ouvert : voix non jugée)**, la limite ne vise plus que les voix par commande liée, et la saisie texte garde la voix coupée, ou s'étend à la modalité manette (5.2) |
+| Q6. Voix au clavier pendant un panneau | A : limite acceptée en v1, écrite dans le README | aucun. Portée revue le 26/11 (décision 1-A, `keepInput` à `false` partout) : selon l'essai de 249 de la session complémentaire, **verdict partiel (écart ouvert : voix non jugée)**, la limite ne vise plus que les voix par commande liée, et la saisie texte garde la voix coupée, ou s'étend à la modalité manette (5.2). Jalon 3 (28/11) : voix non jugée à la session, faute de second joueur ; verdict reporté au jalon 5, limite gardée (convar `omk_ui_ptt`, 5.2) |
 | Q7. Gestionnaire de paquets | A : espaces de travail npm, `package-lock.json` versionné (remplacés le 26/11 par un dépôt par paquet, 2.2) | aucun |
 | Q8. Véhicule et déplacement panneau ouvert | A pour la v1 : refus au volant au-delà de 10 km/h, passagers libres | « On part sur D après les tests. » D = A plus la marche à pied panneau ouvert. C'est la suite prévue, après la sonde (jalon 0) et la v1 : rien n'est préparé en v1 (1.3, 1.4, 5.2) |
 | Q9. Entrées du radial | A : 2 entrées par ressource, ordre trié par nom de ressource | aucun |
@@ -2232,7 +2301,7 @@ Le plan de la page (jalon 2), relu, et le registre de son exécution ont tranch�
 | La page renvoie `ready` jusqu'à 5 fois, toutes les 2 s, si le `POST` est rejeté ou si le statut n'est pas OK ; le client doit enregistrer ses callbacks dans les 10 s | relecture de la vague E (Minor, tâche 24) | 3.3 |
 | Plafond de JS brut à 170 Ko minifié (gzip inchangé à 60 Ko) : le gzip mesure le chargement, la marge de 66 octets bloquait la passe visuelle | relecture de la vague E | 6.8 |
 | `ToastStack` : sortie non animée (`TransitionGroup` retiré pour le budget de JS), entrée toujours animée | tâche 25 de la page, relecture finale (M3) | 6.4 |
-| Anneau annulé de `HoldPrompt` : il se vide d'un coup, recul animé renvoyé au jalon 3 | tâche 25 de la page, relecture finale (M3) | 5.8, 6.4 |
+| Anneau annulé de `HoldPrompt` : il se vide d'un coup, recul animé renvoyé au jalon 3 (fait, voir « Plan du jalon 3 : reports ») | tâche 25 de la page, relecture finale (M3) | 5.8, 6.4 |
 | Colonne rétractée à la taille du calque (clavier, confirmation) au lieu d'une hauteur fixe ; `contain: layout` seul sur la pile de notifications | choix du mainteneur au contrôle visuel 2 | 6.8 |
 | `ConfirmLayer` rendue dans le calque de la colonne quand un panneau existe, hors colonne seulement quand elle est seule | tâche 25 de la page, relecture finale (M3) | 6.4 |
 | Clavier virtuel : Majuscule, Effacer et changement de couche en icônes (Lucide) | choix du mainteneur au contrôle visuel 2 | 6.4 |
@@ -2254,6 +2323,48 @@ Décisions prises seul pendant le plan, avec leur coût si elles sont fausses :
 | Coque de l'aperçu en anglais, non traduite | aucun pour le joueur : c'est un outil de développement |
 
 Coût du clic hors anneau (5.4) : si la bande de 318 à 424 gêne aux captures, la borne se règle ; elle ne touche ni le domaine ni le contrat.
+
+### Plan du jalon 3 : reports (28/11)
+
+Le plan du jalon 3 (document de travail), relu, le registre de son exécution et la première session en jeu (28/11) ont tranché des écarts que la spec reprend ici pour rester l'autorité. Réponses du mainteneur, 27/11 : déploiement sur le serveur de dev par la CI d'un dépôt privé dédié ; session en jeu large, avec les démos de 7.3 et sans ressource consommatrice (les points qui en demandent une restent au jalon 5) ; voix essayée avec `omk_ui` lui-même par une convar de développement ; créneau de session choisi par le mainteneur.
+
+| Report | Décision | Section |
+|---|---|---|
+| `dist/` non versionné, livré par l'archive ; l'archive exige `dist/`, `config.lua` et les deux `config_export.lua` ; `lib/client.lua` absent du manifeste jusqu'au jalon 4 | plan, tâche 1 | 2.4, 2.5 |
+| Script serveur construit en `iife`, non en `cjs` (collision de noms minifiés avec les natives JS de FiveM) | session du 28/11 | 2.5, 8.8 |
+| Version par `define` (`__OMK_VERSION__`), tout avertissement d'esbuild fait échouer le build, aucun plafond de taille avant le jalon 5, `export-build` | plan, tâche 1 | 2.5 |
+| Huit programmes TS (`client`, `server`, `test.client`, `test.server` en plus), `application` dans le programme pur, `Date.now`, `performance.now`, `structuredClone` et `queueMicrotask` refusés par ESLint | plan, tâche 1 | 2.6 |
+| Ports réels du client et du serveur ; `LoopPort` en deux instances, `ConvarSource`, `LocalEvents` ; `ClientSession` derrière un `SessionStore` | plan, tâche 4 | 3.2, 3.4 |
+| `TracePort` remplacé par `ConsolePort`, `ServerChannel` et l'état `trace` de la session | plan, tâche 4 | 3.2 |
+| Évènement réseau `omk_ui:command` (`snapshot`, `demo`, `intent`, `close`, `ask`) et sa table | plan (D9) | 3.4, 7.3 |
+| `ToPage.CloseAll` ; il ferme aussi le radial et retire les entrées de démo | plan (D11), relecture de la vague B | 3.7, 7.3 |
+| `Boot` d'une page déjà prête à `commandSeq + 1` | relecture de la vague B | 3.7 |
+| Garde du `notify` local dans le transport client de core ; l'export `notify` journalise l'appelant sans le refuser | plan, tâche 2 | 3.8, 4.5 |
+| Origine des messages de la page : journalisée sans filtre | plan (D6) | 3.8 |
+| `ReportKind.ConfirmAsked` et `ReportKind.DemoReply` ; cas sans `ReportKind` (console F8 seulement) ; `ConfigApplied` non émis | plan (D5, D3), relectures des vagues B et D | 7.5 |
+| Sous-commande `ask` ; borne de `intent [n]` de 1 à 50 ; démos rejouées par des propriétaires virtuels `omk_ui_demo_*` | plan (D3, D5, D10) | 7.3 |
+| Compte rendu client à l'activation non émis ; `trace.onStart` sans effet sur les clients ; un joueur qui arrive après `trace on all` n'est pas couvert | relectures des vagues B et D | 7.2 |
+| La commande `+` est la source clavier ; la contradiction de 5.1 sur la manette est levée par l'option a | ruling de la vague B | 5.1 |
+| Touche par défaut du radial non réglable par la config | ruling de la vague D | 5.1, 5.7 |
+| Recul animé de l'anneau de `HoldPrompt`, mesuré par la page | tâche 5 | 5.8, 6.4 |
+| Convar `omk_ui_ptt` (`blocked` par défaut) ; voix non jugée à la session, verdict au jalon 5, limite de Q6 gardée | réponse du mainteneur (Q3), session du 28/11 | 5.2, Q6, 8.7, 8.8 |
+| Résultats de la session du 28/11 : 22 points validés, aucune erreur d'`omk_ui` en console | session du 28/11 | 8.8 |
+| Statut du jalon 3 | fin de la vague E | 1.4 |
+
+Décisions prises seul pendant le plan, avec leur coût si elles sont fausses (aucune n'a été contestée) :
+
+| Décision | Coût si elle est fausse |
+|---|---|
+| `ClientSession` : un seul état immuable partagé par les cas d'usage, derrière un `SessionStore` | un état central grossit ; le découper plus tard touche tous les cas d'usage |
+| Les démos de 7.3 sont rejouées par le vrai client avec des propriétaires virtuels `omk_ui_demo_*`, réponses détournées vers le journal | les points 20 et 21 de 8.8 (consommateur) restent au jalon 5 et le point 6 n'est que partiel ; un nom réservé de plus |
+| Sous-commande `ask` et `ReportKind.ConfirmAsked`, pour les questions témoins d'une session | une commande de développement et un genre de compte rendu de plus dans la ressource livrée |
+| Origine des messages de la page journalisée, non filtrée | une fenêtre de la même page pourrait injecter des commandes (hors modèle de 3.8) |
+| Pas de plafond de taille pour `dist/client.js` et `dist/server.js` avant le jalon 5 | un script client lourd passe sans alarme jusqu'au jalon 5 |
+| Un quatrième évènement réseau, `omk_ui:command` | un nom d'évènement de plus que la spec de départ |
+| `intent [n]` borné de 1 à 50 | une rafale de plus de 50 intentions demande plusieurs commandes |
+| `omk_ui close` par `ToPage.CloseAll` plutôt que par un maintien de `back` simulé | un message de protocole de plus |
+
+Reportés au jalon 5 : lisibilité en trois résolutions (8.8, point 23), `resmon` et plafond de taille des scripts (point 24), minuteurs d'expiration et `intent <id>` sur un panneau, `trace.onStart` et `trace on all` avec un second joueur, points 20 et 21 côté consommateur, voix (point 16, 5.2), écarts A (5.1) et B (notifications de 5 s), éclair à l'appui long de Back.
 
 ---
 
