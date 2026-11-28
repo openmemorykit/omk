@@ -18,6 +18,7 @@ Dependency direction: `omk_ui` → `omk-ui-sdk` → `omk-core`.
 - Milestone 0: probe resource, done.
 - Milestone 1: UI contract, validation, pure SDK and UI domains, done. Its history stays in this repository, before the split into one repository per package and resource. Nothing is usable in game yet.
 - Milestone 2: Vue page, browser preview and automatic captures, done (`omk_ui` 0.2.0). Nothing shows in game until milestone 3 (client and server scripts).
+- Milestone 3: client and server scripts, done (`omk_ui` 0.3.0): the resource runs in game, verified on a development server.
 
 Milestones are described in section 1.4 of the specification.
 
@@ -51,6 +52,7 @@ Sens des dépendances : `omk_ui` → `omk-ui-sdk` → `omk-core`.
 - Jalon 0 : ressource sonde, fait.
 - Jalon 1 : contrat d'interface, validation, SDK pur et domaines d'interface, fait. Son historique reste dans ce dépôt, avant le découpage en un dépôt par paquet et par ressource. Rien n'est encore utilisable en jeu.
 - Jalon 2 : page Vue, aperçu navigateur et captures automatiques, fait (`omk_ui` 0.2.0). Rien ne s'affiche en jeu avant le jalon 3 (scripts client et serveur).
+- Jalon 3 : scripts client et serveur, fait (`omk_ui` 0.3.0) : la ressource tourne en jeu, vérifiée sur un serveur de développement.
 
 Les jalons sont décrits en section 1.4 de la spécification.
 
