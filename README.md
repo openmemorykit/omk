@@ -7,8 +7,9 @@ OMK is an open source FiveM suite written in TypeScript. This repository is the 
 | Repository | Role | Depends on |
 | --- | --- | --- |
 | [`omk-core`](https://github.com/openmemorykit/omk-core) | typed network events, convars, commands, players, payload shape guard, test fakes | nothing |
-| [`omk-ui-sdk`](https://github.com/openmemorykit/omk-ui-sdk) | UI contract, validation, pure SDK | `omk-core` |
-| [`omk_ui`](https://github.com/openmemorykit/omk_ui) | FiveM UI resource and its domains | `omk-ui-sdk` |
+| [`omk-ui-sdk`](https://github.com/openmemorykit/omk-ui-sdk) | UI contract, validation, SDK for TypeScript resources | `omk-core` |
+| [`omk_ui`](https://github.com/openmemorykit/omk_ui) | FiveM UI resource and its domains, Lua SDK | `omk-ui-sdk` |
+| [`omk-examples`](https://github.com/openmemorykit/omk-examples) | guide "create a menu from scratch" and the same example menu in Lua and in TypeScript | `omk_ui`, `omk-ui-sdk` |
 | [`omk_probe`](https://github.com/openmemorykit/omk_probe) | probe resource used to measure runtime behavior | nothing |
 
 Dependency direction: `omk_ui` → `omk-ui-sdk` → `omk-core`.
@@ -19,6 +20,7 @@ Dependency direction: `omk_ui` → `omk-ui-sdk` → `omk-core`.
 - Milestone 1: UI contract, validation, pure SDK and UI domains, done. Its history stays in this repository, before the split into one repository per package and resource. Nothing is usable in game yet.
 - Milestone 2: Vue page, browser preview and automatic captures, done (`omk_ui` 0.2.0). Nothing shows in game until milestone 3 (client and server scripts).
 - Milestone 3: client and server scripts, done (`omk_ui` 0.3.0): the resource runs in game, verified on a development server.
+- Milestone 4: TypeScript and Lua SDKs, guide and examples, done (`omk_ui` 0.4.0, `omk-ui-sdk` 0.3.1, `omk-examples` 0.1.0): another resource builds a menu without HTML, verified in game.
 
 Milestones are described in section 1.4 of the specification.
 
@@ -41,8 +43,9 @@ OMK est une suite FiveM open source écrite en TypeScript. Ce dépôt est le dé
 | Dépôt | Rôle | Dépend de |
 | --- | --- | --- |
 | [`omk-core`](https://github.com/openmemorykit/omk-core) | évènements réseau typés, convars, commandes, joueurs, garde de forme des données, faux de test | rien |
-| [`omk-ui-sdk`](https://github.com/openmemorykit/omk-ui-sdk) | contrat d'interface, validation, SDK pur | `omk-core` |
-| [`omk_ui`](https://github.com/openmemorykit/omk_ui) | ressource FiveM d'interface et ses domaines | `omk-ui-sdk` |
+| [`omk-ui-sdk`](https://github.com/openmemorykit/omk-ui-sdk) | contrat d'interface, validation, SDK pour les ressources TypeScript | `omk-core` |
+| [`omk_ui`](https://github.com/openmemorykit/omk_ui) | ressource FiveM d'interface et ses domaines, SDK Lua | `omk-ui-sdk` |
+| [`omk-examples`](https://github.com/openmemorykit/omk-examples) | guide « créer un menu de zéro » et le même menu d'exemple en Lua et en TypeScript | `omk_ui`, `omk-ui-sdk` |
 | [`omk_probe`](https://github.com/openmemorykit/omk_probe) | ressource sonde servant à mesurer le comportement à l'exécution | rien |
 
 Sens des dépendances : `omk_ui` → `omk-ui-sdk` → `omk-core`.
@@ -53,6 +56,7 @@ Sens des dépendances : `omk_ui` → `omk-ui-sdk` → `omk-core`.
 - Jalon 1 : contrat d'interface, validation, SDK pur et domaines d'interface, fait. Son historique reste dans ce dépôt, avant le découpage en un dépôt par paquet et par ressource. Rien n'est encore utilisable en jeu.
 - Jalon 2 : page Vue, aperçu navigateur et captures automatiques, fait (`omk_ui` 0.2.0). Rien ne s'affiche en jeu avant le jalon 3 (scripts client et serveur).
 - Jalon 3 : scripts client et serveur, fait (`omk_ui` 0.3.0) : la ressource tourne en jeu, vérifiée sur un serveur de développement.
+- Jalon 4 : SDK TypeScript et Lua, guide et exemples, fait (`omk_ui` 0.4.0, `omk-ui-sdk` 0.3.1, `omk-examples` 0.1.0) : une autre ressource construit un menu sans HTML, vérifié en jeu.
 
 Les jalons sont décrits en section 1.4 de la spécification.
 
