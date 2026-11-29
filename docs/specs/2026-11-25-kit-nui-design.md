@@ -1,6 +1,6 @@
 # Kit d'interface NUI : spécification de conception
 
-Date : 25/11/2026. Statut : **validée par le mainteneur le 25/11**, sur la page de choix « Spec du kit NUI » : les 8 sections « ok » sans commentaire, les 13 questions tranchées (option A partout, section 10), aucune des 28 décisions de la section 9 contestée. Les commentaires de Q8 et de Q10 sont intégrés (1.3, 1.4, 5.2, 6.3, 6.5, 6.8, 8.1, 8.4, 8.5). La forme de la sonde et les questions S6 et S9 sont précisées par le plan du jalon 0 (8.7) ; ces ajouts et les décisions du jalon 0 sont acceptés le 25/11 (section 10). Le tutoiement des demandes en jeu est décidé le 26/11 (section 10, « Page de suite du jalon 0 »). Les versions de travail antérieures (v2 et v3) ne sont pas publiées. Le jalon 3 (script client et script serveur de `omk_ui`, adaptateurs testés par faux globaux) est codé et la ressource a passé sa première session en jeu le 28/11 (8.8, « Résultats de la session du 28/11 ») : ses écarts avec cette spec sont reportés dans les sections touchées et résumés en section 10 (« Plan du jalon 3 : reports ») ; le jalon 0 a son plan (document de travail, non publié). La sonde a tourné en jeu le 26/11 : ses résultats sont reportés dans les sections touchées et résumés en 8.7 (« Résultats du jalon 0 »). Les quatre points qu'elle laissait à trancher l'ont été le 26/11 (section 10, « Fin du jalon 0 ») ; la session complémentaire de la sonde (26/11) a conclu la mesure du coût de `safeParse` dans le V8 du jeu (4.4, D24) et rendu un verdict partiel sur l'essai de 249 avec `keepInput` à `false` (5.2) : la touche N arrive au jeu en modalité clavier, pas en modalité manette (le 249 n'est passé que lorsque le clavier était la dernière entrée et venait de N), et la transmission de la voix n'a pas pu être jugée. Ce point reste un écart ouvert, à vérifier avec le chat vocal actif (8.7). La page Vue du jalon 2 (26/11) a tranché des écarts avec cette spec : ils sont reportés dans les sections touchées et résumés en section 10 (« Plan du jalon 2 : reports »).
+Date : 25/11/2026. Statut : **validée par le mainteneur le 25/11**, sur la page de choix « Spec du kit NUI » : les 8 sections « ok » sans commentaire, les 13 questions tranchées (option A partout, section 10), aucune des 28 décisions de la section 9 contestée. Les commentaires de Q8 et de Q10 sont intégrés (1.3, 1.4, 5.2, 6.3, 6.5, 6.8, 8.1, 8.4, 8.5). La forme de la sonde et les questions S6 et S9 sont précisées par le plan du jalon 0 (8.7) ; ces ajouts et les décisions du jalon 0 sont acceptés le 25/11 (section 10). Le tutoiement des demandes en jeu est décidé le 26/11 (section 10, « Page de suite du jalon 0 »). Les versions de travail antérieures (v2 et v3) ne sont pas publiées. Le jalon 3 (script client et script serveur de `omk_ui`, adaptateurs testés par faux globaux) est codé et la ressource a passé sa première session en jeu le 28/11 (8.8, « Résultats de la session du 28/11 ») : ses écarts avec cette spec sont reportés dans les sections touchées et résumés en section 10 (« Plan du jalon 3 : reports ») ; le jalon 0 a son plan (document de travail, non publié). La sonde a tourné en jeu le 26/11 : ses résultats sont reportés dans les sections touchées et résumés en 8.7 (« Résultats du jalon 0 »). Les quatre points qu'elle laissait à trancher l'ont été le 26/11 (section 10, « Fin du jalon 0 ») ; la session complémentaire de la sonde (26/11) a conclu la mesure du coût de `safeParse` dans le V8 du jeu (4.4, D24) et rendu un verdict partiel sur l'essai de 249 avec `keepInput` à `false` (5.2) : la touche N arrive au jeu en modalité clavier, pas en modalité manette (le 249 n'est passé que lorsque le clavier était la dernière entrée et venait de N), et la transmission de la voix n'a pas pu être jugée. Ce point reste un écart ouvert, à vérifier avec le chat vocal actif (8.7). La page Vue du jalon 2 (26/11) a tranché des écarts avec cette spec : ils sont reportés dans les sections touchées et résumés en section 10 (« Plan du jalon 2 : reports »). Le jalon 4 (adaptateur FiveM du SDK TS, SDK Lua, dépôt d'exemples et guide « créer un menu de zéro ») est codé et essayé en jeu le 29/11 (8.8, « Résultats de la session du 29/11 ») : ses écarts avec cette spec sont reportés dans les sections touchées et résumés en section 10 (« Plan du jalon 4 : reports »).
 Nom choisi le 25/11 : OMK (Open Memory Kit), soit `omk` partout (ressource `omk_ui`, paquets `@openmemorykit/core` et `@openmemorykit/ui`).
 
 Sources des décisions déjà prises (non rediscutées ici) :
@@ -62,7 +62,7 @@ Retirés de la version 1 de cette spec après relecture, un par ligne pour la su
 - panneau de préférences du joueur, son entrée radiale, la taille du texte et les animations réduites réglées par le joueur (`prefers-reduced-motion` reste respecté) (→ Q10) ;
 - expressions régulières fournies par les ressources (`PatternRule`) : remplacées par des formats fermés (→ D26) ;
 - mode strict (`omk_ui_strict`), adaptateur `upgradeV1ToV2`, commande `omk_ui stick`, scénario `all-states`, réglage `radial.order` : rien ne les demande en v1 ;
-- publication npm de `@openmemorykit/ui` et de `@openmemorykit/core` : la whitelist consomme le SDK par l'espace de travail (→ D19).
+- publication npm de `@openmemorykit/ui` et de `@openmemorykit/core` : une ressource consommatrice (la whitelist, les exemples du jalon 4) prend le SDK par une dépendance git étiquetée (`github:openmemorykit/omk-ui-sdk#v0.3.x`), jamais par un espace de travail (→ D19, 2.2).
 
 Hors v1 depuis le départ :
 - composants : case à cocher, boutons radio, nombre avec stepper, curseur, couleur, liste déroulante, onglets dans un panneau, long texte défilant, barre de progression, info-bulle ;
@@ -79,12 +79,14 @@ Hors v1 depuis le départ :
 1. Dépôt, outillage, `@openmemorykit/ui` (schémas, normalisation, SDK pur), `@openmemorykit/core` et domaines, en TDD.
 2. Page Vue dans l'aperçu navigateur, avec les scénarios de la whitelist et les captures.
 3. Client et serveur de `omk_ui` (entrées, focus, registre, journal, commandes), adaptateurs testés par faux globaux. Fait côté code le 27/11 et vérifié en jeu le 28/11 sur le serveur de dev, avec les démos de 7.3 (8.8, « Résultats de la session du 28/11 ») : 22 points validés, la voix non jugée ; les écarts restants sont renvoyés au jalon 5 (section 10, « Plan du jalon 3 : reports »).
-4. Adaptateur FiveM du SDK TS, SDK Lua.
+4. Adaptateur FiveM du SDK TS (`omk-ui-sdk` 0.3.x), SDK Lua (`omk_ui/lib/client.lua`), restes du jalon 3, guide « créer un menu de zéro » et deux ressources d'exemple, l'une en Lua et l'autre en TS, qui font le même menu (`omk-examples`, 2.1). Fait côté code le 28 et le 29/11 et vérifié en jeu le 29/11 sur le serveur de dev, avec les deux exemples (8.8, « Résultats de la session du 29/11 ») : les points 20 et 21 de 8.8 sont passés côté consommateur ; la version 0.4.0 d'`omk_ui` et la publication des exemples sont à la fin du jalon. Les écarts de la session sont reportés dans 3.8, 4.5, 4.6 et 8.8 (section 10, « Plan du jalon 4 : reports »).
 5. Vérifications en jeu (8.8), puis branchement de la whitelist. La part de 8.8 qui n'exige ni ressource consommatrice ni second joueur est faite au jalon 3 ; le reste (consommateur, voix, résolutions, `resmon`, minuteurs d'expiration, journal d'un second joueur) est au jalon 5.
 
 Précision du 26/11 (plan du jalon 1) : les domaines purs du client, du serveur et de la page (`client/domain`, `server/domain`, `page/domain`, avec `protocol` et `shared`) font partie du jalon 1 ; le jalon 3 ne fait plus que les adaptateurs et le câblage (application, infrastructure, `main.ts`).
 
 Précision du 26/11 (plan du jalon 2) : le découpage en un dépôt par paquet et par ressource précède la page ; la page n'est pas essayée en jeu au jalon 2, faute de script client pour lui envoyer un `Boot` : son premier passage en jeu est au jalon 3.
+
+Précision du 28/11 (plan du jalon 4) : le jalon 4 solde aussi les restes du jalon 3 classés « jalon 4 » (code, protocole, adaptateurs, outillage, page), dont `omk_ui:ready` émis au premier `Boot` seulement (4.5). Sa session en jeu (29/11) passe les points 20 et 21 de 8.8 côté consommateur avec les deux exemples ; la whitelist du jalon 5 n'a donc plus à les passer.
 
 Précision du 28/11 (plan du jalon 3) : la session en jeu a lieu au jalon 3, avec les démos de 7.3 rejouées par le vrai script client, sans ressource consommatrice. Les points de 8.8 qui demandent une ressource consommatrice ou un second joueur restent au jalon 5.
 
@@ -96,20 +98,27 @@ Après la v1 : la marche à pied avec un panneau ouvert (Q8, option D : A plus l
 
 ### 2.1 Arborescence
 
-Cinq dépôts publics sur GitHub (organisation `openmemorykit`), licence MIT, un par paquet et par ressource (découpage du 26/11, section 10) : `omk` (dépôt-chapeau : README, `LICENSE`, `docs/specs` et `docs/plans`), `omk-core` (`@openmemorykit/core`), `omk-ui-sdk` (`@openmemorykit/ui`), `omk_ui` (la ressource) et `omk_probe` (sonde du jalon 0, archivable après 8.8). Les dépendances entre dépôts sont des dépendances git étiquetées (`github:openmemorykit/omk-core#v0.1.0`), jamais des paquets npm (D19). L'historique de chaque dossier est conservé dans son nouveau dépôt.
+Six dépôts publics sur GitHub (organisation `openmemorykit`), licence MIT, un par paquet et par ressource, sauf `omk-examples` (découpage du 26/11, section 10) : `omk` (dépôt-chapeau : README, `LICENSE`, `docs/specs` et `docs/plans`), `omk-core` (`@openmemorykit/core`), `omk-ui-sdk` (`@openmemorykit/ui`), `omk_ui` (la ressource) `omk_probe` (sonde du jalon 0, archivable après 8.8) et `omk-examples` (jalon 4 : le guide « créer un menu de zéro » et deux ressources d'exemple, `omk_example_lua` et `omk_example_ts`). `omk-examples` est une **exception assumée** à la règle « un dépôt par ressource » (→ Q1, option A du plan du jalon 4) : ce sont des exemples à lire et à copier, pas des ressources à installer en production ; le guide et le code restent côte à côte, avec une seule CI. Les exemples sont déployés sur le serveur de dev par un dépôt privé de déploiement, distinct de celui d'`omk_ui`, pour qu'un changement d'exemple ne redéploie pas le kit. Les dépendances entre dépôts sont des dépendances git étiquetées (`github:openmemorykit/omk-core#v0.1.0`), jamais des paquets npm (D19). L'historique de chaque dossier est conservé dans son nouveau dépôt.
 
 ```
 omk/                         dépôt-chapeau : README, LICENSE, docs/{specs,plans}
 omk-core/                    @openmemorykit/core (2.3)
 └─ src/{shared,client,server,testing}
 omk-ui-sdk/                  @openmemorykit/ui, dépend de omk-core
+├─ fixtures/                 vocabularies.json et sdk-scenarios/*.json, lus par les tests des deux SDK (4.6)
 └─ src/
-   ├─ contract/              vocabulaires et schémas (4.2)
+   ├─ contract/              vocabulaires et schémas (4.2), kit-link.ts (constantes du lien avec le kit, 4.5)
    ├─ validation/            normalisation, traduction des erreurs (4.4)
    └─ sdk/
+      ├─ index.ts            entrée « ./sdk » : réexporte core et fivem
       ├─ core/               SDK pur : gestionnaires, promesses, réenregistrement (4.6)
-      └─ fivem/              adaptateur KitGateway : exports, natives (4.6)
+      └─ fivem/              adaptateur KitGateway : exports, natives, createUiClient (4.6)
 omk_probe/                   ressource sonde du jalon 0 (8.7), archivée après 8.8
+omk-examples/                guide et exemples (jalon 4)
+├─ docs/                     create-a-menu.md et creer-un-menu.md
+├─ omk_example_lua/          menu « Notes » en Lua, par OmkUi
+├─ omk_example_ts/           le même menu en TS, par createUiClient ; dist/ non versionné
+└─ src/omk_example_ts/       client, server, shared
 omk_ui/                      la ressource : dépôt de travail et dossier livré
 ├─ package.json              scripts (2.5), dépendances git étiquetées vers omk-core et omk-ui-sdk
 ├─ package-lock.json
@@ -141,7 +150,7 @@ Le dossier livré porte le nom de la ressource, comme pour toute ressource FiveM
 
 ### 2.2 Gestionnaire de paquets
 
-Décidé le 25/11 (→ Q7, option A) : espaces de travail npm, comme dans les projets existants du mainteneur, avec `package-lock.json` versionné et `npm ci` en CI. Le risque des dépendances fantômes (un paquet qui importe ce qu'il n'a pas déclaré marche quand même chez npm) reste faible tant que rien n'est publié (D19). **Repris le 26/11** (jalon 2, section 10) : un dépôt par paquet et par ressource remplace les espaces de travail. Chaque dépôt a son `package-lock.json` versionné et son `npm ci` en CI ; les dépôts se consomment par dépendance git étiquetée (`github:openmemorykit/omk-core#v0.1.0`), sans publication sur npm : D19 tient. Monter une étiquette est un commit à part dans le dépôt qui consomme.
+Décidé le 25/11 (→ Q7, option A) : espaces de travail npm, comme dans les projets existants du mainteneur, avec `package-lock.json` versionné et `npm ci` en CI. Le risque des dépendances fantômes (un paquet qui importe ce qu'il n'a pas déclaré marche quand même chez npm) reste faible tant que rien n'est publié (D19). **Repris le 26/11** (jalon 2, section 10) : un dépôt par paquet et par ressource remplace les espaces de travail. Chaque dépôt a son `package-lock.json` versionné et son `npm ci` en CI ; les dépôts se consomment par dépendance git étiquetée (`github:openmemorykit/omk-core#v0.1.0`), sans publication sur npm : D19 tient. Monter une étiquette est un commit à part dans le dépôt qui consomme. Au jalon 4, une ressource consommatrice (les exemples, plus tard la whitelist) dépend de `@openmemorykit/ui` par `github:openmemorykit/omk-ui-sdk#v0.3.x` (la dernière étiquette publiée), jamais par un espace de travail ; son verrou garde l'adresse en `git+https`, jamais `git+ssh`.
 
 Rien n'est installé sur la machine : tout passe par `docker run --rm --user $(id -u):$(id -g) -e HOME=/tmp -v <dépôt>:/w -w /w node:22 …` (Node n'est pas installé sur l'hôte, et `docker compose` est inutilisable). L'installation et tout ce qui lance Node, Vite ou Rollup se font dans `node:22` (Debian), pas dans `node:22-alpine` : les dépendances `@openmemorykit/*` sont des dépendances git, que npm ne sait installer qu'avec git, absent d'alpine ; l'image Debian avec `--user` évite aussi un `node_modules` appartenant à root. Les `node_modules` sont donc glibc ; le conteneur Playwright ne fait que servir et capturer (8.5). `node:22-alpine` ne sert qu'à lire la version d'un paquet (`npm view`).
 
@@ -202,13 +211,13 @@ Manifeste, dans l'ordre :
 - `client_scripts { 'client/config_export.lua', 'dist/client.js' }` ;
 - `server_scripts { 'server/config_export.lua', 'dist/server.js' }` ;
 - `ui_page 'web/index.html'` ;
-- `files { 'web/index.html', 'web/assets/*', 'web/fonts/*', 'locales/*.json', 'locales/overrides/*.json', 'branding/*', 'lib/client.lua' }`. `lib/client.lua` n'y entre qu'avec le SDK Lua (jalon 4) : le manifeste de 0.3.0 ne le liste pas.
+- `files { 'web/index.html', 'web/assets/*', 'web/fonts/*', 'locales/*.json', 'locales/overrides/*.json', 'branding/*', 'lib/client.lua' }`. `lib/client.lua` est la dernière ligne : le SDK Lua (4.6) est livré avec la ressource et chargé par les ressources consommatrices par `@omk_ui/lib/client.lua`. Il entre avec le jalon 4 : le manifeste de 0.3.0 ne le liste pas. Inclure `@omk_ui/lib/client.lua` dans le manifeste d'une ressource ne crée pas de dépendance : elle déclare `dependency 'omk_ui'` à part (4.5).
 
 Rappel (relecture décision 2) : chaque fichier de `files` est téléchargé par chaque joueur, mis en cache, puis lu localement. Toute police ou image ajoutée pèse sur tous les joueurs du serveur.
 
 `web/` n'est pas versionné : il est produit par `build`, et la ressource se livre par l'archive `omk_ui-<version>.zip` (dossier `omk_ui/` plus `LICENSE` et `THIRD_PARTY.md`, 2.5). Un serveur qui clone le dépôt doit lancer le build ; le README le dit. Les licences OFL des polices sont livrées dans `web/fonts/`.
 
-`dist/` n'est pas versionné non plus (report du jalon 3) : `build` produit `dist/client.js` et `dist/server.js` (2.5), l'archive les livre et `omk_ui/dist/` est ignoré par git. Un serveur qui clone le dépôt lance le build. `release` refuse une archive sans `dist/client.js`, sans `dist/server.js`, sans `config.lua` ou sans l'un des deux `config_export.lua`.
+`dist/` n'est pas versionné non plus (report du jalon 3) : `build` produit `dist/client.js` et `dist/server.js` (2.5), l'archive les livre et `omk_ui/dist/` est ignoré par git. Un serveur qui clone le dépôt lance le build. `release` refuse une archive sans `dist/client.js`, sans `dist/server.js`, sans `config.lua`, sans l'un des deux `config_export.lua` ou sans `lib/client.lua` (`REQUIRED`), et le livre (`DELIVERED`). `DELIVERED` est recoupé avec chaque directive du manifeste qui nomme un fichier (2.5).
 
 Au démarrage, le script client et le script serveur vérifient `GetCurrentResourceName() === 'omk_ui'`. Sinon, ils journalisent un refus clair et n'enregistrent rien : sous un autre nom de dossier, tous les contrôles d'appelant (`GetInvokingResource() === 'omk_ui'`) échoueraient en silence (3.8).
 
@@ -223,15 +232,17 @@ Au démarrage, le script client et le script serveur vérifient `GetCurrentResou
 | Polices | `tools/fonts.mjs` | copie les `woff2` latins des 2 `@fontsource/*` retenus, avec leurs licences OFL, dans `.public/fonts/` (le `publicDir` de Vite) ; lancé avant `build`, `build:preview` et `dev:preview` ; le build les met dans `web/fonts/` |
 | Aperçu | Vite, mode `preview` | `outDir: '.preview-dist'`, constante `__OMK_PREVIEW__` à `true` (à `false` sinon) : le code d'aperçu n'entre jamais dans `omk_ui/web` ; `npm run build:preview` et `npm run dev:preview` |
 | Version | `tools/version.mjs` | `--write` copie la version de `package.json` dans `fxmanifest.lua` ; sans option, l'outil vérifie qu'elles sont égales (dans `check`). La version entre dans les deux scripts, pour `omk_ui version`, par `define` : `__OMK_VERSION__`, lue dans `package.json` au build par `tools/scripts.mjs` et jamais écrite ailleurs ; seuls les `main.ts` la lisent et la passent à la couche application |
-| Livraison | `tools/release.mjs`, `tools/zip.mjs` | archive `release/omk_ui-<version>.zip` du dossier livré (`fxmanifest.lua`, `config.lua`, les deux `config_export.lua`, `dist/`, `web/`, `locales/`, `branding/`), avec `LICENSE` et `THIRD_PARTY.md`, après `check` ; la liste des entrées est fermée et une archive sans les scripts de `dist/` est refusée ; écrivain zip sans dépendance (deflate et crc32 de Node 22), que le test relit avec `unzip` |
+| Livraison | `tools/release.mjs`, `tools/zip.mjs` | archive `release/omk_ui-<version>.zip` du dossier livré (`fxmanifest.lua`, `config.lua`, les deux `config_export.lua`, `dist/`, `web/`, `locales/`, `branding/`, `lib/`), avec `LICENSE` et `THIRD_PARTY.md`, après `check` ; la liste des entrées est fermée et une archive sans les scripts de `dist/` ou sans `lib/client.lua` est refusée ; `DELIVERED` est recoupé avec **chaque directive du manifeste qui nomme un fichier** (`shared_script`, `client_scripts`, `server_scripts`, `ui_page`, `files`) : un fichier nommé et absent de l'archive fait échouer `release` ; écrivain zip sans dépendance (deflate et crc32 de Node 22), que le test relit avec `unzip` |
 
 esbuild ne transforme que la syntaxe : il ne remplace aucune API absente. C'est `lib` (2.6) qui protège des API trop récentes.
 
-**Build des scripts (jalon 3).** `tools/scripts.mjs` construit les deux scripts avec `bundle` et `minify`. Tout avertissement d'esbuild fait échouer le build (notamment `commonjs-variable-in-esm`). `define` pose `__OMK_VERSION__` et `__OMK_PREVIEW__` (à `false`), déclarés pour `tsc` dans `src/build-globals.d.ts`. Les adaptateurs atteignent `exports` par `globalThis` typé, jamais par l'identifiant nu, qu'esbuild peut réécrire. Aucun plafond de taille n'est posé sur `dist/client.js` et `dist/server.js` en 0.3.0 : les tailles sont mesurées, et le plafond est posé au jalon 5 avec le coût au repos (8.8, point 24).
+**Build des scripts (jalon 3).** `tools/scripts.mjs` construit les deux scripts avec `bundle` et `minify`. Tout avertissement d'esbuild fait échouer le build (notamment `commonjs-variable-in-esm`). `define` pose `__OMK_VERSION__` et `__OMK_PREVIEW__` (à `false`), déclarés pour `tsc` dans `src/build-globals.d.ts`. Les adaptateurs atteignent `exports` par `globalThis` typé, jamais par l'identifiant nu, qu'esbuild peut réécrire. Une garde de build (`tools/bundle-guard.mjs`) lit le vrai `dist/` : elle refuse `TextEncoder` et `TextDecoder` dans les deux scripts (2.6). Aucun plafond de taille n'est posé sur `dist/client.js` et `dist/server.js` en 0.3.0 : les tailles sont mesurées, et le plafond est posé au jalon 5 avec le coût au repos (8.8, point 24).
 
-Scripts de `omk_ui` : `lint`, `typecheck`, `test`, `build` (la page, puis `build:scripts`), `build:scripts` (`dist/`), `build:preview`, `dev:preview`, `sizes`, `css-guard`, `release`, `export-build <destination>` (copie le dossier livré), `check` (= lint + typecheck + test + build + `tools/sizes.mjs` pour les budgets de 6.8 + `tools/css-guard.mjs` pour 8.4 + `tools/version.mjs`). Les captures (8.5) se lancent à part, par `docker run`, hors `check` et hors CI.
+Scripts de `omk_ui` : `lint`, `typecheck`, `test`, `build` (la page, puis `build:scripts`), `build:scripts` (`dist/`), `build:preview`, `dev:preview`, `sizes`, `css-guard`, `release`, `export-build <destination>` (copie le dossier livré ; refuse un lien symbolique, compare des chemins `realpath`, écrit dans un dossier temporaire puis renomme), `check` (= lint + typecheck + test + build + `tools/sizes.mjs` pour les budgets de 6.8 + `tools/css-guard.mjs` pour 8.4 + `tools/version.mjs`). Les captures (8.5) se lancent à part, par `docker run`, hors `check` et hors CI. Les tests du SDK Lua se lancent aussi à part, par `tools/test-lua.sh` (8.2).
 
 `omk_ui/web/`, `omk_ui/dist/`, `.public/`, `.preview-dist/`, `test/captures/` et `release/` sont ignorés par git.
+
+**Build d'une ressource TS consommatrice (jalon 4, `omk-examples`).** Entrées `src/<ressource>/client/main.ts` et `src/<ressource>/server/main.ts`, toutes deux en `format: 'iife'` et `target: 'es2020'` ; client en `platform: 'neutral'`, serveur en `platform: 'node'` (jamais `cjs` : même collision de noms minifiés que pour le kit) ; tout avertissement d'esbuild fait échouer le build ; `exports` atteint par `globalThis` typé ; `dist/` non versionné, livré par l'archive et par `export-build`. Le manifeste déclare `dependency 'omk_ui'` (4.5). `@openmemorykit/ui` est une dépendance git étiquetée (2.2) ; ses sous-chemins `./contract`, `./validation`, `./sdk/core` et `./sdk` sont servis en sources TS, et le paquet n'a pas de champ `files` (le paquet git livre déjà `src/` et `fixtures/`).
 
 ### 2.6 `tsconfig` par côté et par couche
 
@@ -239,7 +250,7 @@ Scripts de `omk_ui` : `lint`, `typecheck`, `test`, `build` (la page, puis `build
 
 **Choix** (→ D27) : `lib` suit le moteur qui exécute le code.
 - **Page** : CEF Chromium 103, qui couvre ES2022 et rien d'ES2023. `lib: ['ES2022', 'DOM']`.
-- **Script client** : le V8 du jeu, pas CEF. Le manuel JavaScript de FiveM annonce une bibliothèque standard ES2017, sans API de navigateur ni de Node ; un projet existant du mainteneur tourne en jeu en ES2020. `lib: ['ES2020']`. Relevé par la sonde (S9, build 3258) : `[].at`, `Object.hasOwn`, `[].findLast`, `Intl.PluralRules` et `setImmediate` présents ; `structuredClone`, `performance.now` et `queueMicrotask` absents (API de navigateur ou de Node, pas d'ES). Le V8 du client va au-delà d'ES2020 : `lib` reste ES2020, par prudence, et le code client n'utilise ni `structuredClone`, ni `performance.now`, ni `queueMicrotask`.
+- **Script client** : le V8 du jeu, pas CEF. Le manuel JavaScript de FiveM annonce une bibliothèque standard ES2017, sans API de navigateur ni de Node ; un projet existant du mainteneur tourne en jeu en ES2020. `lib: ['ES2020']`. Relevé par la sonde (S9, build 3258) : `[].at`, `Object.hasOwn`, `[].findLast`, `Intl.PluralRules` et `setImmediate` présents ; `structuredClone`, `performance.now` et `queueMicrotask` absents (API de navigateur ou de Node, pas d'ES). Le V8 du client va au-delà d'ES2020 : `lib` reste ES2020, par prudence, et le code client n'utilise ni `structuredClone`, ni `performance.now`, ni `queueMicrotask`. **`TextEncoder` et `TextDecoder` sont aussi absents** (relevé en jeu le 29/11 : `TextEncoder is not defined`, par l'action `maxBytes` de valibot dans un schéma de compte rendu de la page, ce qui perdait toute erreur de page) : une longueur en octets UTF-8 se compte par points de code (`utf8ByteLength`, dans `src/shared`), les actions valibot qui comptent des octets (`bytes`, `minBytes`, `maxBytes`, `notBytes` et leurs variantes) sont interdites dans le code compilé dans le client, et la garde de build (2.5) et ESLint refusent les deux noms.
 - **Script serveur** : Node 16 par défaut, Node 22 avec `node_version '22'` (→ Q13). `lib: ['ES2020']` dans les deux cas : Node 16 l'exécute, et le code partagé passe d'un côté à l'autre sans surprise.
 - **Code pur et paquets** : ES2020, puisque `protocol`, `contract` et `sdk/core` sont compilés dans le client.
 
@@ -252,7 +263,11 @@ Scripts de `omk_ui` : `lint`, `typecheck`, `test`, `build` (la page, puis `build
 | `tsconfig.test.page.json` | tests de composants, d'infrastructure, de composition et de la coque de l'aperçu (`vue-tsc`) | aucun | ES2022 + DOM |
 | `tsconfig.test.client.json`, `tsconfig.test.server.json` | tests d'infrastructure et de composition d'un côté, `test/{client,server}/{infrastructure,composition}` (8.2) | `@citizenfx` de ce côté | ES2020 |
 
-`src/env.d.ts` déclare les modules `*.vue`. Le programme du SDK FiveM (`sdk/fivem`, `@citizenfx/client`) et ses tests sont dans `omk-ui-sdk`, ceux de `core` dans `omk-core`, chacun avec ses propres `tsconfig`.
+`src/env.d.ts` déclare les modules `*.vue`. Les programmes du SDK sont dans `omk-ui-sdk`, ceux de `core` dans `omk-core`, chacun avec ses propres `tsconfig`. Dans `omk-ui-sdk` (jalon 4) :
+- `tsconfig.pure.json` : `src/contract`, `src/validation`, `src/sdk/core`, `types: []` ;
+- `tsconfig.sdk.json` : `src/sdk/fivem/**` **et** `src/sdk/index.ts`, types `@citizenfx/client`, `lib: ['ES2020']` ;
+- `tsconfig.test.sdk.json` : `test/sdk/fivem/**` (test de paquet compris) ; il étend `tsconfig.sdk.json`, et `tsconfig.test.json` l'exclut ;
+- `tools/typecheck.mjs` lance les trois programmes ; `sdk/core` n'importe jamais `sdk/fivem` ni `@citizenfx` (règle ESLint, et `tsc` sur le programme pur refuse toute native globale) ; pas de `structuredClone`, de `performance.now` ni de `queueMicrotask` dans `src/sdk/**`.
 
 `tools/typecheck.mjs` lance `tsc` sur chaque programme sauf la page et ses tests, et `vue-tsc` sur `tsconfig.page.json` et `tsconfig.test.page.json`. Les deux paquets `@citizenfx` déclarent les mêmes globales : jamais dans le même programme.
 
@@ -369,7 +384,7 @@ Répartition des responsabilités (→ D3) :
 | `ApplyFocus` | `FromPage.ModeChanged`, `FromPage.Paused`, `FromPage.EscapeReleased`, `FromPage.TextEntry`, plafond de `release-guard`, changement de modalité | applique `focus-policy` ; pendant la pause, ne touche ni au focus ni à `keepInput` |
 | `WatchPage` | `FromPage.Ack`, horloge | page muette si des intentions restent sans accusé de réception 5 s (5.2) |
 | `TrackPrompts` | `+`/`-` de la touche d'interaction (clavier), ou contrôle 51 relevé par `PumpInputs` en modalité manette (5.8) | fait avancer `hold-prompt`, prévient la page (début, annulation, fin), répond au propriétaire |
-| `CleanupOwner` | `onResourceStop` d'une autre ressource | retire tout ce qu'elle possède, prévient la page (`DropOwner`) |
+| `CleanupOwner` | `onResourceStop` d'une autre ressource, venu du moteur seulement (`GetInvokingResource()` vide, 4.5) | retire tout ce qu'elle possède, prévient la page (`DropOwner`) |
 | `BootPage` | chaque `FromPage.Ready`, 1 par seconde au plus | tire un jeton neuf et invalide l'ancien, envoie `Boot` (jeton, configuration, traductions, jeu de glyphes, entrées radiales, état reconstruit depuis le registre), puis les notifications en file |
 | `ChangeGlyphSet` | commande joueur `omk_glyphs` | écrit le KVP, prévient la page |
 | `Snapshot` | demande du serveur | assemble l'état client et celui de la page, le renvoie |
@@ -588,6 +603,7 @@ Ce que le kit garantit, entre ressources qui ne trichent pas :
 |---|---|
 | Une ressource lit les réponses d'une autre **par erreur** (elle écoute un nom d'évènement trop large) | les réponses sont livrées par un appel à l'export `omk_ui_reply` du propriétaire, pas par un évènement diffusé à toutes les ressources (→ D25). Ce n'est pas une barrière garantie contre une ressource hostile : `exports[res][name]` se résout par l'évènement local `__cfx_export_<res>_<name>`, qu'une autre ressource peut écouter pour fournir sa propre fonction. Relevé (S12) : une ressource qui écoute après le propriétaire ne détourne ni un appel déjà résolu ni un appel jamais résolu ; le cas d'une ressource qui écoute avant le propriétaire n'est pas testé. Une ressource hostile installée reste hors modèle, comme un script injecté. |
 | Une ressource forge une réponse | l'export de réponse du SDK ignore tout appel dont `GetInvokingResource()` n'est pas `omk_ui`, et le journalise ; idem pour l'évènement `omk_ui:ready` (S12 : dans un export enregistré à l'exécution, `GetInvokingResource()` vaut la ressource appelante) |
+| Une ressource forge un `onResourceStop` (faire croire à l'arrêt du kit, ou à celui d'une autre ressource, pour rendre le focus ou retirer ses biens) | le kit et les deux SDK ne croient un `onResourceStop` que si `GetInvokingResource()` est vide, c'est-à-dire s'il vient du moteur ; un `TriggerEvent('onResourceStop', <nom>)` lancé par une autre ressource est ignoré et écrit comme appel forgé, une ligne par minute et par évènement. Le contrôle par `GetResourceState` est faux : FiveM n'affecte jamais l'état `stopping`, `GetResourceState` rend encore `started` pendant un vrai arrêt (relevé en jeu le 29/11 ; sans ce contrôle, un faux arrêt rendait le focus au jeu) |
 | Le kit tourne sous un autre nom (dossier renommé) | vérification de `GetCurrentResourceName()` au démarrage et refus clair (2.4) : sinon tous les contrôles d'appelant échouent en silence |
 | Une ressource forge un `notify`, un `trace` ou une commande de console | la garde est côté client, dans le transport de `@openmemorykit/core` (v0.2.0) : tout déclenchement local (`GetInvokingResource()` non vide) d'un évènement serveur → client est ignoré et signalé comme rejet de source, distinct du rejet de forme ; `omk_ui` l'écrit en `ForgedCall`, une ligne par minute et par évènement, puis revalide la charge par un schéma strict (S11 : depuis le serveur, invocateur `null` et `source` 65535 ; en local, nom de la ressource et `source` vide). L'export `notify` du serveur ne refuse jamais selon l'appelant : il journalise la ressource appelante |
 | Une autre page NUI poste vers les callbacks du kit | jeton de session ; un `Ready` forgé ne coûte qu'un `Boot`, 1 par seconde au plus (3.7) (S10 : un tel `fetch` arrive bien) |
@@ -973,7 +989,7 @@ Sens des raisons de fermeture :
 - `ClosedByOwner` : `closePanel` du propriétaire, ou panneau du propriétaire remplacé par son propre `openPanel` (report du 26/11, plan du jalon 1) ;
 - `RadialSelection` : la pile est vidée par une sélection dans le radial (4.5) ;
 - `Discarded` : un `pushPanel` arrivé quand son parent n'était plus au sommet (3.7), ou un panneau que la page refuse parce que la pile est pleine ;
-- `KitStopped` : **produite par le SDK lui-même**, à l'arrêt de `omk_ui` (`onResourceStop`), puisqu'un kit qui s'arrête ne peut plus rien livrer (4.6).
+- `KitStopped` : **produite par le SDK lui-même**, à l'arrêt de `omk_ui` (`onResourceStop` venu du moteur, 4.5), puisqu'un kit qui s'arrête ne peut plus rien livrer (4.6).
 
 Le délai d'un formulaire n'est pas une fermeture : le formulaire revient en `Editing` (6.3).
 
@@ -1087,14 +1103,16 @@ Règles de cohabitation :
 - **Après une sélection radiale**, la page passe en mode `Waiting` : focus gardé, curseur caché, rien d'affiché, pendant 1 s au plus. L'interface est **réservée** à la ressource choisie : `openPanel` et `confirm` d'une autre ressource sont refusés (`OpenBlocked`, `Reserved`), y compris depuis le `onClose` d'un panneau que la sélection vient de retirer. L'`openPanel` de la ressource choisie met fin à `Waiting` ; sans lui, le focus est rendu au jeu avec une ligne de journal (→ D32).
 - **Confirmation détruite.** Chaque calque de confirmation détruit (fermeture de la pile, remplacement par un `openPanel` accepté de la même ressource, refus de l'affichage) donne un `ConfirmAnswered(false)`, une seule fois par confirmation : sans lui, l'`Occupied` ci-dessus ne finirait jamais pour les autres ressources. Une réponse tardive pour une confirmation déjà retirée est ignorée.
 - **Fermeture hors du sommet.** `closePanel` d'un panneau qui n'est pas au sommet ferme aussi les panneaux au-dessus ; chaque panneau coupé reçoit son `PanelClosed(ClosedByOwner)`, dans le même `Event`.
-- **Arrêt d'une ressource.** Tout ce qu'elle possède disparaît (entrées radiales, panneaux, confirmations, invites). Si la pile devient vide, le focus est rendu au jeu.
-- **Redémarrage du kit.** Le kit émet l'évènement local `omk_ui:ready` quand la page est prête. Le SDK s'y abonne pour réenregistrer les entrées radiales. Une ressource doit déclarer `dependency 'omk_ui'` dans son manifeste.
+- **Arrêt d'une ressource.** Tout ce qu'elle possède disparaît (entrées radiales, panneaux, confirmations, invites). Si la pile devient vide, le focus est rendu au jeu. Un `onResourceStop` n'est cru **que s'il vient du moteur** : `GetInvokingResource()` est vide. Un `TriggerEvent('onResourceStop', <nom>)` lancé par une autre ressource est ignoré et écrit comme appel forgé (3.8). Le kit n'utilise pas `GetResourceState` pour cela : FiveM n'affecte jamais l'état `stopping`, et `GetResourceState` rend encore `started` pendant un vrai arrêt. Même règle pour l'arrêt du kit lui-même et pour les deux SDK (4.6).
+- **Redémarrage du kit.** Le kit émet l'évènement local `omk_ui:ready` **une seule fois par démarrage, au premier `Boot`** envoyé à la page (→ J4-D13) ; un rechargement de la page ne l'émet plus : les panneaux perdus reçoivent déjà leur `PanelClosed`, et les ressources gardent leurs gestionnaires. Le SDK s'y abonne pour réenregistrer les entrées radiales (il ne ferme rien : seul l'arrêt réel du kit ferme tout, 4.6). Une ressource doit déclarer `dependency 'omk_ui'` dans son manifeste, pour que FiveM démarre le kit avant elle. **Conséquence relevée en jeu le 29/11** : FiveM arrête une ressource qui déclare cette dépendance **avant** le kit à chaque `stop`, `restart` et `ensure omk_ui`, et ne la relance pas. Elle ne voit donc jamais `onClose(kitStopped)` ni `omk_ui:ready` : ses entrées radiales reviennent avec son propre redémarrage (`ensure` de la ressource). Seule une ressource qui charge `@omk_ui/lib/client.lua` **sans** déclarer la dépendance (l'inclusion ne la crée pas) reste vivante : elle voit l'arrêt réel, reçoit `onClose(kitStopped)` puis retrouve ses entrées radiales à `ready`.
 
 **Réponses** (→ D25) : chaque propriétaire reçoit ses réponses par **son propre export** `omk_ui_reply(reply)`, enregistré à l'exécution par le SDK (ou à la main, 4.7). Le kit l'appelle dans un `try` ; un échec (export absent, ressource arrêtée, erreur dans l'export) est journalisé (`ReplyUndelivered`). L'export ne fait que mettre la réponse en file et rend la main tout de suite ; le gestionnaire tourne plus tard, hors de l'appel (4.6). Aucune autre ressource ne reçoit ces réponses par erreur, mais une ressource hostile pourrait tenter de les détourner (3.8). L'export vérifie `GetInvokingResource() === 'omk_ui'` : aucune autre ressource ne les forge (S12 : un export enregistré à l'exécution est appelable et y voit la ressource appelante).
 
 **Export serveur** : `notify(target, notification)`, `target` = source d'un joueur ou `-1` pour tous. Rend un `CallResult`. Il passe par l'évènement réseau `omk_ui:notify` ; le transport client ignore un déclenchement local, puis la charge est revalidée (3.8). L'export rend `Done`, ou `Refused` pour une cible inconnue ou une notification invalide ; il journalise la ressource appelante et ne la refuse jamais.
 
-**Évènement** : `omk_ui:ready` (local, client, sans charge) ; le SDK ignore un `ready` dont `GetInvokingResource()` n'est pas `omk_ui`.
+**Évènement** : `omk_ui:ready` (local, client, sans charge, émis au premier `Boot` seulement) ; le SDK ignore un `ready` dont `GetInvokingResource()` n'est pas `omk_ui`.
+
+**Constantes du lien entre le kit et les ressources** (jalon 4) : `KIT_RESOURCE` (`'omk_ui'`), `REPLY_EXPORT` (`'omk_ui_reply'`) et `KIT_READY_EVENT` (`'omk_ui:ready'`), définies une seule fois dans `omk-ui-sdk` (`src/contract/kit-link.ts`, exportées par `@openmemorykit/ui/contract`) et importées par l'adaptateur `sdk/fivem` et par le kit.
 
 Les commandes passent seulement par les exports du kit (réponse synchrone, propriétaire fiable), les réponses seulement par l'export du propriétaire. Une seule façon de faire chaque chose.
 
@@ -1103,14 +1121,16 @@ Les commandes passent seulement par les exports du kit (réponse synchrone, prop
 Trois niveaux, du plus brut au plus confortable :
 1. **Brut** : appeler les exports et enregistrer soi-même l'export `omk_ui_reply`, avec le contrôle de `GetInvokingResource()`. Utile pour une ressource qui ne veut aucun fichier du kit.
 2. **SDK TS** (`@openmemorykit/ui/sdk`), inclus dans le bundle de la ressource.
-3. **SDK Lua** (`@omk_ui/lib/client.lua`) : la même façade, dans une table globale au nom du sigle, `OmkUi`, pour éviter une collision avec une table `UI` d'une autre bibliothèque.
+3. **SDK Lua** (`@omk_ui/lib/client.lua`) : la même façade, dans une table globale au nom du sigle, `OmkUi`, pour éviter une collision avec une table `UI` d'une autre bibliothèque. Un seul fichier, `lib/client.lua`, livré avec la ressource (2.4) et chargé par une ligne du manifeste consommateur ; `OmkUi` est la seule globale qu'il crée.
+
+Une ressource n'utilise **qu'un seul SDK** : charger le SDK Lua et le SDK TS dans la même ressource enregistre `omk_ui_reply` deux fois, et le dernier gagne.
 
 Le SDK TS est coupé en deux (→ P0-3 de la relecture) :
 
 | Partie | Rôle | `tsconfig` |
 |---|---|---|
-| `sdk/core` | pur : file des réponses vidée hors de l'appel (par `defer`), table `panelId → gestionnaires`, distribution des réponses, promesses de `confirm` et des formulaires, appel de `resolveForm` avec le bon `submissionId`, réenregistrement des entrées radiales à `ready`, règlement de tout ce qui attend à l'arrêt et au redémarrage du kit, normalisation des réponses. Il ne parle au kit que par le port `KitGateway`. Testé avec un faux de ce port. | `tsconfig.pure.json` |
-| `sdk/fivem` | adaptateur de `KitGateway` : `exports['omk_ui'][…]`, `defer` par `setImmediate`, enregistrement de l'export `omk_ui_reply` avec contrôle de l'appelant, `omk_ui:ready` avec contrôle de l'appelant, `onResourceStop('omk_ui')`. | `tsconfig.sdk.json` (`@citizenfx/client`) |
+| `sdk/core` | pur : file des réponses vidée hors de l'appel (par `defer`), table `panelId → gestionnaires`, distribution des réponses, promesses de `confirm` et des formulaires, appel de `resolveForm` avec le bon `submissionId`, réenregistrement des entrées radiales à `ready`, règlement de tout ce qui attend à l'arrêt du kit (distinct de `ready`, → J4-D13), normalisation des réponses. Il ne parle au kit que par le port `KitGateway`. Testé avec un faux de ce port. | `tsconfig.pure.json` |
+| `sdk/fivem` | adaptateur de `KitGateway` (`createFivemGateway`) et `createUiClient` : `exports['omk_ui'][…]`, `defer` par `setImmediate`, enregistrement de l'export `omk_ui_reply` avec contrôle de l'appelant, `omk_ui:ready` avec contrôle de l'appelant, `onResourceStop('omk_ui')` venu du moteur. Détail ci-dessous. | `tsconfig.sdk.json` (`@citizenfx/client`) |
 
 Signatures :
 
@@ -1160,6 +1180,7 @@ export interface FormHandlers {
 }
 
 export interface UiClient {
+  version(): { readonly kit: string; readonly contract: readonly number[] } | null
   openMenu(panel: MenuPanel, handlers: PanelHandlers): CallResult
   pushMenu(panel: MenuPanel, parentId: string, handlers: PanelHandlers): CallResult
   openForm(panel: FormPanel, handlers: FormHandlers): CallResult
@@ -1178,7 +1199,7 @@ export function createFivemGateway(): KitGateway
 export function createUiClient(): UiClient
 ```
 
-`createUiClient` compose les deux : c'est le seul appel qu'une ressource TS écrit. Sous-chemins publiés par `exports` du paquet : `./contract`, `./validation`, `./sdk`, `./sdk/core`.
+`createUiClient` compose les deux : c'est le seul appel qu'une ressource TS écrit. Il est **mémorisé** sur `globalThis[Symbol.for('omk_ui.sdk')]` (→ J4-D3) : deux scripts d'une même ressource partagent un contexte V8, et un second appel rend le même client au lieu d'enregistrer un second `omk_ui_reply` qui écraserait le premier en silence. `version()` (→ J4-D14) rend la réponse de l'export `version` du kit, `{ kit, contract }`, ou `null` si l'appel lève : les deux SDK ont la même façade. Sous-chemins publiés par `exports` du paquet : `./contract`, `./validation`, `./sdk` (`createUiClient`, `createFivemGateway` et tout ce que `./sdk/core` exporte), `./sdk/core` ; le paquet n'a pas de champ `files`, il est servi en sources TS par la dépendance git (2.5).
 
 Invariants du kit, dont dépend le SDK (jalon 1) :
 - **Un `PanelClosed` par ouverture `Done`**, ni zéro ni deux : le SDK apparie les fermetures aux ouvertures d'un même `panelId` dans l'ordre. Cela vaut pour `closePanel`, `back`, `CloseAll`, la sélection radiale (`PanelClosed(RadialSelection)` par panneau retiré), la fermeture en cascade, le remplacement par `openPanel` (`ClosedByOwner`) et un `pushPanel` refusé (`Discarded`). Seul l'arrêt d'une ressource n'en émet pas : son propriétaire est parti.
@@ -1191,8 +1212,29 @@ Règles du SDK :
 - `openForm` appelle `onSubmit`, attend la promesse puis appelle `resolveForm` avec le `submissionId` reçu. Une promesse rejetée devient un `Rejected` sans message ni erreurs, que la page affiche avec son message générique traduit, et un avertissement `SubmitFailed`.
 - Le cœur pur n'écrit rien lui-même : il signale par `KitGateway.warn` (réponse invalide ou pour une cible inconnue, soumission en échec, `confirm` refusé, résultat d'appel illisible) ; l'adaptateur `sdk/fivem` journalise. Un `confirm` refusé par le kit rend `false`. Un appel dont l'export lève ou rend un résultat illisible rend `Refused` (report du 26/11, plan du jalon 1).
 - `removeRadialEntry` retire aussi l'entrée de la liste réenregistrée à `ready`.
-- À l'arrêt du kit et à chaque `ready` : les `confirm` en attente se règlent à `false`, chaque `onClose` reçoit `KitStopped`, la table des gestionnaires est vidée, puis les entrées radiales sont réenregistrées (à `ready`).
+- **L'arrêt du kit et `ready` sont distincts** (→ J4-D13). À l'arrêt réel du kit seulement : les `confirm` en attente se règlent à `false`, chaque `onClose` reçoit `KitStopped`, la table des gestionnaires est vidée. À `ready` : les entrées radiales sont réenregistrées, rien d'autre (un refus d'`addRadialEntry` pour une entrée déjà présente est ignoré sans avertissement) ; un rechargement de la page n'émet pas `ready` (4.5) et ne ferme rien. L'arrêt est retenu seulement si `GetInvokingResource()` est vide (4.5, 3.8). Une ressource qui déclare `dependency 'omk_ui'` est arrêtée avant le kit et ne voit pas cet arrêt (4.5).
+- **`onComplete` d'une invite** tourne à chaque fin de maintien tant que l'invite est affichée : le kit la garde affichée et renvoie `PromptCompleted` à chaque nouveau maintien. `hidePrompt`, le remplacement par une invite de même `id` et l'arrêt du kit font oublier le gestionnaire (SDK 0.3.1 ; avant, la première fin l'oubliait et la seconde ne donnait que `unknownTarget`).
+
+**Adaptateur FiveM réel** (`createFivemGateway`, jalon 4) :
+- `call` : `exports['omk_ui'][nom](...arguments)` ; une exception est rendue telle quelle au cœur, qui la change en `Refused` ; un export du kit absent donne un `CallResult` `Refused` au niveau de `createUiClient` ;
+- `onReply` : enregistre `omk_ui_reply` à l'exécution ; ignore tout appel dont `GetInvokingResource()` n'est pas `omk_ui`, met la réponse en file et rend `undefined` tout de suite ; le gestionnaire tourne après `setImmediate` ;
+- `onKitReady` : évènement `omk_ui:ready`, ignoré si `GetInvokingResource()` n'est pas `omk_ui` ;
+- `onKitStopped` : `onResourceStop`, retenu si le nom est `omk_ui` **et** `GetInvokingResource()` est vide ;
+- `warn` : ligne `[omk_ui sdk] <genre>: <détail>` en anglais (les avertissements s'adressent aux développeurs), détail neutralisé (codes de couleur `^0` à `^9`, caractères de contrôle, caractères de format `\p{Cf}`) ;
+- appel forgé (réponse, `ready` ou arrêt) : ignoré, une ligne `forgedCall` par minute et par évènement, horloge `GetGameTimer`, nom de l'appelant neutralisé (3.8).
 - Les réponses sont normalisées avant d'atteindre un gestionnaire : `childId` absent vaut `undefined`, jamais `null`.
+
+**SDK Lua** (jalon 4, `omk_ui/lib/client.lua`) : même façade que `UiClient` (`OmkUi.openMenu`, `pushMenu`, `openForm`, `updatePanel`, `closePanel`, `confirm`, `notify`, `addRadialEntry`, `removeRadialEntry`, `showPrompt`, `hidePrompt`, `version`), les vocabulaires du contrat en tables (`OmkUi.PanelKind`, `CloseReason`, `FormOutcome`, `SdkWarningKind`…, égales à `fixtures/vocabularies.json`), et les mêmes règles que `sdk/core`, avec ces différences :
+- **Threads.** `omk_ui_reply` met la réponse en file et rend la main. Chaque réponse acceptée reçoit son propre `CreateThread`, créé dans l'ordre de réception : un gestionnaire qui attend (`confirm`, `onSubmit` qui attend le serveur) ne retient pas les réponses suivantes. La promesse d'un `confirm` est réglée dans un `CreateThread` neuf, jamais dans l'appel de l'export. L'ordre des `CreateThread` d'une même frame est FIFO (relevé en jeu le 29/11, huit cas, client et serveur) ; `coroutine.isyieldable()` est vrai dans un gestionnaire d'évènement et dans un export, donc `confirm` marche dans tout gestionnaire.
+- **`confirm` hors thread** : erreur `OmkUi.confirm must run inside a thread (CreateThread)` (`coroutine.isyieldable()` faux).
+- **Pas de validation des appels** (→ J4-D2) : le kit valide déjà à l'export (4.4) ; un `Refused` est imprimé avec son chemin et son code, en ligne de journal et non en avertissement. Écrire un validateur Lua complet serait une seconde définition du contrat. Une fonction dans la charge est transmise telle quelle au kit, qui la refuse (`FunctionNotAllowed`), et n'est jamais appelée par le SDK.
+- **Contrôle des réponses** par une liste fermée par genre (`ReplyKind`) : champs attendus présents et du bon type, `submissionId` entier, `reason` dans `CloseReason`, `value` chaîne, nombre ou booléen ; sinon avertissement `invalidReply` et rien d'appelé.
+- **`onSubmit` synchrone** (→ J4-D12) : `onSubmit(values)` rend directement le `FormResult`, et non une promesse ; il tourne dans son propre thread et peut attendre le serveur (promesse et `Citizen.Await`). Un `outcome` hors `FormOutcome`, une valeur illisible ou un `onSubmit` qui lève donnent `resolveForm` avec `Rejected` et l'avertissement `submitFailed`, comme en TS.
+- **Avertissements** aux mêmes moments qu'en TS (`invalidReply`, `unknownTarget`, `submitFailed`, `callRefused`, `invalidCallResult`), préfixe `[omk_ui sdk]`, en anglais.
+- **Appels forgés** (`omk_ui_reply`, `omk_ui:ready`, `onResourceStop`) : mêmes règles que l'adaptateur TS (appelant vérifié, une ligne `forgedCall` par minute et par évènement). Relevé en jeu le 29/11 : l'appelant d'un export Lua enregistré à l'exécution est lisible (S12 portait sur un export JS).
+- Les longueurs de texte se comptent par `utf8.len`, jamais par `#` (4.2) ; aucune globale hors `OmkUi`.
+
+**Scénarios partagés** (→ J4-D4) : `omk-ui-sdk/fixtures/sdk-scenarios/<nom>.json` décrit, par des étapes (`call`, `reply`, `flush`, `kitStopped`, `kitReady`, `forgedReply`, attentes `expectResult`, `expectHandlers`, `expectKitCalls`, `expectWarnings`), ce que fait un SDK face à un faux kit. Les tests de `sdk/core` (TS) et ceux du SDK Lua (busted, 8.2) rejouent les mêmes fichiers, pour que les deux SDK ne divergent pas sans alarme ; `flush` est le seul moment où tournent les tâches différées. Les scénarios ne contiennent que des appels valides (le SDK TS valide en local, le SDK Lua non) et des réponses invalides refusées par les deux. `fixtures/vocabularies.json` (vocabulaires du contrat que le SDK Lua reprend, plus `SdkWarningKind`) est écrit par `npm run fixtures:write` et comparé par un test.
 
 ### 4.7 Exemples d'appel
 
@@ -1284,6 +1326,8 @@ end)
 ```
 
 L'export brut ne bloque pas non plus : il rend la main tout de suite et traite la réponse dans un thread neuf. Relevé (S14) : un export Lua qui fait `Citizen.Wait` ou `Citizen.Await`, appelé depuis JS, rend aussitôt une promesse à l'appelant, réglée plus tard avec la valeur de retour, et la suite du gestionnaire tourne ; un export qui lance `CreateThread` et rend la main rend sa valeur tout de suite. Le kit ne serait donc pas bloqué, mais le gestionnaire finirait après l'appel, hors de l'ordre de la file : la règle de 4.6 reste.
+
+**Guide et exemples** (jalon 4). Les extraits de cette section sont des esquisses. La référence d'usage est le guide « créer un menu de zéro » (`omk-examples`, `docs/create-a-menu.md` et `docs/creer-un-menu.md`, du dossier vide au menu qui marche, Lua et TS côte à côte) et les deux ressources d'exemple `omk_example_lua` et `omk_example_ts`, qui font le même menu « Notes » (entrée radiale, liste paginée par `updatePanel`, formulaire revérifié par le serveur, sous-menu, confirmation, notification, invite « Maintenir [E] ») avec les mêmes noms d'écran et d'identifiant. Un test de garde du dépôt exige que chaque bloc `lua` ou `ts` du guide soit un extrait exact d'un fichier d'exemple et que chaque fonction du SDK figure dans sa table de référence. Les exemples sont à plat (un fichier par écran, sans les couches du kit) : la whitelist montrera l'architecture complète.
 
 ### 4.8 Listes longues : pagination par la ressource
 
@@ -1386,7 +1430,7 @@ Le curseur suit la modalité : à chaque changement de modalité, `ApplyFocus` r
 
 Garde-fous :
 - le `setTick` du blocage est enveloppé : une exception est journalisée et la boucle continue, sinon le joueur resterait bloqué sans interface ;
-- à l'arrêt du kit (`onResourceStop` de soi-même) : `SetNuiFocus(false, false)` et `SetNuiFocusKeepInput(false)` explicitement ;
+- à l'arrêt du kit (`onResourceStop` de soi-même, venu du moteur : un déclenchement local forgé est ignoré, 4.5) : `SetNuiFocus(false, false)` et `SetNuiFocusKeepInput(false)` explicitement ;
 - **page muette** : si des intentions envoyées restent sans `Ack` pendant 5 s hors `Idle`, le client rend le focus et journalise `PageUnresponsive`. L'accusé de réception part pour toute intention reçue, même sans effet (`left` sur une ligne `Action`) : il n'y a pas de faux positif ;
 - pendant la pause, `ApplyFocus` ne touche ni au focus ni à `keepInput`.
 
@@ -1525,6 +1569,7 @@ L'invite vit en mode `Idle`, sans focus NUI : le joueur doit pouvoir bouger.
 - Le script client fait avancer `hold-prompt` avec son horloge. Il envoie à la page seulement `PromptProgress { promptId, state, holdMs }` au début, à l'annulation et à la fin. La page anime l'anneau par une transition CSS de `holdMs` : aucun message par frame.
 - Relâcher avant la fin annule : l'anneau recule de la fraction tenue jusqu'au vide en 80 ms. La page mesure cette fraction avec sa propre horloge, entre `holding` et `cancelled` ; le protocole ne change pas. Arriver au bout envoie `PromptCompleted` au propriétaire, puis l'anneau passe au ton succès 300 ms.
 - Une seule invite visible à la fois : la dernière montrée gagne, les autres attendent dans une pile (4 par ressource au plus).
+- Après une fin de maintien, l'invite reste affichée et chaque nouveau maintien renvoie un `PromptCompleted` au propriétaire : le gestionnaire `onComplete` des SDK tourne donc à chaque fin, tant que l'invite est affichée ; `hidePrompt`, le remplacement par une invite de même `id` et l'arrêt du kit font oublier le gestionnaire (4.6).
 - La touche liée au clavier est lue comme en 5.1 pour la légende ; la croix droite y est une constante.
 
 Position : bas de l'écran, côté opposé à la colonne (→ D12).
@@ -1944,7 +1989,9 @@ Testés par faux globaux, comme dans un projet existant : le test installe des n
 - `GetHashKey('+…') | 0x80000000` pour le libellé, préfixes `t_` et `b_` ;
 - suggestions `/+…` et `/-…` retirées ; aucune liaison `~!` enregistrée ;
 - tick de repos : contrôle 0 retenu seulement en modalité manette (V au clavier n'ouvre rien), tick absent avec `input.padHoldGesture = false` ; contrôle 51 relevé seulement invite affichée et en modalité manette ;
-- `sdk/fivem` : export de réponse et `ready` refusés quand l'appelant n'est pas `omk_ui`.
+- `sdk/fivem` : export de réponse, `ready` et `onResourceStop` refusés quand l'appelant n'est pas `omk_ui` (100 appels forgés en une minute = une ligne) ; arrêt réel (appelant vide) : `onClose(kitStopped)` ; `ready` sans arrêt : panneaux gardés, entrées radiales réenregistrées ; second `createUiClient()` : même objet, un seul export `omk_ui_reply` ; `version()` rend la réponse du kit, `null` si l'export lève ; `^1`, saut de ligne et contrôle bidirectionnel neutralisés dans `warn`. Les tests de paquet vérifient que `@openmemorykit/ui/sdk` se résout et que `npm pack` liste `src/` et `fixtures/`. `createExportsFake` de core ne pose pas l'appelant pendant l'appel : les tests remplacent `GetInvokingResource` avant chaque appel.
+
+**Tests du SDK Lua** (jalon 4, → Q3, option A du plan du jalon 4). **busted** (outil de test standard en Lua), lancé dans Docker par le script figé `tools/test-lua.sh`, sur l'hôte et après `npm run check` (qui a fait `npm ci`, donc `node_modules/@openmemorykit/ui/fixtures/` est présent) : image construite à partir de `alpine:3.22` (`lua5.4`, `luarocks`, `busted`, `dkjson`, versions figées), jamais poussée. Ces tests sortent de `npm run check` (pas de Docker dans le conteneur de `check`) ; la CI les lance dans un job `lua` à part (`luac5.4 -p`, puis busted). Un faux de FiveM (`exports`, `GetInvokingResource`, `GetResourceState`, `GetGameTimer`, `CreateThread` à ordonnanceur FIFO manuel, `promise`, `Citizen.Await`, `AddEventHandler`, `TriggerEvent`) remplace le moteur ; les scénarios partagés (4.6) sont rejoués sur `OmkUi` et les vocabulaires comparés à `vocabularies.json`. Cas propres au Lua : aucune globale créée hors `OmkUi` (comparaison de `_G` avant et après chargement), `omk_ui_reply` rend avant tout gestionnaire, un `confirm` qui attend ne retient pas la réponse suivante, `confirm` hors coroutine lève l'erreur au message exact, `onSubmit` qui lève ou rend une valeur illisible donne `Rejected`, `Refused` du kit imprimé avec chemin et code. Les exemples (`omk-examples`) se testent de la même façon, avec un faux `OmkUi`, et une fois avec une copie figée du vrai `lib/client.lua`.
 
 ### 8.3 Composants Vue
 
@@ -2065,7 +2112,7 @@ Session en jeu du 26/11, manette Xbox. Relevés bruts, réponses des témoins et
 | S6 | `IsNuiFocused` probablement global (une seule lecture, de `omk_probe_b` dans la frame de son propre appel) ; `SetNuiFocusKeepInput` est propre à chaque ressource et sa lecture combine toutes les ressources ; `blur` et `focus` arrivent. La restitution de `keepInput` est simplifiée. | 5.2, 5.7, 3.2 (`focus-policy`) |
 | S7 | Lettres en `t_` ; F1 `b_170`, Flèche haut `b_194`, clic molette `b_102` ; signé = non signé ; la forme suit une réassignation en cours de session. | 5.1, 8.8 point 3 |
 | S8 | `~!` sur `PAD_DIGITALBUTTON` ne s'est jamais déclenché (liaison déjà enregistrée chez le joueur possible, non vérifié) ; `PAD_DIGITALBUTTONANY` part, mais pas sur le bouton nommé (`SELECT_INDEX` : croix droite et RB, rien sur View). Liaisons `~!` retirées, contrôles 0 et 51 lus directement (point 3). | 2.8, 5.1, 5.8, 8.8 point 24 |
-| S9 | Au-delà d'ES2020 présent (`at`, `hasOwn`, `findLast`, `PluralRules`), `setImmediate` présent ; `structuredClone`, `performance.now`, `queueMicrotask` absents ; `lib` reste ES2020. Coût de `safeParse` sur le panneau simplifié : 0,248 ms en moyenne, p95 0,266 ms (p95 des moyennes par lot ; `Date.now`, 1 920 passes, seuil 2 ms), mesuré dans la session complémentaire (point 4) ; contrat complet extrapolé à environ 0,7 ms (marge d'environ 2,5). | 2.6, 4.4, 4.6 |
+| S9 | Au-delà d'ES2020 présent (`at`, `hasOwn`, `findLast`, `PluralRules`), `setImmediate` présent ; `structuredClone`, `performance.now`, `queueMicrotask` absents (et `TextEncoder`, `TextDecoder`, relevé en jeu le 29/11, 2.6) ; `lib` reste ES2020. Coût de `safeParse` sur le panneau simplifié : 0,248 ms en moyenne, p95 0,266 ms (p95 des moyennes par lot ; `Date.now`, 1 920 passes, seuil 2 ms), mesuré dans la session complémentaire (point 4) ; contrat complet extrapolé à environ 0,7 ms (marge d'environ 2,5). | 2.6, 4.4, 4.6 |
 | S10 | Le `fetch` d'une autre page arrive (200) ; un `Ready` arrive après rechargement (17 ms). Jeton et reprise confirmés. | 3.7, 3.8 |
 | S11 | Invocateur `omk_probe_b` depuis la voisine, `null` (et `source` 65535) depuis le serveur : garde de `notify` confirmée. | 3.8 |
 | S12 | Un export enregistré à l'exécution est appelable et voit l'appelant ; aucun détournement observé (tierce à l'écoute après le propriétaire). Phrase de 3.8 adoucie. | 3.8, 4.5 |
@@ -2123,7 +2170,7 @@ Session en jeu du 26/11, manette Xbox. Relevés bruts, réponses des témoins et
 | 17 | Au volant au-delà de 10 km/h, F1 ; puis en passager | au volant, rien ne s'ouvre ; en passager, le radial s'ouvre | `openRefused vehicleMoving`, puis `modeChanged radial` |
 | 18 | `omk_ui notify <id> success Test` sans rien d'ouvert | notification visible, jeu jouable | aucune |
 | 19 | `omk_ui demo <id> prompt`, maintenir E puis relâcher tôt ; puis la même chose à la manette, croix droite | l'anneau se remplit en 1,2 s ; relâché tôt, il se vide | `promptChanged` holding → cancelled → completed |
-| 20 | Redémarrer `omk_ui` panneau ouvert | focus rendu, jeu jouable ; entrées radiales revenues | `ready`, réenregistrements ; côté consommateur, `onClose(kitStopped)` |
+| 20 | Redémarrer `omk_ui` (`restart` ou `ensure`) panneau ouvert | focus rendu, jeu jouable. Ressource consommatrice **sans** `dependency 'omk_ui'` : `onClose(kitStopped)`, entrées radiales revenues à `ready`. Ressource qui **déclare** la dépendance : arrêtée par FiveM avant le kit et non relancée (4.5), donc rien à lire de son côté ; ses entrées reviennent avec son redémarrage | `ready` (au premier `Boot` seulement), réenregistrements ; côté consommateur sans dépendance, `onClose(kitStopped)` |
 | 21 | Arrêter la ressource consommatrice panneau ouvert | panneau retiré, focus rendu | `dropOwner` |
 | 22 | Ouvrir une autre interface NUI (téléphone) pendant que le kit est ouvert, marcher avec, puis la fermer et appuyer sur F1 | kit en pause, rien de bloqué, le téléphone reste utilisable en marchant ; F1 rouvre la pile là où elle était | `pagePaused` oui puis non, `keepInput` non touché pendant la pause, `focusApplied` |
 | 23 | Lisibilité en 1280×720, 1920×1080, 2560×1440, de jour | textes lisibles, rien ne déborde | échelle calculée, conforme au tableau 6.5 |
@@ -2161,6 +2208,28 @@ Première session en jeu de la page et de `omk_ui` : serveur de dev, artifact 38
 - Points non passés : 23 (lisibilité en 1280×720, 1920×1080 et 2560×1440 ; seul 1600×900 a été vu, lisible), 24 (`resmon`, avec le plafond de taille des scripts, 2.5), minuteurs d'expiration (page gelée) et `intent <id>` sur un panneau, `trace.onStart` et `trace on all` avec un second joueur qui arrive, points 20 et 21 côté consommateur (avec la whitelist), voix (16).
 - Minor relevés : un refus de notification pour un titre trop long n'écrit ni la limite ni la longueur reçue ; un refus d'ACE n'apparaît pas dans la console du serveur ; un refus d'ouverture identique et répété n'est écrit qu'une fois (`cooldown`) ; la démo de formulaire ne répond jamais aux envois (7.3).
 
+#### Résultats de la session du 29/11
+
+Deuxième session en jeu, avec les deux exemples du jalon 4 (`omk_example_lua`, `omk_example_ts`, SDK Lua `lib/client.lua`) sur le serveur de dev, un joueur. Les exemples sont déployés par un dépôt privé de déploiement, `omk_ui` en préversion ; un outil de session hors dépôt, posé avec l'accord du mainteneur, est retiré à la fin. Le journal du kit (`omk_ui trace on <id>`) est actif dès l'arrivée du joueur.
+
+| Point | Résultat |
+|---|---|
+| déploiement | validé : `omk_ui` démarré avant les exemples, aucune `SCRIPT ERROR`, aucune ligne `[omk_ui sdk]` au démarrage |
+| 1 : une réponse arrive au SDK Lua (l'appelant d'un export Lua enregistré à l'exécution est lisible) | validé |
+| 2, 3 : menu Lua et menu TS (liste, ajout refusé puis accepté, retour à la liste, sous-menu, suppression confirmée dans `onSelect`, pagination à 11 notes, interrupteur d'invite, invite complétée menu fermé) | validés ; le second maintien de l'invite restait sans effet (écart corrigé, 4.6) |
+| `CreateThread` d'une même frame, `coroutine.isyieldable()`, `source` d'un évènement réseau serveur | validés : ordre FIFO dans les 8 cas (client et serveur, depuis un thread et depuis un gestionnaire d'évènement) ; `isyieldable` vrai dans un gestionnaire d'évènement et dans un export ; `source` entier en Lua |
+| réponse, `omk_ui:ready` et `onResourceStop` forgés par une autre ressource | validé pour les SDK : ignorés, une ligne `forgedCall` ; **écart E1** pour le kit (ci-dessous) |
+| 20 : redémarrer `omk_ui` panneau ouvert, côté consommateur | **écart E3** : une ressource qui déclare `dependency 'omk_ui'` est arrêtée avant le kit et non relancée (`restart` comme `ensure`) ; passé avec une ressource qui charge `@omk_ui/lib/client.lua` sans la dépendance : `onClose(kitStopped)`, entrée radiale revenue à `ready` (4.5) |
+| 21 : arrêter la ressource consommatrice panneau ouvert | validé : panneau retiré (`dropOwner`), focus rendu |
+| sortie de `omk_ui owners <id>` | relevée pour le guide : une ligne par ressource (entrées radiales, panneaux, invites, confirmations avec leurs quotas) |
+
+**Écarts, corrigés dans le jalon.**
+- E1 : le kit croyait un `onResourceStop` forgé (focus rendu ; par le même chemin, un faux arrêt d'une autre ressource lui aurait fait retirer ses biens). Un premier correctif par `GetResourceState` fut démenti à la relecture : FiveM n'affecte jamais l'état `stopping`, `GetResourceState` rend `started` pendant un vrai arrêt, et le chemin `KitStopped` des deux SDK, gardé par le même contrôle, ne tournait jamais. Règle retenue : `GetInvokingResource()` vide, pour le kit et les deux SDK (3.8, 4.5, 4.6). Vérifié en jeu après correctif : faux arrêts ignorés (une ligne d'appel forgé), arrêt réel vu par le SDK Lua.
+- E2 : toute erreur de la page était perdue : `TextEncoder is not defined` dans le JS client de FiveM (action `maxBytes` de valibot). Règle de 2.6 : `utf8ByteLength` par points de code, actions valibot par octets interdites, garde de build et ESLint ; l'erreur de page est depuis transmise.
+- E3 : le chemin de redémarrage des SDK (`onClose(kitStopped)` puis réenregistrement à `ready`) n'est jamais pris par une ressource qui suit le guide (`dependency 'omk_ui'`) ; guide, README et 4.5 corrigés. Le règlement de `confirm` à `false` à l'arrêt du kit n'est pas joignable en jeu (la ressource s'arrête avant le kit) : il reste couvert par les tests Lua.
+
+**Écart reporté au jalon 5.** E4 : un déploiement d'`omk_ui` par rechargement arrête les exemples (dépendance) et ne les relance pas ; la CI du dépôt de déploiement devra relancer les ressources qui en dépendent. Contournement par la console. Serveur de dev seulement, aucun effet sur les livrables publics.
+
 ---
 
 ## 9. Décisions prises dans la spec
@@ -2181,7 +2250,7 @@ Chaque ligne se contestait seule ; aucune ne l'a été le 25/11. « ex-Q » renv
 - **D16 (ex-Q18) Traductions.** Tranché : traducteur maison avec clés typées depuis `fr.json`, parce qu'il tient en quelques dizaines de lignes contre environ 40 Ko pour `vue-i18n`.
 - **D17 (ex-Q19) Clavier virtuel en anglais.** Tranché : QWERTY avec la même couche d'accents, parce qu'un joueur anglophone attend QWERTY.
 - **D18 (ex-Q20) Choix de la langue.** Tranché : par le serveur seulement (convar répliquée), parce que c'est hors v1 depuis le départ et qu'un serveur RP joue dans une langue.
-- **D19 (ex-Q21) Publication npm.** Tranché : aucune publication en v1, parce que 1.3 la mettait déjà hors v1 et que la whitelist est dans le même dépôt.
+- **D19 (ex-Q21) Publication npm.** Tranché : aucune publication en v1, parce que 1.3 la mettait déjà hors v1. La raison « la whitelist est dans le même dépôt » est tombée le 26/11 (un dépôt par paquet et par ressource, 2.1) ; D19 tient pour une autre : une ressource consommatrice (la whitelist, les exemples du jalon 4) prend `@openmemorykit/ui` par une dépendance git étiquetée (`github:openmemorykit/omk-ui-sdk#v0.3.x`), sans espace de travail ni publication npm (2.2).
 - **D21 (ex-Q23) Environnement DOM des tests.** Tranché : happy-dom, parce que ni happy-dom ni jsdom ne testent la mise en page ou le focus natif, et que happy-dom est plus rapide.
 - **D22 (ex-Q24) Erreurs de la page journal coupé.** Tranché : gardées dans l'anneau et en F8, envoyées à l'activation du journal, parce que la convention d'autonomie de débogage veut zéro trafic quand le journal est coupé.
 - **D23 (ex-Q25) Durée des notifications.** Tranché : 5 s pour info et succès, 8 s pour avertissement et erreur, réglable de 2 à 15 s, parce qu'une erreur se lit plus lentement qu'une confirmation.
@@ -2365,6 +2434,53 @@ Décisions prises seul pendant le plan, avec leur coût si elles sont fausses (a
 | `omk_ui close` par `ToPage.CloseAll` plutôt que par un maintien de `back` simulé | un message de protocole de plus |
 
 Reportés au jalon 5 : lisibilité en trois résolutions (8.8, point 23), `resmon` et plafond de taille des scripts (point 24), minuteurs d'expiration et `intent <id>` sur un panneau, `trace.onStart` et `trace on all` avec un second joueur, points 20 et 21 côté consommateur, voix (point 16, 5.2), écarts A (5.1) et B (notifications de 5 s), éclair à l'appui long de Back.
+
+### Plan du jalon 4 : reports (29/11)
+
+Le plan du jalon 4 (document de travail), relu, le registre de son exécution et la session en jeu du 29/11 ont tranché des écarts que la spec reprend ici pour rester l'autorité. Réponses du mainteneur, 28/11 : Q1 à Q4, option A partout, sans commentaire, et aucune des décisions J4-D1 à J4-D14 contestée (les décisions du plan sont notées J4-Dn pour ne pas se confondre avec D1 à D37 de la section 9). Q1 : l'adaptateur TS dans `omk-ui-sdk`, le SDK Lua dans `omk_ui`, un dépôt `omk-examples` pour le guide et les deux exemples ; Q2 : session en jeu courte avec les exemples ; Q3 : tests Lua par busted dans Docker, hors `check` ; Q4 : tous les restes du jalon 3 classés « jalon 4 » soldés.
+
+| Report | Décision | Section |
+|---|---|---|
+| Statut du point 4 du jalon 4 (SDK TS et Lua, guide, deux exemples), restes du jalon 3 soldés | fin de la vague E | 1.4 |
+| Dépendance par étiquette git `github:openmemorykit/omk-ui-sdk#v0.3.x`, plus d'« espace de travail » | plan (J4-D11) | 1.3, 2.2, D19 |
+| Dépôt public `omk-examples` (guide et deux ressources), exception à la règle « un dépôt par ressource » : exemples à lire et à copier, pas à installer en production | réponse du mainteneur (Q1-A) | 2.1 |
+| Manifeste d'`omk_ui` avec `lib/client.lua` en dernière ligne de `files` ; `release` l'exige (`REQUIRED`) et le livre (`DELIVERED`) | plan, tâche 6 | 2.4, 2.5 |
+| Archive avec `lib/` ; `DELIVERED` recoupé avec chaque directive du manifeste qui nomme un fichier ; `export-build` refuse un lien symbolique, compare des `realpath`, écrit puis renomme | plan, tâche 4 | 2.5 |
+| Build d'une ressource TS consommatrice (`iife`, client `neutral`, serveur `node`, avertissements fatals) | plan, tâche 7 | 2.5 |
+| Programmes TS d'`omk-ui-sdk` : `tsconfig.pure.json`, `tsconfig.sdk.json`, `tsconfig.test.sdk.json` | plan, tâche 1 | 2.6 |
+| `TextEncoder` et `TextDecoder` absents du JS client ; `utf8ByteLength` par points de code ; actions valibot par octets interdites ; garde de build et ESLint | session du 29/11 (E2) | 2.6, 2.5, 8.7 |
+| `onResourceStop` cru seulement si `GetInvokingResource()` est vide (kit et SDK), à la place de `GetResourceState` ; un faux arrêt est ignoré | session du 29/11 (E1), relecture du correctif | 3.8, 4.5, 4.6, 5.2, 8.8 |
+| `omk_ui:ready` émis au premier `Boot` seulement ; dans les SDK, l'arrêt réel seul ferme tout, `ready` ne fait que réenregistrer les entrées radiales | plan (J4-D13) | 4.5, 4.6 |
+| Une ressource qui déclare `dependency 'omk_ui'` est arrêtée avant le kit et non relancée ; seule une ressource sans la dépendance voit `onClose(kitStopped)` puis retrouve ses entrées à `ready` | session du 29/11 (E3) | 4.5, 8.8 |
+| Constantes du lien avec le kit : `KIT_RESOURCE`, `REPLY_EXPORT`, `KIT_READY_EVENT` (`contract/kit-link.ts`) | plan, tâche 1 | 4.5 |
+| Adaptateur FiveM réel (`createFivemGateway`), `createUiClient` mémorisé sur `globalThis`, `version()` dans `UiClient`, avertissements neutralisés, appels forgés limités à une ligne par minute | plan (J4-D3, J4-D14), tâche 1 | 4.6 |
+| SDK Lua en un seul fichier : un `CreateThread` par réponse, contrôle des réponses sans validation des appels, `onSubmit` synchrone | plan (J4-D2, J4-D10, J4-D12), tâche 6 | 4.6 |
+| Scénarios partagés (JSON) rejoués par les tests TS et Lua, et `vocabularies.json` | plan (J4-D4), tâche 2 | 4.6 |
+| `onComplete` d'une invite tourne à chaque fin de maintien tant que l'invite est affichée (`omk-ui-sdk` 0.3.1) | relecture de la vague C, vague E | 4.6, 5.8 |
+| Renvoi au guide « créer un menu de zéro » et aux deux exemples | plan, tâches 7, 9 et 10 | 4.7 |
+| Tests du SDK Lua : busted dans Docker (`tools/test-lua.sh`), hors `npm run check`, job CI à part | réponse du mainteneur (Q3-A) | 8.2 |
+| Points 20 et 21 de 8.8 côté consommateur : 21 passé, 20 passé avec une ressource sans la dépendance ; résultats de la session du 29/11 | session du 29/11 | 8.8, 1.4 |
+
+Décisions prises seul pendant le plan, avec leur coût si elles sont fausses (aucune n'a été contestée) :
+
+| Décision | Coût si elle est fausse |
+|---|---|
+| J4-D1 : `omk-core` n'est pas touché ; ses deux restes (baril de `core/shared`, `onRejected` silencieux par défaut) vont au jalon 5 | deux petits défauts restent un jalon de plus |
+| J4-D2 : le SDK Lua ne valide pas les appels (le kit valide à l'export) ; il contrôle seulement les réponses et le `FormResult` | l'erreur d'appel arrive un appel plus tard qu'en TS, avec le même message |
+| J4-D3 : `createUiClient()` rend le même client à un second appel de la même ressource ; un seul SDK par ressource | un second client indépendant n'est pas possible |
+| J4-D4 : les deux SDK partagent des scénarios JSON rangés dans `omk-ui-sdk` | un format de fixture de plus à tenir |
+| J4-D5 : les exemples sont à plat, sans couches domaine et application | un lecteur pourrait copier une structure plate pour une grosse ressource ; le guide le dit |
+| J4-D6 : guide en anglais et en français ; textes des exemples en anglais seulement | deux fichiers à tenir alignés |
+| J4-D7 : `omk-ui-sdk` 0.3.0 publiée à mi-jalon, avant les exemples | un défaut de l'adaptateur demande une version de plus (0.3.1) |
+| J4-D8 : avertissements des SDK en anglais, préfixe `[omk_ui sdk]` | un administrateur francophone lit de l'anglais en F8 |
+| J4-D9 : les exemples arrivent sur le serveur de dev par un dépôt privé de déploiement distinct de celui d'`omk_ui` | un dépôt privé de plus |
+| J4-D10 : SDK Lua en un seul fichier `lib/client.lua` | un fichier d'environ 400 lignes |
+| J4-D11 : pas de publication npm, dépendance par étiquette git | le guide doit écrire la ligne d'installation |
+| J4-D12 : en Lua, `onSubmit` rend directement le `FormResult` | une petite différence entre les deux SDK, écrite dans le guide |
+| J4-D13 : `omk_ui:ready` au premier `Boot` seulement ; l'arrêt réel seul ferme tout dans les SDK | un petit changement du kit et de la spec |
+| J4-D14 : `UiClient` gagne `version()` | une méthode de plus dans l'interface publique |
+
+Reportés au jalon 5 : la whitelist (ressource consommatrice, données, identifiants, texte refusé à la connexion), voix (point 16, 5.2), lisibilité en trois résolutions (point 23), `resmon` et plafond de taille des scripts (point 24), minuteurs d'expiration, `trace.onStart` et `trace on all` avec un second joueur, écarts A (5.1) et B (notifications de 5 s), éclair à l'appui long de Back, filtre de l'origine des messages de la page (3.8), les deux restes de core (J4-D1), relance par la CI de déploiement des ressources arrêtées par la dépendance (E4, 8.8), Minor et Nit des relectures du jalon 4 (registre).
 
 ---
 
